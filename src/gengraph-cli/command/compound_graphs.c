@@ -59,7 +59,7 @@ static bool PlrgChecker(double * val, void * data, command_data * C)
     C->param.i.len = 0;
     return false;
   }
-  C->param.i.len = C->param.i.data[0] + 1;
+  C->param.i.len = C->param.i.data[0] * 2 + 1;
   return true;
 }
 
@@ -68,11 +68,11 @@ static double PlrgGenerator(void * data, command_data * C)
 {
   (void)data;
   int n = C->param.i.data[0];
-  double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // conversion explicite requise par Clang
+  double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // deuxième conversion explicite requise par Clang
   free(C->param.i.data);
   C->param.i.data = power_law_seq(n, t, NULL);
   assert(C->param.i.data != NULL);
-  C->param.i.len = C->param.i.data[0] + 1;
+  C->param.i.len = C->param.i.data[0] * 2 + 1;
   return t;
 }
 
@@ -711,7 +711,7 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("gosset"),
     ggosset,
-    CP_CONST_INTS(8, 4, 2, 3, 6, -1),
+    CP_CONST_INTS(8, 2, 2, 3, 6, -1),
   ),
   QUERY_CONFIG(
     ("wheel"),
@@ -905,14 +905,14 @@ command_config const COMPOUND_GRAPHS[] = {
   QUERY_CONFIG(
     ("regular"),
     fdrg,
-    CP_CONST_INTS(2),
+    CP_CONST_INTS(1),
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
     CP_INT("d", .checker = RegularChecker, .generator = RegularGenerator),
   ),
   QUERY_CONFIG(
     ("cubic"),
     fdrg,
-    CP_CONST_INTS(2),
+    CP_CONST_INTS(1),
     CP_INT("n", .checker = CubicChecker, .generator = CubicGenerator),
     CP_CONST_INTS(3),
   ),
@@ -974,28 +974,28 @@ command_config const COMPOUND_GRAPHS[] = {
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_CONST_INTS(4, 1, 0, 3, 1),
+    CP_CONST_INTS(2, 1, 0, 3, 1),
   ),
   QUERY_CONFIG(
     ("kakutami_3x+1"),
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_CONST_INTS(4, 1, 0, 6, 2),
+    CP_CONST_INTS(2, 1, 0, 6, 2),
   ),
   QUERY_CONFIG(
     ("kakutami_5x+1"),
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_CONST_INTS(12,
+    CP_CONST_INTS(6,
       //       mod6  relation
         3, 0, //  0    div2
-      30, 6, //  1    5x+1
+       30, 6, //  1    5x+1
         3, 0, //  2    div2
         2, 0, //  3    div3
         3, 0, //  4    div2
-      30, 6, //  5    5x+1
+       30, 6, //  5    5x+1
     ),
   ),
   QUERY_CONFIG(
@@ -1003,38 +1003,38 @@ command_config const COMPOUND_GRAPHS[] = {
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_CONST_INTS(60,
+    CP_CONST_INTS(30,
       //         mod30  relation
         15,  0, //  0     div2
-      210, 30, //  1     7x+1
+       210, 30, //  1     7x+1
         15,  0, //  2     div2
         10,  0, //  3     div3
         15,  0, //  4     div2
-        6,  0, //  5     div5
+         6,  0, //  5     div5
         15,  0, //  6     div2
-      210, 30, //  7     7x+1
+       210, 30, //  7     7x+1
         15,  0, //  8     div2
         10,  0, //  9     div3
         15,  0, // 10     div2
-      210, 30, // 11     7x+1
+       210, 30, // 11     7x+1
         15,  0, // 12     div2
-      210, 30, // 13     7x+1
+       210, 30, // 13     7x+1
         15,  0, // 14     div2
         10,  0, // 15     div3
         15,  0, // 16     div2
-      210, 30, // 17     7x+1
+       210, 30, // 17     7x+1
         15,  0, // 18     div2
-      210, 30, // 19     7x+1
+       210, 30, // 19     7x+1
         15,  0, // 20     div2
         10,  0, // 21     div3
         15,  0, // 22     div2
-      210, 30, // 23     7x+1
+       210, 30, // 23     7x+1
         15,  0, // 24     div2
-        6,  0, // 25     div5
+         6,  0, // 25     div5
         15,  0, // 26     div2
         10,  0, // 27     div3
         15,  0, // 28     div2
-      210, 30, // 29     7x+1
+       210, 30, // 29     7x+1
     ),
   ),
   QUERY_CONFIG(
@@ -1042,7 +1042,7 @@ command_config const COMPOUND_GRAPHS[] = {
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_CONST_INTS(24,
+    CP_CONST_INTS(12,
       //       mod12 relation
         6, 0, //  0    div2
         6, 6, //  1    (x+1)/2
@@ -1051,11 +1051,11 @@ command_config const COMPOUND_GRAPHS[] = {
         6, 0, //  4    div2
         6, 6, //  5    (x+1)/2
         6, 0, //  6    div2
-      18, 6, //  7    (3x+1)/2
+       18, 6, //  7    (3x+1)/2
         6, 0, //  8    div2
         4, 0, //  9    div3
         6, 0, // 10    div2
-      18, 6, // 11    (3x+1)/2
+       18, 6, // 11    (3x+1)/2
     ),
   ),
 };

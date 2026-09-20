@@ -898,7 +898,7 @@ bool PS1(graph* G, path* P, ps1_options options)
         u=options.xData[0];
         v=options.xData[1];
         options.xData+=2;
-        options.xDataLen-=2;
+        --options.xDataLen;
         if(ps1_push(u,v,&c)){ goodxy=true; goto fin_ps1; } // fin si contradiction
       goto loop_ps1;
       }

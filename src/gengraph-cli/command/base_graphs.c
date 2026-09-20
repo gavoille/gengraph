@@ -117,24 +117,32 @@ static bool SquashedChecker(double * val, void * data, command_data * C)
   return FloatBoundsChecker(val, data, C);
 }
 
-static bool FdrgListChecker(int * vals, command_data * C)
-{ return IsGraphicalSeq(vals, C->tupleIndex) >= 0; }
+static bool FdrgListChecker(int vals[], command_data * C)
+{
+  (void)C;
+  return IsGraphicalSeq(vals + 1, vals[0]) >= 0;
+}
 
 static int FdrgGenerator(void * data, command_data * C)
 {
   (void)data;
-  return 4 - C->tupleIndex * 2 - C->valIndex;
+  return 3 - C->tupleIndex * 2 - C->valIndex;
 }
 
-static bool CollatzChecker(int * val, void * data, command_data * C)
+static bool CollatzListChecker(int vals[], command_data * C)
 {
-  (void)data;
   if (C->param.i.data[0] <= 0) {
     return true;
   }
-  int i = C->tupleIndex, k = C->param.i.data[1] / 2,
-    a = C->param.i.data[2 + i * 2], b = *val;
-  return (a * i + b) % k == 0;
+  int k = vals[0];
+  for (int i = 0; i < k; ++i) {
+    int a = vals[1 + i * 2],
+      b = vals[2 + i * 2];
+    if ((a * i + b) % k != 0) {
+      return false;
+    }
+  }
+  return true;
 }
 
 static int CollatzGenerator(void * data, command_data * C)
@@ -143,9 +151,12 @@ static int CollatzGenerator(void * data, command_data * C)
   if (C->param.i.data[0] <= 0) {
     return randomu(63) - 31;
   }
-  int i = C->tupleIndex, k = C->param.i.data[1] / 2,
-    a = C->param.i.data[2 + i * 2], b = -a * i;
-  int moreK = (31 - b) / k, lessK = (-31 - b) / k;
+  int i = C->tupleIndex,
+    k = C->param.i.data[1],
+    a = C->param.i.data[2 + i * 2],
+    b = -a * i;
+  int moreK = (31 - b) / k,
+    lessK = (-31 - b) / k;
   b += (randomu(moreK - lessK + 1) + lessK) * k;
   return b;
 }
@@ -157,9 +168,10 @@ command_config const BASE_GRAPHS[] = {
     ("grid"),
     grid,
     CP_LOOP(true),
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS(0, 64, 0, 3)),
-      { "n_%d", CC_INT_BOUNDS_GEN(-11, 11) },
+      (CP_INT("n_%d", CC_INT_BOUNDS_GEN(-11, 11))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
@@ -167,18 +179,20 @@ command_config const BASE_GRAPHS[] = {
     ring,
     CP_LOOP(true),
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 15)),
-      { "c_%d", CC_INT_BOUNDS_GEN(-127, 127) },
+      (CP_INT("c_%d", CC_INT_BOUNDS_GEN(-127, 127))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
     ("cage"),
     cage,
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
-      { "c_%d", CC_INT_BOUNDS_GEN(-127, 127) },
+      (CP_INT("c_%d", CC_INT_BOUNDS_GEN(-127, 127))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
@@ -206,9 +220,10 @@ command_config const BASE_GRAPHS[] = {
     ("rectree"),
     rectree,
     CP_INT("h", CC_INT_BOUNDS(0, INT_MAX, 3, 7)),
-    CP_INT_LIST(
+    CP_LIST(
       ("d", CC_INT_BOUNDS_GEN(0, 7)),
-      { "f_%d", CC_INT_BOUNDS(1, INT_MAX, 3, 7) },
+      (CP_INT("f_%d", CC_INT_BOUNDS(1, INT_MAX, 3, 7))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
@@ -319,25 +334,29 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("rpartite"),
     rpartite,
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 31)),
-      { "a_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 31) },
+      (CP_INT("a_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 31))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
     ("ggosset"),
     ggosset,
     CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 2)),
-      { "d_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 3) },
-      { "v_%d", CC_INT_BOUNDS_GEN(-15, 15) },
+      (
+        CP_INT("d_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 3)),
+        CP_INT("v_%d", CC_INT_BOUNDS_GEN(-15, 15)),
+      ),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
     ("schlafli"),
     schlafli,
-    CP_CONST_INTS(8, 4, 2, 3, 6, -1),
+    CP_CONST_INTS(8, 2, 2, 3, 6, -1),
   ),
   QUERY_CONFIG(
     ("crown"),
@@ -779,21 +798,26 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("bdrg"),
     bdrg,
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 3)),
-      { "n_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 7) },
-      { "d_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 7) },
+      (
+        CP_INT("n_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
+        CP_INT("d_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 7)),
+      ),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
     ("fdrg"),
     fdrg,
-    CP_INT_LIST_EXT(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(2, 2)),
+      (
+        CP_INT("n_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX }),
+        CP_INT("d_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX }),
+      ),
+      ListValueNameFrom1,
       FdrgListChecker,
-      1,
-      { "n_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX } },
-      { "d_%d", .checker = IntBoundsChecker, .generator = FdrgGenerator, .data = (int[]){ 0, INT_MAX } },
     ),
   ),
   QUERY_CONFIG(
@@ -828,9 +852,10 @@ command_config const BASE_GRAPHS[] = {
     ("aqua"),
     aqua,
     CP_DIRECTED(),
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_INT_BOUNDS(1, INT_MAX, 1, 5)),
-      { "c_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 11) },
+      (CP_INT("c_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 11))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
@@ -838,10 +863,14 @@ command_config const BASE_GRAPHS[] = {
     collatz,
     CP_DIRECTED(),
     CP_INT("n", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
-    CP_INT_LIST0(
+    CP_LIST(
       ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
-      { "a_%d", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31) },
-      { "b_%d", .checker = CollatzChecker, .generator = CollatzGenerator },
+      (
+        CP_INT("a_%d", CC_INT_NOT_ZERO(INT_MIN, INT_MAX, -31, 31)),
+        CP_INT("b_%d", .generator = CollatzGenerator),
+      ),
+      ListValueNameFrom0,
+      CollatzListChecker,
     ),
   ),
   QUERY_CONFIG(
@@ -865,9 +894,10 @@ command_config const BASE_GRAPHS[] = {
     CP_VARIANT("normal", "ext"),
     CP_STRING("définition", "syr(1) = 0; syr(n) [n % 2 = 0] = syr(n / 2); syr(n) = syr((3 * n) + 1)"),
     CP_STRING("f", "syr"),
-    CP_INT_LIST(
+    CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(1, 1)),
-      { "n_%d", CC_INT_BOUNDS_GEN(1, 1000000) },
+      (CP_INT("n_%d", CC_INT_BOUNDS_GEN(1, 1000000))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(

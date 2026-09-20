@@ -8,8 +8,8 @@ int bdrg(query* Q)
 /*
   Utilise stored().
 
-  param[]={2t,n_1,d_1, ... n_t,d_t}, donc param[0]=|param|-1.  Crée
-  dans Q->G un graphe dont la distribution des degrés est donnés par
+  param[]={c,n_1,d_1, ... n_c,d_c}, donc param[0]=|param|-1. Crée
+  dans Q->G un graphe dont la distribution des degrés est donnée par
   (n_i,d_i). La construction est basée sur un matching aléatoire des
   demi-arêtes. Pour cela on construit un tableau T où chaque sommet u
   est répété deg(u) fois dans T (cela forme les demi-arêtes sortantes
@@ -25,7 +25,7 @@ int bdrg(query* Q)
     - 2 sommets de degré 2 (les sommets 1 et 2)
     - 1 sommets de degré 3 (le sommet 3)
 
-    => param[]={6,1,1,2,2,1,3}
+    => param[]={3,1,1,2,2,1,3}
     => T[]=[ 0 1 1 2 2 3 3 3 ] (on répète le sommet u deg(u) fois)
     => permute(T) = [ 2 3 2 0 3 1 3 3 ]
     => arêtes:        2-3,2-0,3-1,3-3
@@ -34,19 +34,18 @@ int bdrg(query* Q)
 {
   if(Q->code==QUERY_INIT){
     int c,u,u0,v,k,p;
-    c=Q->param.i[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
-    if(c&1) RET_n(0); // il faut un nombre paires de valeurs
-    for(Q->n=0,k=1;k<=c;k+=2) Q->n+=Q->param.i[k]; // Q->n=nombre de sommets
+    c=Q->param.i[0];
+    for(Q->n=0,k=1;k<=c;++k) Q->n+=Q->param.i[k*2-1]; // Q->n=nombre de sommets
     TEST_n(); // fin si graphe vide
     Q->G=new_graph(Q->n); // crée le graphe (non vide)
-    for(k=u=0;k<c;k+=2){ // alloue les listes
-      if(Q->param.i[k+2]>0) u0=u; // mémorise un sommet avec un degré d_i>0
-      for(p=0;p<Q->param.i[k+1];p++,u++){
-        Q->G->d[u]=Q->param.i[k+2]; // degré du sommet u
+    for(k=u=0;k<c;++k){ // alloue les listes
+      if(Q->param.i[k*2+2]>0) u0=u; // mémorise un sommet avec un degré d_i>0
+      for(p=0;p<Q->param.i[k*2+1];p++,u++){
+        Q->G->d[u]=Q->param.i[k*2+2]; // degré du sommet u
         ALLOC(Q->G->L[u],Q->G->d[u]); // liste d'adjacence de u
       }
     }
-    for(v=k=0;k<c;k+=2) v+=Q->param.i[k+1]*Q->param.i[k+2]; // v=∑ d_i*n_i=2*|E|
+    for(v=k=0;k<c;++k) v+=Q->param.i[k*2+1]*Q->param.i[k*2+2]; // v=∑ d_i*n_i=2*|E|
     if(v&1){ // si la somme est impaire, on enlève une demi-arête au sommet u0
       Q->G->d[u0]--; // u0 est nécessairement défini si la somme était impaire
       REALLOC(Q->G->L[u0],Q->G->d[u0]); // raccourcie la liste de u0
@@ -103,7 +102,7 @@ int fdrg(query* Q)
 /*
   Utilise stored().
 
-  param[] = {2t, n_1,d_1,..,n_t,d_t}.  Crée dans Q->G un graphe dont
+  param[] = {c,n_1,d_1,..,n_c,d_c}. Crée dans Q->G un graphe dont
   la distribution des degrés est donnés par param[]. La construction
   est basée sur l'algorithme (avec rejet) de [BKS10] (section 6.1)
   basé sur l'implémentation de [SW97]. Une pré-version a été
@@ -177,13 +176,13 @@ int fdrg(query* Q)
 */
 {
   if(Q->code==QUERY_INIT){
-    int c=Q->param.i[0]; // c=2*t=nombre de valeurs dans param[] sans le premier
-    Q->n=IsGraphicalSeq(Q->param.i+1,c/2); // Q->n=nombre de sommets
+    int c=Q->param.i[0]; // c=nombre de valeurs dans param[] sans le premier
+    Q->n=IsGraphicalSeq(Q->param.i+1,c); // Q->n=nombre de sommets
     TEST_n(); // fin si graphe vide (si n=0)
     int u,v,i,j,k,t,d,vi,vj,ui,uj,e,p,nv,nh;
 
     // calcule le nombre M de mini-sommets, pour les ALLOC() suivants
-    for(t=0,i=1;i<=c;i+=2) t+=Q->param.i[i]*Q->param.i[i+1];
+    for(t=0,i=1;i<=c;++i) t+=Q->param.i[i*2-1]*Q->param.i[i*2];
     int const M=t; // M=nombre total de mini-sommets=∑d_i
 
     /* Conventions:
@@ -210,10 +209,11 @@ int fdrg(query* Q)
     Q->G=new_graph(Q->n); // crée le graphe, alloue Q->G->d
     t=u=v=0; // t=degré max, u=mini-sommet, v=sommet
 
-    for(i=1;i<=c;i+=2){
-      d=Q->param.i[i+1]; // degré courant
+    for(i=1;i<=c;++i){
+      d=Q->param.i[i*2]; // degré courant
       t=max(t,d); // t=max{d_i}
-      for(j=0;j<Q->param.i[i];j++,v++){
+      int z=Q->param.i[i*2-1];
+      for(j=0;j<z;j++,v++){
         first[v]=u; // premier mini-sommet du sommet v
         for(k=0;k<d;k++) parent[u++]=v; // tous le même parent v
         Q->G->d[v]=d; // degré du sommet v
@@ -225,7 +225,7 @@ int fdrg(query* Q)
     int const dmax=t; // dmax=degré max du graphe final
     int const ddmax=t*t; // constante dmax^2
     int const pair=(~1); // mask permettant (avec &) de rendre pair un entier
-    int const noreg=(c>2); // noreg=vrai ssi le graphe n'est pas régulier
+    int const noreg=(c>1); // noreg=vrai ssi le graphe n'est pas régulier
     int * const deg=Q->G->d; // raccourci: deg[v]=degré de v dans le graphe final
     NALLOC(int,listh,4*ddmax); // listh[]=liste d'arêtes possible pour la PHASE 3
 
@@ -256,7 +256,7 @@ int fdrg(query* Q)
         // choisit deux mini-sommets: list[i] et list[j]
         i=randomu_r(&Q->rng,e), vi=parent[list[i]];
         j=randomu_r(&Q->rng,e), vj=parent[list[j]];
-        if(noreg) // NB: si le graphe est régulier, on accèpte toujours vi,vj
+        if(noreg) // NB: si le graphe est régulier, on accepte toujours vi,vj
           if(M2*RAND01_r(&Q->rng)>M2-deg[vi]*deg[vj]) continue; // rejet ?
         NOT_GOOD_PAIR(vi,vj,t); // vi=vj ou si vi-vj ?
         if(t) continue; // recommence si pas bon

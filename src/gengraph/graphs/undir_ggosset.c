@@ -61,7 +61,7 @@ int ggosset(query* Q)
   }
 
   case QUERY_INIT:{
-    int const k=Q->param.i[1]>>1;
+    int const k=Q->param.i[1];
     if(k<=0) RET_n(0);
 
     // calcule d=∑_i d_i pour accélérer l'adjacence
@@ -185,7 +185,7 @@ int schlafli(query* Q)
 */
 {
   if (Q->code==QUERY_INIT){
-    // Q->param.i = (int[]){ 5, 8, 2, 3, 6, -1 }; // comme pour Gosset
+    // Q->param.i = (int[]){ 8, 2, 2, 3, 6, -1 } comme pour gosset
     ggosset(Q); // calcule rep[0..Q->n[, avec Q->n=56
     struct optim *optim=Q->data;
     int const d=8; // =optim->dimSum
@@ -196,7 +196,7 @@ int schlafli(query* Q)
         b=(int)sqrt(x)-1;
       if(x<(b+1)*(b+2)) b--;
       x+=(u-(b+1)*(b+2)/2)>0; // x=(2u+2)+((u-pos(b))>1) = voisin dans Gosset
-      memcpy(rep[u],rep[x],d*sizeof(*rep[u])); // NB: u<x
+      hm_memcpy(rep[u],rep[x],d); // NB: u<x
     }
     Q->n=27;
     return 0;

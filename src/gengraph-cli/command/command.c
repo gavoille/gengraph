@@ -158,11 +158,17 @@ static int GetListNbVals(command_data * C, int_val_info info, int tupleLen)
   while (strcmp(NextArg("."), ".") != 0) {
     ++nbVals;
   }
-  int nbTuples = nbVals / tupleLen;
-  if (info.checker != NULL && !info.checker(&nbTuples, info.data, C)) {
-    char nbTuplesStr[32];
-    sprintf(nbTuplesStr, "%d", nbTuples);
-    FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, nbTuplesStr);
+  if (tupleLen <= 0) {
+    if (nbVals > 0) {
+      FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, ".");
+    }
+  } else {
+    int nbTuples = nbVals / tupleLen;
+    if (info.checker != NULL && !info.checker(&nbTuples, info.data, C)) {
+      char nbTuplesStr[32];
+      sprintf(nbTuplesStr, "%d", nbTuples);
+      FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, info.name, nbTuplesStr);
+    }
   }
   ARGS.argi -= nbVals + 1;
   return nbVals;
@@ -260,33 +266,36 @@ static void CommandParamIntModify(command_data * C, command_param param)
 /* Modifie un entier en utilisant une fonction (CP_INT_MODIFY). */
 { C->param.i.data[param.intModify.index] = param.intModify.modify(C->param.i.data[param.intModify.index]); }
 
-static void CommandParamIntListCL(command_data * C, command_param param)
+static void CommandParamIntTuplesVarLenCL(command_data * C, command_param param)
 /*
   Lit une liste de n-uplets d'entiers sur la ligne de commande. Met les
-  entiers dans C->param.i précédés de leur nombre (CP_INT_LIST).
+  entiers dans C->param.i précédés de leur nombre
+  (CP_INT_TUPLES_VAR_LEN).
 */
 {
-  int_list_info info = param.intList;
-  bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
-  int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  int nbVals = GetListNbVals(C, info.nbItems, tupleLen);
+  int_tuples_var_len_info info = param.intTuplesVarLen;
+  int tupleLen = C->param.i.data[info.item.indexOfLen],
+    nbVals = GetListNbVals(C, info.nbItems, tupleLen);
   size_t i = C->param.i.len;
   C->param.i.len += nbVals + 1;
   dynarr_grow(&C->param.i);
+  if (tupleLen <= 0) {
+    NextArg(".");
+    return;
+  }
 
-  C->param.i.data[i] = nbVals;
+  C->param.i.data[i] = nbVals / tupleLen;
   for (int j = 0; j < nbVals; ++j) {
     int valIndex = j % tupleLen,
-      tupleIndex = j / tupleLen,
-      valIndex2 = tuplesParamLen ? 0 : valIndex;
+      tupleIndex = j / tupleLen;
     C->tupleIndex = tupleIndex;
     C->valIndex = valIndex;
     char valName[32];
-    info.item.getName(info.item.vals[valIndex2].name, valName, C);
+    info.item.getName(info.item.val.name, valName, C);
     ++i;
     NextArg(valName, "%d", &C->param.i.data[i]);
-    if (info.item.vals[valIndex2].checker != NULL &&
-        !info.item.vals[valIndex2].checker(&C->param.i.data[i], info.item.vals[valIndex2].data, C)) {
+    if (info.item.val.checker != NULL &&
+        !info.item.val.checker(&C->param.i.data[i], info.item.val.data, C)) {
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, valName, ARGS.cur);
     }
   }
@@ -295,35 +304,30 @@ static void CommandParamIntListCL(command_data * C, command_param param)
   C->valIndex = nextValIndex;
   if (nextValIndex != 0) {
     char valName[32];
-    info.item.getName(info.item.vals[nextValIndex].name, valName, C);
+    info.item.getName(info.item.val.name, valName, C);
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, valName);
   }
   NextArg(".");
-  C->valIndex = tupleLen;
-  if (info.checker != NULL && !info.checker(C->param.i.data + i + 1 - nbVals, C)) {
-    FatalErrorSeeHelp(GGERR_INVALID_LIST_SEE_HELP, ARGS.argi);
-  }
   C->tupleIndex = C->valIndex = 0;
 }
 
-static void CommandParamIntListAG(command_data * C, command_param param)
+static void CommandParamIntTuplesVarLenAG(command_data * C, command_param param)
 /*
   Génère une liste de n-uplets d'entiers sur la ligne de commande. Met
-  les entiers dans C->param.i précédés de leur nombre (CP_INT_LIST).
+  les entiers dans C->param.i précédés de leur nombre
+  (CP_INT_TUPLES_VAR_LEN).
 */
 {
-  int_list_info info = param.intList;
-  bool tuplesParamLen = info.item.tupleLenFromParamI >= 0;
-  int tupleLen = tuplesParamLen ? C->param.i.data[info.item.tupleLenFromParamI] : info.item.tupleLen;
-  int nbTuples = info.nbItems.generator(info.nbItems.data, C),
+  int_tuples_var_len_info info = param.intTuplesVarLen;
+  int tupleLen = C->param.i.data[info.item.indexOfLen],
+    nbTuples = info.nbItems.generator(info.nbItems.data, C),
     nbVals = nbTuples * tupleLen;
   size_t i = C->param.i.len;
   C->param.i.len += nbVals + 1;
   dynarr_grow(&C->param.i);
-  C->param.i.data[i] = nbVals;
+  C->param.i.data[i] = nbTuples;
   for (int j = 0; j < nbVals; ++j) {
-    int valIndex = tuplesParamLen ? 0 : j % tupleLen;
-    int_val_info valInfo = info.item.vals[valIndex];
+    int_val_info valInfo = info.item.val;
     ++i;
     C->tupleIndex = j / tupleLen;
     C->valIndex = j % tupleLen;
@@ -811,7 +815,7 @@ static apply_param_t applyParamCL[] = {
   [CPARAM_CONST_INTS] = CommandParamConstInts,
   [CPARAM_INT] = CommandParamIntCL,
   [CPARAM_INT_MODIFY] = CommandParamIntModify,
-  [CPARAM_INT_LIST] = CommandParamIntListCL,
+  [CPARAM_INT_TUPLES_VAR_LEN] = CommandParamIntTuplesVarLenCL,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeCL,
   [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
   [CPARAM_FLOAT] = CommandParamFloatCL,
@@ -847,7 +851,7 @@ apply_param_t APPLY_COMMAND_PARAM_AG[] = {
   [CPARAM_CONST_INTS] = CommandParamConstInts,
   [CPARAM_INT] = CommandParamIntAG,
   [CPARAM_INT_MODIFY] = CommandParamIntModify,
-  [CPARAM_INT_LIST] = CommandParamIntListAG,
+  [CPARAM_INT_TUPLES_VAR_LEN] = CommandParamIntTuplesVarLenAG,
   [CPARAM_HYPERCUBE] = CommandParamHypercubeAG,
   [CPARAM_CONST_FLOATS] = CommandParamConstFloats,
   [CPARAM_FLOAT] = CommandParamFloatAG,

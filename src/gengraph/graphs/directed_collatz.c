@@ -8,7 +8,7 @@ int collatz(query* Q)
 
   Entrées:
    param[0]=n, n<>0
-   param[1]=2k, k>=1
+   param[1]=k, k>=1
    param[2+2i]=a_i, i=0..k-1
    param[3+2i]=b_i, i=0..k-1
 
@@ -61,9 +61,7 @@ int collatz(query* Q)
   }
 
   case QUERY_INIT:{
-    int u=Q->param.i[1];
-    if((u<2)||(u%2!=0)) FatalError(GGERR_INVALID_PARAMETER); // paramètre incorrect
-    int const k=(u>>1); // k=nombre de paramètres a_i,b_i
+    int const k=Q->param.i[1];
     int n=Q->param.i[0],b=(n>=0),i,t,tmax,s,w,m;
     if(n==0) RET_n(0); // graphe vide
 
@@ -88,6 +86,7 @@ int collatz(query* Q)
     NALLOC(int,wrap,t); // wrap[u]=valeur du sommet u
     NALLOC(int,succ,t); // succ[u]=sommet successeur du sommet u
     // initialisation des s premières valeurs pour wrap et succ
+    int u;
     for(u=0;u<s;u++) wrap[u]=u+1, succ[u]=-1;
 
     n=i=0; // n = sommet courant de wrap à traiter, n∈[0,s[

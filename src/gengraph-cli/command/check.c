@@ -51,18 +51,20 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("bfs"),
     CHECK_BFS,
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_VERTEX_NUM(0, 0)),
-      { "s_%d", CC_VERTEX_NUM(0, -1) },
+      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
     ),
   ),
   CHECK_CONFIG(("lexbfs"), CHECK_LEXBFS),
   CHECK_CONFIG(
     ("bellman"),
     CHECK_BELLMAN,
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_VERTEX_NUM(0, 0)),
-      { "s_%d", CC_VERTEX_NUM(0, -1) },
+      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
     ),
   ),
   CHECK_CONFIG(("stretch"), CHECK_STRETCH),
@@ -76,9 +78,10 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("dfs"),
     CHECK_DFS,
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_VERTEX_NUM(0, 0)),
-      { "s_%d", CC_VERTEX_NUM(0, -1) },
+      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
     ),
   ),
   CHECK_CONFIG(
@@ -109,10 +112,13 @@ command_config const CHECKS[] = {
   CHECK_CONFIG(
     ("ps1x"),
     CHECK_PS1x,
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_VERTEX_NUM(0, 0)),
-      { "u_%d", CC_VERTEX_NUM(0, -1) },
-      { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
+      (
+        CP_INT("u_%d", CC_VERTEX_NUM(0, -1)),
+        CP_INT("v_%d", CC_INT_BOUNDS(0, 1, 0, 1)),
+      ),
+      ListValueNameFrom1,
     ),
   ),
   CHECK_CONFIG(

@@ -92,9 +92,9 @@ int* power_law_seq(int n, double t, int *T)
   Écrit dans le tableau T une distribution de degré pour un graphe à
   n>0 sommets selon une loi en puissance d'exposant t>0. On renvoie
   NULL si les paramètres n et t ne sont pas corrects. La distribution
-  renvoyée dans T est codée par une suite (2k,n_1,d_1,...,n_k,d_k)
+  renvoyée dans T est codée par une suite (k,n_1,d_1,...,n_k,d_k)
   contenant k paires (n_i,d_i) signifiant n_i sommets de degré d_i. La
-  taille de T est donc T[0]+1 = 2k+1. Si T=NULL, alors T est alloué et
+  taille de T est donc 2*T[0]+1 = 2k+1. Si T=NULL, alors T est alloué et
   renvoyé, sinon il doit être assez grand pour recevoir la
   distribution. La taille de T, sans jamais dépasser 2n+1, vaut en
   théorie |T| = O(n^{1/t}). En pratique on a:
@@ -155,7 +155,7 @@ int* power_law_seq(int n, double t, int *T)
   e=exp(b);
   p=(int)exp(b/t); // nombre de paires
   if(T==NULL) ALLOC(T,2*p+1);
-  T[0]=2*p; // taille du tableau
+  T[0]=p; // taille du tableau
 
   // écrit la distribution dans T
   for(j=i=1;i<=p;++i){

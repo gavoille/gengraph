@@ -165,9 +165,10 @@ command_config const OPS[] = {
     ("accessible"),
     op_accessible,
     CP_QUERIES(1),
-    CP_INT_LIST(
+    CP_LIST(
       ("n", CC_INT_BOUNDS_GEN(0, 3)),
-      { "u_%d", CC_VERTEX_NUM(0, -1) },
+      (CP_INT("u_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(
@@ -193,10 +194,11 @@ command_config const OPS[] = {
     ("union-s"),
     op_union_s,
     CP_QUERY_GROUP(),
-    CP_TUPLES_PARAM_LEN(
+    CP_INT_TUPLES_VAR_LEN(
       ("n", CC_INT_BOUNDS_GEN(0, 3)),
       0,
-      { "v_%d,%d", CC_VERTEX_NUM_GROUP() },
+      ("v_%d,%d", CC_VERTEX_NUM_GROUP()),
+      ListValueNameFrom1,
     ),
   ),
   QUERY_CONFIG(

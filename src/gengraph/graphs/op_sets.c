@@ -127,7 +127,7 @@ int op_union_s(query * Q)
 
   int nQ = Q->param.QLen; // nombre de sous-requêtes (aussi dans Q->param.i[0])
   int (* merges)[nQ] = (void *)(Q->param.i + 2); // sommets à fusionner
-  int nm = nQ == 0 ? 0 : Q->param.i[1] / nQ; // nombre de sommets résultant d'une fusion
+  int nm = Q->param.i[1]; // nombre de sommets résultant d'une fusion
 
   switch (Q->code) {
   case QUERY_INIT: {

@@ -200,10 +200,13 @@ command_config const TESTS[] = {
     ("ps1x"),
     qtest_ps1,
     CP_CONST_INTS(3),
-    CP_INT_LIST(
+    CP_LIST(
       ("n", .checker = LastQueryVertexNumChecker, .generator = LastQueryVertexNumGenerator, .data = (int[]){ 0 }),
-      { "u_%d", .checker = LastQueryVertexNumChecker, .generator = LastQueryVertexNumGenerator, .data = (int[]){ -1 } },
-      { "v_%d", CC_INT_BOUNDS(0, 1, 0, 1) },
+      (
+        CP_INT("u_%d", .checker = LastQueryVertexNumChecker, .generator = LastQueryVertexNumGenerator, .data = (int[]){ -1 }),
+        CP_INT("v_%d", CC_INT_BOUNDS(0, 1, 0, 1)),
+      ),
+      ListValueNameFrom1,
     ),
   ),
   [TCONF_TW2] = TEST_CONFIG(("tw2"), qtest_tw2),

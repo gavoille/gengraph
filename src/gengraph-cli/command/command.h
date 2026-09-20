@@ -105,17 +105,13 @@ typedef struct {
 } int_val_info;
 
 typedef struct {
-  // pour la longueur de la liste
-  int_val_info nbItems;
-  // pour chaque élément, qui peut être un n-uplet
-  struct {
+  int_val_info nbItems; // pour la longueur de la liste
+  struct { // pour chaque élément
+    int indexOfLen; // position dans C->param.i de la longueur des n-uplets
+    int_val_info val; // name utilisé pour format
     void (* getName)(char const * format, char buf[], command_data * C);
-    int tupleLen;
-    int tupleLenFromParamI; // >=0 si la longueur du n-uplet est à prendre dans C->param.i
-    int_val_info * vals; // name utilisé pour format
   } item;
-  bool (* checker)(int * vals, command_data * C);
-} int_list_info;
+} int_tuples_var_len_info;
 
 typedef struct {
   char const * name;
@@ -134,7 +130,7 @@ typedef struct {
   int nbParams;
   command_param * params; // les sous-paramètres
   void (* getName)(char const * format, char buf[], command_data * C);
-  bool (* checker)(int * vals, command_data * C); // le vérificateur ne reçoit que les entiers
+  bool (* checker)(int vals[], command_data * C); // le vérificateur ne reçoit que les entiers
 } list_val_info;
 
 
@@ -161,7 +157,7 @@ typedef enum {
   CPARAM_CONST_INTS,
   CPARAM_INT,
   CPARAM_INT_MODIFY,
-  CPARAM_INT_LIST,
+  CPARAM_INT_TUPLES_VAR_LEN,
   CPARAM_HYPERCUBE,
   CPARAM_CONST_FLOATS,
   CPARAM_FLOAT,
@@ -230,8 +226,8 @@ struct command_param {
       int (* modify)(int val);
     } intModify;
 
-    // CP_INT_LIST
-    int_list_info intList;
+    // CP_INT_TUPLES_VAR_LEN
+    int_tuples_var_len_info intTuplesVarLen;
 
     // CP_CONST_FLOATS
     struct {
@@ -346,37 +342,16 @@ struct command_param {
 #define CP_INT_MODIFY(index_, modify_) \
   { CPARAM_INT_MODIFY, .intModify = { .index = index_, .modify = modify_ } }
 
-// Une liste de n-uplets d'entiers terminée par ".", version étendue avec un vérificateur global
-#define CP_INT_LIST_EXT(nbItemsInfo, checker_, firstIndex, ...) \
-  { \
-    CPARAM_INT_LIST, \
-    .intList = { \
-      .nbItems = { va_args(nbItemsInfo) }, \
-      .item = { \
-        .getName = ListValueNameFrom ## firstIndex, \
-        .tupleLen = lit_array_len(int_val_info, { __VA_ARGS__ }), \
-        .tupleLenFromParamI = -1, \
-        .vals = (int_val_info[]){ __VA_ARGS__ }, \
-      }, \
-      .checker = checker_, \
-    }, \
-  }
-
-// Macros plus courantes que la précédente
-#define CP_INT_LIST(nbItemsInfo, ...) CP_INT_LIST_EXT(nbItemsInfo, NULL, 1, __VA_ARGS__)
-#define CP_INT_LIST0(nbItemsInfo, ...) CP_INT_LIST_EXT(nbItemsInfo, NULL, 0, __VA_ARGS__)
-
 // Une liste de n-uplets d'entiers terminée par ".", la longueur des n-uplets étant C->param.i[paramIndex]
-#define CP_TUPLES_PARAM_LEN(nbItemsInfo, paramIndex, ...) \
+#define CP_INT_TUPLES_VAR_LEN(nbItemsInfo, paramIndex, valInfo, ...) \
   { \
-    CPARAM_INT_LIST, \
-    .intList = { \
+    CPARAM_INT_TUPLES_VAR_LEN, \
+    .intTuplesVarLen = { \
       .nbItems = { va_args(nbItemsInfo) }, \
       .item = { \
-        .getName = ListValueNameFrom1, \
-        .tupleLen = -1, \
-        .tupleLenFromParamI = paramIndex, \
-        (int_val_info[]){ __VA_ARGS__ }, \
+        .indexOfLen = paramIndex, \
+        .val = { va_args(valInfo) }, \
+        __VA_ARGS__ \
       }, \
     }, \
   }
