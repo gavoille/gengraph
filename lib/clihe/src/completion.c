@@ -63,7 +63,11 @@ static void searchInManual(FILE * manual)
 {
    if (skipArg) {
       // For a file name
-      printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS]);
+      if (posInArg == 0) {
+         printf("--\n");
+      } else {
+         printf("- %.*s\n", posInArg, cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS]);
+      }
       return;
    }
 
@@ -103,7 +107,7 @@ static void searchInManual(FILE * manual)
                            foundVar.s[0] = '\0';
                         }
                         if (str_is_among(words[depth].s, { "<file>", "<fichier>", "<script>" })) {
-                           // The parameter may be a file path, in this case we write a line starting with “- ”
+                           // The parameter may be a file path, in this case we write a special line
                            if (cmdArgs[0][0] == '\0') {
                               printf("--\n");
                            } else {
