@@ -3294,6 +3294,27 @@ OPTIONS
            séparateur de groupe par ligne. Les graines des requêtes et
            leurs éventuels identifiants sont également affichés.
 
+....  ``-shell``
+
+         Lance un shell GenGraph interactif. Il peut être interrompu
+         avec la commande [[``{stop}``]]. Il permet de rentrer des
+         commandes et de les exécuter à chaque fin de ligne, avant la
+         saisie des commandes suivantes. Malheureusement, le programme
+         sera toujours arrêté par la moindre erreur fatale ou un signal
+         d'interruption. Une commande ne doit pas être coupée sur deux
+         lignes, et il est impossible d'échapper les espaces qui sont
+         toujours des séparateurs de mots.
+
+....  ``-script <script>``
+
+         Exécute un script GenGraph. L'extension de fichier recommandée
+         est ``.ggs``. Les contraintes sont les mêmes qu'avec la
+         commande [[``-shell``]], sauf que les commandes peuvent être
+         coupées sur plusieurs lignes. Le script peut commencer par un
+         shebang de ce type, pour en faire un programme exécutable :
+
+         !!! #! /usr/bin/env -S gengraph -script
+
 
 GRAPHES
 

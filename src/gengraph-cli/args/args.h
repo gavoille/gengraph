@@ -25,6 +25,7 @@ typedef struct {
   int nbBlockOpen, blockOpen[STACK_LEN]; // positions des ouvertures de blocs dans argv
 
   jmp_buf backToParsing; // pour revenir à la suite de l'analyse des arguments
+  bool stop; // pour arrêter un shell ou un script
 } args_data;
 
 extern args_data ARGS;
@@ -58,6 +59,10 @@ bool ParseGroupOptions(void);
 // output.c
 bool ParseOutputSettingsOptions(void);
 bool ParseOutputOptions(void);
+
+
+// shell.c
+bool ParseShellOptions(void);
 
 
 #endif

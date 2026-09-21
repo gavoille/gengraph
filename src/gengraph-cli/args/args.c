@@ -39,19 +39,18 @@ void RemoveGroupsAfterStack(void)
 static void ParseOptionArgs(void)
 /* Exécute une option à partir de ARGS.argv[ARGS.argi]. */
 {
-  if (ParseMiscOptions() || ParseOutputSettingsOptions() || ParseGroupOptions()) {
-  } else { // options qui requièrent un graphe sur la pile
-    if (ParseQueryOptions() || ParseAlgoOptions()) {
-    } else if (ARG_EQ("-xy")) {
-      ParseXYArgs();
-    } else if (ARG_EQ("-xy-adj")) {
-      ParseXYAdjArgs();
-    } else if (ARG_EQ("-check")) {
-      ParseCheckArgs();
-    } else if (ParseStackOptions() || ParseOutputOptions()) {
-    } else {
-      FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue
-    }
+  if (ParseMiscOptions() || ParseOutputSettingsOptions() || ParseGroupOptions() || ParseShellOptions()) {
+    // remarque : ces options-là ne requièrent pas de requête sur la pile
+  } else if (ParseQueryOptions() || ParseAlgoOptions()) {
+  } else if (ARG_EQ("-xy")) {
+    ParseXYArgs();
+  } else if (ARG_EQ("-xy-adj")) {
+    ParseXYAdjArgs();
+  } else if (ARG_EQ("-check")) {
+    ParseCheckArgs();
+  } else if (ParseStackOptions() || ParseOutputOptions()) {
+  } else {
+    FatalError(GGERR_UNKNOWN_OPTION, ARGS.cur); // option non reconnue
   }
   RemoveGroupsAfterStack();
 }
@@ -106,6 +105,7 @@ void ParseArgs(int begin, int end)
 {
   int oldArgc = ARGS.argc;
   ARGS.argc = end;
+  ARGS.stop = false;
   for (ARGS.argi = begin; ARGS.argi < end; ++ARGS.argi) {
     if (setjmp(ARGS.backToParsing) != 0) {
       ++ARGS.argi;
@@ -114,6 +114,9 @@ void ParseArgs(int begin, int end)
       }
     }
     ARGS.cur = ARGS.argv[ARGS.argi];
+    if (ARGS.stop) {
+      break;
+    }
     if (CheckHelp(0)) {
     } else if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);

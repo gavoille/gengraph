@@ -169,6 +169,8 @@ bool ParseMiscOptions(void)
 
   // Contrôle du flux de commandes
   } else if (ParseControlFlowOptions(0, &ParseArgs_Callback, NULL)) {
+  } else if (ARG_EQ("{stop}")) {
+    ARGS.stop = true;
   } else if (ARG_EQ("{quit}")) {
     if (ARGS.argi + 1 < ARGS.argc) {
       Warning(GGWARN_QUITTING, ARGS.cur);
