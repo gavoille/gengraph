@@ -31,17 +31,17 @@ static void parseArgs(char const * cmd)
          if (cmd[pos + 1] == '&') {
             ++pos;
          }
-         while (isspace(cmd[pos + 1])) {
+         while (isspace((unsigned char)cmd[pos + 1])) {
             ++pos;
          }
          if (posInArg > 0) {
             ++nbReadArgs;
             posInArg = 0;
          }
-      } else if (isspace(crt)) {
+      } else if (isspace((unsigned char)crt)) {
          if (skipArg) {
             posInArg = 0;
-         } else if (posInArg > 0 || !isspace(prevCrt)) {
+         } else if (posInArg > 0 || !isspace((unsigned char)prevCrt)) {
             cmdArgsBufs[nbReadArgs % MAX_NB_LEVELS][posInArg] = '\0';
             ++nbReadArgs;
             posInArg = 0;

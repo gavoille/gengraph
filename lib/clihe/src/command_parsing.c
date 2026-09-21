@@ -37,9 +37,9 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
    int bracketDepth = 0;
    while (instr[pos] != '\0') {
       InstrLexUnit unit = { .start = pos };
-      if (isspace(instr[pos])) {
+      if (isspace((unsigned char)instr[pos])) {
          unit.type = INSTR_LEX_SPACE;
-         while (isspace(instr[pos])) {
+         while (isspace((unsigned char)instr[pos])) {
             ++pos;
          }
       } else if (instr[pos] == '[') {
@@ -55,8 +55,8 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
          }
          ++pos;
       } else if (instr[pos] == '|') {
-         bool spaceBefore = pos == 0 || isspace(instr[pos - 1]),
-            spaceAfter = isspace(instr[pos + 1]) || instr[pos + 1] == '\0';
+         bool spaceBefore = pos == 0 || isspace((unsigned char)instr[pos - 1]),
+            spaceAfter = isspace((unsigned char)instr[pos + 1]) || instr[pos + 1] == '\0';
          unit.type = spaceBefore || spaceAfter ? INSTR_LEX_CONSTANT : INSTR_LEX_PIPE;
          ++pos;
       } else if (has_prefix(instr + pos, "...")) {
@@ -88,7 +88,7 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
          do {
             ++pos;
          } while (instr[pos] == '<' || instr[pos] == '>');
-         if (isspace(instr[pos])) {
+         if (isspace((unsigned char)instr[pos])) {
             unit.type = INSTR_LEX_REDIR;
          } else {
             unit.type = INSTR_LEX_VARIABLE;
@@ -107,10 +107,10 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
          ++pos;
       } else {
          unit.type = INSTR_LEX_CONSTANT;
-         while (!isspace(instr[pos]) && strchr("[]|<>", instr[pos]) == NULL && instr[pos] != '\0') {
+         while (!isspace((unsigned char)instr[pos]) && strchr("[]|<>", instr[pos]) == NULL && instr[pos] != '\0') {
             ++pos;
          }
-         bool isSingleLetterVar = isalpha(instr[unit.start]) && (unit.start + 1 == pos || instr[unit.start + 1] == '_');
+         bool isSingleLetterVar = isalpha((unsigned char)instr[unit.start]) && (unit.start + 1 == pos || instr[unit.start + 1] == '_');
          if (instr[pos] != '<' && isSingleLetterVar && bracketDepth <= 0) {
             unit.type = INSTR_LEX_VARIABLE;
          }

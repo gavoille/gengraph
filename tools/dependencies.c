@@ -26,7 +26,7 @@ int main(int argc, char * argv[])
     if (cflags) printf("-Wno-alloc-size-larger-than -Wno-format-truncation -Wno-format-overflow ");
   #endif
   #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
-    if (cflags) printf("-Wno-unused-result -Wno-char-subscripts "); // -Wno-char-subscripts for Windows
+    if (cflags) printf("-Wno-unused-result ");
   #endif
 #elif defined __clang__
   if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option ");

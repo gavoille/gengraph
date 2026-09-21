@@ -83,14 +83,14 @@ void OutHtmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
   hm_printf(stream, "var container = document.getElementById('G');\n");
   hm_printf(stream, "var data = { nodes: V, edges: E };\n");
   hm_printf(stream, "var options = {\n");
-  cstring lang = getenv("LANG");
+  char const * lang = getenv("LANG");
   if (lang != NULL) {
-    if (has_prefix(lang, "pt_BR") && !isalnum(lang[lit_strlen("pt_BR")])) {
+    if (has_prefix(lang, "pt_BR") && !isalnum((unsigned char)lang[lit_strlen("pt_BR")])) {
       hm_printf(stream, "  locale: 'pt-br',\n");
     } else {
-      cstring const supportedLangs[] = { "en", "de", "es", "fr", "it", "nl", "ru" };
+      char const * const supportedLangs[] = { "en", "de", "es", "fr", "it", "nl", "ru" };
       for (size_t langNum = 0; langNum < array_len(supportedLangs); ++langNum) {
-        if (has_prefix(lang, supportedLangs[langNum]) && !isalnum(lang[strlen(supportedLangs[langNum])])) {
+        if (has_prefix(lang, supportedLangs[langNum]) && !isalnum((unsigned char)lang[strlen(supportedLangs[langNum])])) {
           hm_printf(stream, "  locale: '%s',\n", supportedLangs[langNum]);
           break;
         }

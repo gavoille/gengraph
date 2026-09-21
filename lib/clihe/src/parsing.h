@@ -6,7 +6,6 @@
 
 #include <handymacros.h>
 
-#include <assert.h>
 #include <ctype.h>
 
 

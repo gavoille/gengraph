@@ -15,9 +15,10 @@ HEADERS := $(wildcard include/*.h)
 SAMPLE := _sample/clihe-sample _sample/bash-completion
 SAMPLE_FILES := $(wildcard _sample/*.txt) _sample/manual-template.html _sample/bash-completion.sh
 
-CVERSION = gnu11
+CVERSION := gnu11
 CFLAGS := -std=$(CVERSION) -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -I include $(MORE_CFLAGS)
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.dep
+LD_LIBS := -lhandymacros
 SAMPLE_LDLIBS := -L _bin -lclihe -lhandymacros
 
 prefix := /usr/local
@@ -38,7 +39,7 @@ clean:
 	rm -rf _bin _obj _sample
 
 $(BIN): $(OBJ) | _bin
-	$(LINK.o) -o $@ $(OBJ) -shared -lhandymacros
+	$(LINK.o) -o $@ $(OBJ) -shared $(LD_LIBS)
 	chmod -x $@
 
 $(LIB): $(OBJ) | _bin

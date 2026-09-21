@@ -32,7 +32,7 @@ static void GuessFormat(char const * filename)
   char ext[strlen(lastDot)];
   strcpy(ext, lastDot + 1);
   for (char * c = ext; *c != '\0'; ++c) {
-    *c = tolower(*c);
+    *c = tolower((unsigned char)*c);
   }
   char const * allExts[][4] = {
       [GG_F_STANDARD] = { "txt", "edges", "gg" },

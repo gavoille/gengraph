@@ -166,7 +166,7 @@ Clihe_ParserBuf Clihe_formatAndWrap(char const * text)
          if ((inBuf.s[inPos] & 0xC0) != 0x80) {
             ++curCol;
          }
-         if (isspace(inBuf.s[inPos])) {
+         if (isspace((unsigned char)inBuf.s[inPos])) {
             outLastSpacePos = outPos;
             lastSpaceCol = curCol;
             myDStack = delimsStack;

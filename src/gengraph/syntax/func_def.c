@@ -25,10 +25,10 @@ Slice(FDLexUnit) FDLexify(char const * funcDef)
   DynArr(FDLexUnit) result = {};
   size_t pos = 0;
   while (funcDef[pos] != '\0') {
-    if (isdigit(funcDef[pos]) || funcDef[pos] == '.') {
+    if (isdigit((unsigned char)funcDef[pos]) || funcDef[pos] == '.') {
       FDLexUnit sp = { .type = FD_LEX_NUMBER, .start = pos };
       bool dotPassed = false;
-      while (isdigit(funcDef[pos]) || (funcDef[pos] == '.' && !dotPassed)) {
+      while (isdigit((unsigned char)funcDef[pos]) || (funcDef[pos] == '.' && !dotPassed)) {
         if (funcDef[pos] == '.') {
           dotPassed = true;
         }
@@ -36,9 +36,9 @@ Slice(FDLexUnit) FDLexify(char const * funcDef)
       }
       sp.end = pos;
       dynarr_push(&result, sp);
-    } else if (isalpha(funcDef[pos]) || funcDef[pos] == '_') {
+    } else if (isalpha((unsigned char)funcDef[pos]) || funcDef[pos] == '_') {
       FDLexUnit sp = { .type = FD_LEX_IDENTIFIER, .start = pos };
-      while (isalnum(funcDef[pos]) || funcDef[pos] == '_') {
+      while (isalnum((unsigned char)funcDef[pos]) || funcDef[pos] == '_') {
         ++pos;
       }
       sp.end = pos;
@@ -59,7 +59,7 @@ Slice(FDLexUnit) FDLexify(char const * funcDef)
       } else if (strchr("=<>", funcDef[pos]) != NULL) {
         dynarr_push(&result, (FDLexUnit){ FD_LEX_COMPAR, pos, pos + 1 });
         ++pos;
-      } else if (isspace(funcDef[pos])) {
+      } else if (isspace((unsigned char)funcDef[pos])) {
         ++pos;
       } else {
         char word[17] = "";

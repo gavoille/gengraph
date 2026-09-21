@@ -29,9 +29,9 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   DynArr(char) arg = {};
 
   while (true) {
-    unsigned char crt; // MinGW requiert unsigned
+    char crt;
     hm_read(script, &crt, sizeof(crt));
-    if (hm_eof(script) || isspace(crt)) {
+    if (hm_eof(script) || isspace((unsigned char)crt)) {
       if (arg.len > 0) {
         dynarr_push(&arg, '\0');
         dynarr_push(&args, arg.data);
