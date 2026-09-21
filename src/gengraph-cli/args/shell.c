@@ -38,7 +38,7 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
         arg = (DynArr(char)){};
       }
 
-    } else if (!isShell && crt == '#' && args.len == 1 && arg.len == 0) {
+    } else if (!isShell && crt == '#' && hm_i_tell(script) == 1) {
       do { // saute le shebang éventuel
         hm_read(script, &crt, sizeof(crt));
       } while (!hm_eof(script) && crt != '\n');
