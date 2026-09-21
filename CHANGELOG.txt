@@ -982,8 +982,6 @@ HISTORIQUE
            ``''helm''``.
          - Correction de divers graphes, notamment dans des cas limites,
            grâce aux nouveaux tests.
-         - Correction des algorithmes cherchant un sous-graphe ou un
-           mineur, endommagés à la [[v6.4]].
          - Le mot clé ``autogen`` permet de générer aléatoirement les
            arguments des graphes (voir [[GRAPHES]]).
 
@@ -992,14 +990,17 @@ HISTORIQUE
            choice``]], [[``-op unique-xy``]].
          - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
            chordal``]].
+         - Correction des algorithmes cherchant un sous-graphe ou un
+           mineur, endommagés à la [[v6.4]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
 
          Positionnements :
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
-           sont renommées en [[``-xy-adj``]] et leur ordre d'exécution
-           peut maintenant être choisi.
+           sont renommées en [[``-xy-adj``]] (pour //adjust//) et leur
+           ordre d'exécution devient celui dans lequel les options sont
+           données.
          - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
            [[``-xy bricks-[x|y]``]], [[``-xy inherit``]], [[``-xy-adj
            apply-f``]].
@@ -1029,7 +1030,8 @@ HISTORIQUE
            algorithmes dès leur lecture, et message d'erreur uniformisé
            affichant le paramètre erroné et l'aide sur la commande
            incorrectement paramétrée.
-         - Demander de l'aide n'arrête plus le programme.
+         - Demander de l'aide n'arrête plus le programme, les commandes
+           suivant une demande d'aide sont désormais exécutées.
          - Le sous-projet Clih a été renommé en Clihe et est devenu une
            bibliothèque séparée (mais GenGraph l'inclut toujours dans
            son dépôt), voir [[[https://gitlab.com/Frigory33/clihe]]].

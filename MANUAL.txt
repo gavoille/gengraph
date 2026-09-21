@@ -315,9 +315,20 @@ DESCRIPTION
    APPELS À DES PROGRAMMES EXTERNES
 
       GenGraph est voulu léger et avec un minimum de dépendances. Il ne
-      requiert normalement pas autre chose qu'un environnement POSIX, un
-      compilateur C23 (ou GCC/Clang) et GNU Make pour être compilé et
-      fonctionner.
+      requiert normalement pas autre chose qu'un compilateur C23 (ou
+      GCC/Clang) et GNU Make pour être compilé et fonctionner. Certaines
+      de ses fonctionnalités (l'aide, le rendu et l'affichage du
+      résultat) lancent des programmes externes. Il y a trois
+      possibilités :
+
+      - par défaut, GenGraph fonctionne en mode limité et est incapable
+        de lancer des programmes externes ;
+      - GenGraph peut s'appuyer sur la bibliothèque standard POSIX pour
+        lancer des programmes externes (macro ``_POSIX_C_SOURCE``
+        définie) ;
+      - GenGraph peut s'appuyer sur wxWidgets pour lancer des programmes
+        externes (voir le lisez-moi pour les dépendances précises, et
+        compiler avec ``USE_WX=1``).
 
       Le rendu avec ``[[-format]] dot-<type>`` fait appel au programme
       ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
@@ -328,6 +339,16 @@ DESCRIPTION
       pas requis. Dans tous les cas, il est possible de rediriger la
       sortie avec un tube (``|``) dans la commande, vers ``less -RS``,
       ``tee`` ou autre.
+
+   INTERFACE GRAPHIQUE
+
+      Il existe une interface graphique pour GenGraph. Pour l'instant,
+      elle comporte peu de fonctionnalités et n'est pas toujours
+      pratique. Elle dépend de wxWidgets 3 et wxSVG, c'est pourquoi
+      cette bibliothèque a été choisie pour le lancement des programmes
+      externes sous les environnements non POSIX comme Windows.
+      Consultez le lisez-moi pour savoir comment compiler et exécuter
+      l'interface graphique.
 
    LIMITES DE CAPACITÉ
 

@@ -52,7 +52,7 @@ Windows).
 
 ### Dépendances
 
-- Un compilateur GNU C11, ou un compilateur C23
+- Un compilateur C11 compatible GNU, ou un compilateur C23
 - GNU Make
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Un environnement conforme au standard POSIX *(optionnel)*

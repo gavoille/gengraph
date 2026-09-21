@@ -49,7 +49,7 @@ compilation, to use wxWidgets instead of POSIX (useful on Windows).
 
 ### Dependencies
 
-- A GNU C11 compiler, or a C23 compiler
+- A GNU-compatible C11 compiler, or a C23 compiler
 - GNU Make
 - *(If compiling with glibc version < 2.36)* libbsd
 - A POSIX-compliant environment *(optional)*
