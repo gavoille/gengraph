@@ -102,9 +102,13 @@ static void searchInManual(FILE * manual)
                         if (strchr(words[depth].s, '<') == NULL) {
                            foundVar.s[0] = '\0';
                         }
-                        if (str_is_among(words[depth].s, { "<file>", "<fichier>" })) {
+                        if (str_is_among(words[depth].s, { "<file>", "<fichier>", "<script>" })) {
                            // The parameter may be a file path, in this case we write a line starting with “- ”
-                           printf("- %s\n", cmdArgs[0]);
+                           if (cmdArgs[0][0] == '\0') {
+                              printf("--\n");
+                           } else {
+                              printf("- %s\n", cmdArgs[0]);
+                           }
                         } else if (words[depth].s[0] == '<') {
                            strcpy(foundVar.s, words[depth].s);
                         } else if (words[depth].s[0] != '\0' && has_prefix(words[depth].s, cmdArgs[0])) {

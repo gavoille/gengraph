@@ -114,8 +114,8 @@ case "$1" in
       if [ "$bash_completion" ]; then
         folder="$DESTDIR$datarootdir/bash-completion"
         mkdir -p "$folder/completions" "$folder/helpers"
-        cp $BUILD/tools/clih/bash-completion "$folder/helpers/gengraph"
-        cp tools/clih/bash-completion.sh "$folder/completions/gengraph"
+        cp $BUILD/tools/clihe/bash-completion "$folder/helpers/gengraph"
+        cp tools/clihe/bash-completion.sh "$folder/completions/gengraph"
         echo >> "$folder/completions/gengraph" "_GENGRAPH_COMPLETE_HELPER='$datarootdir/bash-completion/helpers/gengraph'"
         echo >> "$folder/completions/gengraph" "_GENGRAPH_MANUAL='$ourdatadir/MANUAL.txt'"
       fi
