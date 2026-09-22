@@ -79,6 +79,7 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
 
 
 static void RunWithSpecialArgs(Slice(string) args)
+/* Exécute les arguments donnés. */
 {
   char const * const * oldArgv = ARGS.argv;
   int oldArgc = ARGS.argc, oldArgi = ARGS.argi;

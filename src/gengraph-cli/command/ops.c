@@ -172,7 +172,7 @@ command_config const OPS[] = {
     ),
   ),
   QUERY_CONFIG(
-    ("cc++"),
+    ("cc+"),
     group_op_cc,
     CP_QUERIES(1),
     CP_GEN_GROUP(),

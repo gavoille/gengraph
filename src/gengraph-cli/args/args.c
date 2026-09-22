@@ -1,4 +1,5 @@
 #include "args.h"
+#include "../util.h"
 #include "../command/args.h"
 #include <gengraph/query.h>
 
@@ -67,8 +68,15 @@ static void TakeGraphGroup(query * Q)
   ++QSTACK.grpCur;
   QSTACK.groupSeps[QSTACK.grpCur] = (group_separator){ .type = GROUP_OPENING, .pos = QSTACK.cur + 1 };
   // met les graphes dans le groupe
-  memcpy(QSTACK.stack + QSTACK.cur + 1, Q->param.Q, Q->param.QLen * sizeof(*QSTACK.stack));
-  QSTACK.cur += Q->param.QLen;
+  for (size_t i = 0; i < Q->param.QLen; ++i) {
+    query * subQ = Q->param.Q[i];
+    ++QSTACK.cur;
+    QSTACK.stack[QSTACK.cur] = subQ;
+    if (subQ->inheritedSeed) {
+      subQ->inheritedSeed = false;
+      InitQuerySeeds(subQ);
+    }
+  }
   // désalloue la requête, mais pas les sous-requêtes
   free(Q->param.Q), Q->param.Q = NULL;
   Q->param.QLen = 0;
