@@ -19,7 +19,7 @@ void OutGraphmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     "http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd "
     "http://www.yworks.com/xml/schema/graphml/1.1/ygraphml.xsd\">\n");
   hm_printf(stream, "  <key id=\"geom\" for=\"node\" yfiles.type=\"nodegraphics\"/>\n");
-  hm_printf(stream, "  <graph id=\"%s\" edgedefault=\"%sdirected\">\n", Q->gName, Q->directed ? "" : "un");
+  hm_printf(stream, "  <graph id=\"G\" edgedefault=\"%sdirected\">\n", Q->directed ? "" : "un");
 
   double xScale, yScale;
   ComputePixelsScales(Q, &xScale, &yScale);

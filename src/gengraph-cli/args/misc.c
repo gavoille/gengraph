@@ -33,7 +33,7 @@ void InitializedIsError(query * Q, bool orSingleRef)
 */
 {
   if (Q->initialized && (!orSingleRef || Q->refs > 1)) {
-    FatalError(GGERR_INVALID_ON_INITIALIZED, GetCurInstrStr().s, Q->gType, Q->gName);
+    FatalError(GGERR_INVALID_ON_INITIALIZED, GetCurInstrStr().s, Q->gName);
   }
 }
 

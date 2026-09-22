@@ -149,8 +149,7 @@ int group_op_cc(query * Q)
   for (size_t Qnum = 0; Qnum < Q->param.QLen; ++Qnum) {
     query * newQ = new_query();
     newQ->methods = &opaux_vassoc;
-    newQ->gName = Q->gName;
-    newQ->gType = Q->gType;
+    newQ->gName = StrDup(Q->gName);
     ALLOC(newQ->param.Q, 1);
     newQ->param.Q[0] = subQ;
     newQ->param.QLen = 1;

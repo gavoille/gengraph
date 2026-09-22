@@ -148,7 +148,7 @@ int op_giso_names(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     if (subQ->param.QLen != 2 && (subQ->param.QLen != 1 || subQ->param.Q[0]->param.QLen != 2)) {
-      FatalError(GGERR_NEEDS_GISO, Q->gType, Q->gName);
+      FatalError(GGERR_NEEDS_GISO, Q->gName);
     }
     query * subSubQ1 = GetGIsoSubQ(subQ, 0),
       * subSubQ2 = GetGIsoSubQ(subQ, 1);

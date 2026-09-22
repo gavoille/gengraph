@@ -50,8 +50,7 @@ int group_load(query * Q)
     newQ->methods = &stored;
     newQ->fast = Q->fast;
     newQ->loop = Q->loop;
-    newQ->gName = Q->gName;
-    newQ->gType = Q->gType;
+    newQ->gName = StrDup(Q->gName);
     newQ->id = GG.g[i].id;
     newQ->G = GG.g[i].G;
     newQ->directed = !newQ->G->sym;

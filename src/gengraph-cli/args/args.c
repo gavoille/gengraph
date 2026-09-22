@@ -88,8 +88,7 @@ static void UseQuery(query * Q, bool isOperation)
       FatalError(GGERR_UNKNOWN_GRAPH_CLASS, ARGS.argv[ARGS.stack[0]]); // nom de graphe non reconnu
     }
   }
-  Q->gName = ARGS.argv[ARGS.stack[isOperation ? 1 : 0]];
-  Q->gType = isOperation ? "-op " : "";
+  Q->gName = isOperation ? hm_asprintf("-op %s", ARGS.argv[ARGS.stack[1]]) : StrDup(ARGS.argv[ARGS.stack[0]]);
   if (!Q->isGroup) {
     EnsureSpaceInQStack(1);
     ++QSTACK.cur;

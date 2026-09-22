@@ -317,9 +317,7 @@ int op_inter(query * Q)
   case QUERY_INIT: {
     opaux(Q);
     if (Q->param.QLen < 1) {
-      char opName[strlen(Q->gType) + strlen(Q->gName) + 1];
-      sprintf(opName, "%s%s", Q->gType, Q->gName);
-      FatalError(GGERR_REQUIRES_GRAPH, opName);
+      FatalError(GGERR_REQUIRES_GRAPH, Q->gName);
     }
     Q->n = Q->param.Q[0]->n;
     for (size_t Qnum = 1; Qnum < Q->param.QLen; ++Qnum) {

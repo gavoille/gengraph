@@ -27,8 +27,7 @@ struct query {
   int label; // le mode d'étiquetage : 1=QUERY_NAME, 2=numéros, 3=positions
 
   // informations accessoires, pour l'interface
-  char const * gName; // nom du graphe donné sur la ligne de commande
-  char const * gType; // type du graphe : "" ou "-op " (à mettre en préfixe du nom)
+  char * gName; // nom du graphe donné sur la ligne de commande
 
   // informations de gestion
   bool isGroup; // vrai si methods n'est pas une fonction de méthodes mais génère un groupe de graphes

@@ -57,13 +57,13 @@ void Error(int errorCode, ...)
     [GGERR_NO_MATCHING_QUERY] =
       "aucune requête ne correspond, pour la commande ``%s`` (argument n° %d) et le test ``%s``.",
     [GGERR_INVALID_ON_INITIALIZED] =
-      "option ``%s`` invalide sur le graphe ''%s%s'', car il a déjà été initialisé.",
+      "option ``%s`` invalide sur le graphe ''%s'', car il a déjà été initialisé.",
     [GGERR_INVALID_TESTS_STACK_SIZE] =
       "à l'argument ``%s`` (n° %d), la pile de tests devrait contenir exactement %d test mais en contient %d.",
     [GGERR_INVALID_TEST_OR_PROP] =
       "test ou propriété inexistant : « ``%s`` » (argument n° %d).",
     [GGERR_NEEDS_GISO] =
-      "l'opération ''%s%s'' ne peut s'appliquer qu'à un isomorphisme.",
+      "l'opération ''%s'' ne peut s'appliquer qu'à un isomorphisme.",
 
     [GGERR_UNKNOWN_ERROR] =
       "erreur inconnue…",
@@ -80,7 +80,7 @@ void Error(int errorCode, ...)
     [GGERR_INIT_WEIGHTS_FAILED] =
       "échec de l'initialisation des valeurs des arêtes pour ``%s``.",
     [GGERR_OPTION_APPLICATION_FAILED] =
-      "échec d'application de l'option ``%s`` après %d essais, pour un graphe ''%s%s''.",
+      "échec d'application de l'option ``%s`` après %d essais, pour un graphe ''%s''.",
 
     [GGERR_NOT_CONNECTED_GRAPH] =
       "le graphe doit être connexe, tous les sommets doivent être accessibles depuis le sommet %d.",
@@ -92,8 +92,6 @@ void Error(int errorCode, ...)
       "option ``%s`` définie seulement pour les graphes géométriques.",
     [GGERR_NO_EDGE_IN_GRAPH] =
       "le graphe doit comporter au moins une arête.",
-    [GGERR_STORE_REQUIRED] =
-      "le graphe doit être préalablement stocké pour ''%s%s'', précédez-le de ``-store``.",
     [GGERR_NONEXISTING_VERTEX] =
       "sommet n'appartenant pas au graphe.",
     [GGERR_NONEXISTING_VERTEX_DFS_BFS] =

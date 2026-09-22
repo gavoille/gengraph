@@ -67,6 +67,7 @@ void free_query(query * Q)
   if (Q->initialized) {
     QueryCall(Q, END);
   }
+  free(Q->gName);
   free_query_xy(Q->xy);
   free(Q->param.i);
   free(Q->param.d);
@@ -340,12 +341,13 @@ void MakeQueryStored(query * Q)
   notamment pour -store, -prop et -test.
 */
 {
-  if (Q->methods == stored) return;
+  if (Q->methods == stored) {
+    return;
+  }
   graph * G = GenQueryGraph(Q);
 
   query * Q2 = new_query();
-  Q2->gName = Q->gName;
-  Q2->gType = Q->gType;
+  Q2->gName = StrDup(Q->gName);
   Q2->seed = Q->seed;
   Q2->inheritedSeed = false;
   Q2->rng = Q->rng;

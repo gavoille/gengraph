@@ -54,7 +54,7 @@ static bool PrintGraphNameAux(HM_OStream * stream, query * Q, int code, bool see
     } else if (code == 2) {
       hm_printf(stream, ", ");
     }
-    hm_printf(stream, "%s%s", Q->gType, Q->gName);
+    hm_printf(stream, "%s", Q->gName);
     if (seed) {
       hm_printf(stream, ":%" PRIu64, Q->seed);
     }

@@ -761,7 +761,7 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
   NALLOC(point, buf, Q->n);
   while (HasDuplicatePoints(Q->n, Q->xy->pos, buf)) {
     if (nbTries >= t) {
-      FatalError(GGERR_OPTION_APPLICATION_FAILED, "-xy-adj unique", t, Q->gType, Q->gName);
+      FatalError(GGERR_OPTION_APPLICATION_FAILED, "-xy-adj unique", t, Q->gName);
     }
     ++nbTries;
 
