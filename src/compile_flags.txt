@@ -9,3 +9,4 @@
 -Wno-unused-local-typedefs
 -Wno-missing-field-initializers
 -std=gnu23
+-DUSE_READLINE

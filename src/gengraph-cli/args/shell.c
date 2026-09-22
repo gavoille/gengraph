@@ -1,5 +1,10 @@
 #include "args.h"
 
+#ifdef USE_READLINE
+  #include <readline/readline.h>
+  #include <readline/history.h>
+#endif
+
 #include <ctype.h>
 
 
@@ -20,8 +25,20 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   est traitée comme une fin de fichier.
 */
 {
+  char * line;
+  (void)line;
   if (isShell) {
-    printf(">>> ");
+    #ifdef USE_READLINE
+      line = readline(">>> ");
+      if (line == NULL) {
+        line = StrDup("{stop}");
+      } else if (line[strspn(line, " \t")] != '\0') {
+        add_history(line);
+      }
+      script = hm_open_i_string(line, false);
+    #else
+      printf(">>> ");
+    #endif
   }
 
   DynArr(string) args = {};
@@ -51,6 +68,11 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
       break;
     }
   }
+
+  #ifdef USE_READLINE
+    hm_i_close(script);
+    free(line);
+  #endif
 
   return slice_on(string, args);
 }

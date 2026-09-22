@@ -47,19 +47,22 @@ _build/gengraph-gui
 `USE_WX=1` may also be specified for the GenGraph main program
 compilation, to use wxWidgets instead of POSIX (useful on Windows).
 
+If you do not have GNU Readline, add `USE_READLINE=0`.
+
 ### Dependencies
 
 - A GNU-compatible C11 compiler, or a C23 compiler
 - GNU Make
 - *(If compiling with glibc version < 2.36)* libbsd
 - A POSIX-compliant environment *(optional)*
+- GNU Readline *(optional)*
 - Graphviz *(optional)*
 - wxWidgets 3 and wxSVG *(optional)*
 
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:
 ```
-cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -DUSE_READLINE -O2 `find src lib -name \*.c` -lm
 ```
 
 For the GUI, wxWidgets 3 and wxSVG are required.

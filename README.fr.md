@@ -50,12 +50,16 @@ _build/gengraph-gui
 GenGraph principal, pour utiliser wxWidgets plutôt que POSIX (utile sous
 Windows).
 
+Si GNU Readline n’est pas installé sur votre système, ajoutez
+`USE_READLINE=0`.
+
 ### Dépendances
 
 - Un compilateur C11 compatible GNU, ou un compilateur C23
 - GNU Make
 - *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
 - Un environnement conforme au standard POSIX *(optionnel)*
+- GNU Readline *(optionnel)*
 - Graphviz *(optionnel)*
 - wxWidgets 3 et wxSVG *(optionnel)*
 

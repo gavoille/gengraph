@@ -324,11 +324,9 @@ DESCRIPTION
       - par défaut, GenGraph fonctionne en mode limité et est incapable
         de lancer des programmes externes ;
       - GenGraph peut s'appuyer sur la bibliothèque standard POSIX pour
-        lancer des programmes externes (macro ``_POSIX_C_SOURCE``
-        définie) ;
+        lancer des programmes externes ;
       - GenGraph peut s'appuyer sur wxWidgets pour lancer des programmes
-        externes (voir le lisez-moi pour les dépendances précises, et
-        compiler avec ``USE_WX=1``).
+        externes (voir dans le lisez-moi comment l'utiliser).
 
       Le rendu avec ``[[-format]] dot-<type>`` fait appel au programme
       ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
@@ -340,15 +338,18 @@ DESCRIPTION
       sortie avec un tube (``|``) dans la commande, vers ``less -RS``,
       ``tee`` ou autre.
 
-   INTERFACE GRAPHIQUE
+   INTERFACES INTERACTIVES
 
-      Il existe une interface graphique pour GenGraph. Pour l'instant,
-      elle comporte peu de fonctionnalités et n'est pas toujours
-      pratique. Elle dépend de wxWidgets 3 et wxSVG, c'est pourquoi
-      cette bibliothèque a été choisie pour le lancement des programmes
-      externes sous les environnements non POSIX comme Windows.
-      Consultez le lisez-moi pour savoir comment compiler et exécuter
-      l'interface graphique.
+      Le mode interactif de GenGraph peut être exécuté grâce à l'option
+      [[``-shell``]].
+
+      Il existe également une interface graphique pour GenGraph. Pour
+      l'instant, elle comporte peu de fonctionnalités et n'est pas
+      toujours pratique. Elle dépend de wxWidgets 3 et wxSVG, c'est
+      pourquoi cette bibliothèque a été choisie pour le lancement des
+      programmes externes sous les environnements non POSIX comme
+      Windows. Consultez le lisez-moi pour savoir comment compiler et
+      exécuter l'interface graphique.
 
    LIMITES DE CAPACITÉ
 
