@@ -236,7 +236,9 @@ char const * _NextArg(char const * desc, ScanfElem toScan)
 */
 {
   ++ARGS.argi;
-  if (desc == NULL || desc[0] == '\0') desc = "(non précisé)";
+  if (desc == NULL || desc[0] == '\0') {
+    desc = "(non précisé)";
+  }
   if (ARGS.argi >= ARGS.argc) {
     FatalErrorSeeHelp(GGERR_MISSING_PARAMETER_SEE_HELP, desc);
   } else if (strcmp(ARGS.argv[ARGS.argi], "?") == 0 && strcmp(desc, "?") != 0) {
@@ -338,7 +340,7 @@ void Help(void)
 void HelpAPropos(void)
 /* Affiche l'aide sur les sections contenant le texte du paramètre suivant (semblablement à la commande apropos). */
 {
-  NextArg(NULL);
+  NextArg("terme");
   if (SETT.htmlHelp) {
     char htmlId[strlen(ARGS.cur) + 2]; // identifiant spécial appréhendé en JavaScript
     sprintf(htmlId, ":%s", ARGS.cur);

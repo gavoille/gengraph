@@ -48,6 +48,7 @@ void LoadReadlineHistory(void)
         }
       }
       if (line.len > 0) {
+        dynarr_push(&line, '\0');
         add_history(line.data);
         free(line.data);
       }

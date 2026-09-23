@@ -22,6 +22,10 @@
   #include <cwx/cwx.h>
 #endif
 
+#ifdef _POSIX_C_SOURCE
+  #include <signal.h>
+#endif
+
 
 query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
@@ -71,6 +75,12 @@ static void FreeSettings(void)
 
   InitLibraries();
   InitCLILibraries();
+
+  #ifdef _POSIX_C_SOURCE
+    struct sigaction ignSigAct = { .sa_handler = SIG_IGN };
+    sigemptyset(&ignSigAct.sa_mask);
+    sigaction(SIGPIPE, &ignSigAct, NULL); // évite que le programme s'arrête après une demande d'aide
+  #endif
 
   char const * argv2[argc];
   for (int argi = 0; argi < argc; ++argi) {

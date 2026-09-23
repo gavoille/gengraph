@@ -3304,9 +3304,10 @@ OPTIONS
          avec la commande [[``{stop}``]]. Il permet de rentrer des
          commandes et de les exécuter à chaque fin de ligne, avant la
          saisie des commandes suivantes. Il est possible d'échapper les
-         espaces avec ``\`` pour éviter qu'ils soient traités comme des
+         espaces avec ``\\`` pour éviter qu'ils soient traités comme des
          séparateurs de mots. Les fins de ligne peuvent également être
-         échappées avec ``\``.
+         échappées avec ``\\``. L'historique du shell est sauvegardé
+         dans le fichier ``~/.gengraph_history`` après chaque entrée.
 
          Malheureusement, le programme sera toujours arrêté par la
          moindre erreur fatale ou un signal d'interruption.
