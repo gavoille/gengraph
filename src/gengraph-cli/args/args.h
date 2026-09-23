@@ -62,6 +62,7 @@ bool ParseOutputOptions(void);
 
 
 // shell.c
+void LoadReadlineHistory(void);
 bool ParseShellOptions(void);
 
 

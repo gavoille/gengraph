@@ -15,6 +15,7 @@
 
 #ifdef USE_READLINE
   #include <readline/readline.h>
+  #include <readline/history.h>
 #endif
 
 #ifdef USE_WX
@@ -29,8 +30,11 @@ settings SETT = { .seedBits = 16 };
 
 static void InitCLILibraries(void)
 {
-  // Readline
-  rl_readline_name = "gengraph";
+  #ifdef USE_READLINE
+    // Readline
+    rl_readline_name = "gengraph";
+    LoadReadlineHistory();
+  #endif
 
   // Clihe
   Clihe_singleLetterVariables = true;
@@ -41,6 +45,7 @@ static void InitCLILibraries(void)
 static void FreeSettings(void)
 {
   free(SETT.caption);
+  free(SETT.scale);
   free(SETT.dot.filter);
   free(SETT.dot.dirtype);
   free(SETT.dot.attr);

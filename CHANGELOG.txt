@@ -967,7 +967,9 @@ HISTORIQUE
          refactorisation dans GenGraph CLI permet d'assurer un
          fonctionnement minimal pour tous les graphes, tests et
          positionnements et a permis la création d'une petite interface
-         graphique pour GenGraph.
+         graphique pour GenGraph. De plus, les nouvelles options
+         [[``-shell``]] et [[``-script``]] permettent de lancer un mode
+         interactif ou d'exécuter un script.
 
          Graphes :
          - Le manuel distingue maintenant entre les graphes composés non

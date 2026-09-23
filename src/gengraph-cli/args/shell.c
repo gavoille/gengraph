@@ -15,6 +15,61 @@ DeclareSlice(string);
 DeclareDynArr(string);
 
 
+void LoadReadlineHistory(void)
+/*
+  Lit l'historique des commandes interactives dans le fichier
+  ~/.gengraph_history et l'ajoute à l'historique de readline.
+*/
+{
+  #ifdef USE_READLINE
+    if (getenv("HOME") == NULL) {
+      return;
+    }
+    char * filePath = hm_asprintf("%s/.gengraph_history", getenv("HOME"));
+    HM_IStream * history = hm_open_i_file(filePath, true);
+    free(filePath);
+    if (history == NULL) {
+      return;
+    }
+    while (!hm_eof(history)) {
+      DynArr(char) line = {};
+      bool backslash = false;
+      while (true) {
+        bool prevBackslash = backslash;
+        backslash = false;
+        char crt;
+        hm_read(history, &crt, sizeof(crt));
+        if (hm_eof(history) || (crt == '\n' && !prevBackslash)) {
+          break;
+        } else if (crt == '\\' && !prevBackslash) {
+          backslash = true;
+        } else {
+          dynarr_push(&line, crt);
+        }
+      }
+      if (line.len > 0) {
+        add_history(line.data);
+        free(line.data);
+      }
+    }
+    hm_i_close(history);
+  #endif
+}
+
+static void AddToHistoryFile(char const * input)
+/* Ajoute l'entrée donnée au fichier d'historique. */
+{
+  if (getenv("HOME") == NULL) {
+    return;
+  }
+  char * filePath = hm_asprintf("%s/.gengraph_history", getenv("HOME"));
+  HM_OStream * history = hm_open_o_file(filePath, true, true);
+  free(filePath);
+  hm_printf(history, "%s\n", input);
+  hm_o_close(history);
+}
+
+
 static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
 /*
   Renvoie les mots du fichier d'entrée script. Les espaces sont toujours
@@ -99,6 +154,7 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   #ifdef USE_READLINE
     if (!readlineEof && input[strspn(input, " \t")] != '\0') {
       add_history(input);
+      AddToHistoryFile(input);
     }
     hm_i_close(script);
     free(input);
