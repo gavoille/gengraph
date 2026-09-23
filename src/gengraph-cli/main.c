@@ -13,6 +13,10 @@
 
 #include <clihe.h>
 
+#ifdef USE_READLINE
+  #include <readline/readline.h>
+#endif
+
 #ifdef USE_WX
   #include <cwx/cwx.h>
 #endif
@@ -23,10 +27,31 @@ query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 settings SETT = { .seedBits = 16 };
 
 
+static void InitCLILibraries(void)
+{
+  // Readline
+  rl_readline_name = "gengraph";
+
+  // Clihe
+  Clihe_singleLetterVariables = true;
+  Clihe_showSyntaxErrors = true;
+}
+
+
+static void FreeSettings(void)
+{
+  free(SETT.caption);
+  free(SETT.dot.filter);
+  free(SETT.dot.dirtype);
+  free(SETT.dot.attr);
+  free(SETT.dot.format);
+}
+
+
 #ifdef USE_WX
-int cwxMain(int argc, char * argv[])
+  int cwxMain(int argc, char * argv[])
 #else
-int main(int argc, char * argv[])
+  int main(int argc, char * argv[])
 #endif
 {
   DEBUG({
@@ -40,9 +65,7 @@ int main(int argc, char * argv[])
   });
 
   InitLibraries();
-
-  Clihe_singleLetterVariables = true;
-  Clihe_showSyntaxErrors = true;
+  InitCLILibraries();
 
   char const * argv2[argc];
   for (int argi = 0; argi < argc; ++argi) {
@@ -99,6 +122,8 @@ int main(int argc, char * argv[])
       Output("-", QSTACK.stack[i], true);
     }
   }
+
+  FreeSettings();
 
   return EXIT_SUCCESS;
 }

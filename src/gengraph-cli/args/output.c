@@ -45,10 +45,14 @@ bool ParseOutputSettingsOptions(void)
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
   } else if (ARG_EQ("-caption")) {
-    VIEW.caption = NextArg("titre");
-    if (VIEW.caption[0] == '\0') {
-      VIEW.caption = NULL;
+    char const * caption = NextArg("titre");
+    free(SETT.caption);
+    if (caption[strspn(caption, " \t")] == '\0') {
+      SETT.caption = NULL;
+    } else {
+      SETT.caption = StrDup(caption);
     }
+    VIEW.caption = SETT.caption;
 
   } else if (ARG_EQ("-vcolor")) {
     NextArg("mode");
@@ -127,13 +131,14 @@ bool ParseOutputSettingsOptions(void)
         [GG_F_GML] = "gml", [GG_F_GRAPHML] = "graphml", [GG_F_TGF] = "tgf",
       });
     FORMAT.vertex0 = -1;
-    VIEW.dot.format = NULL;
+    free(SETT.dot.format);
+    VIEW.dot.format = SETT.dot.format = NULL;
     if (FORMAT.format >= 0) {
     } else if (index_of_str(type, { "standard", "default", "classic", "edges" }) >= 0) {
       FORMAT.format = GG_F_STANDARD;
     } else if (has_prefix(type, "dot-")) {
       FORMAT.format = GG_F_DOT;
-      VIEW.dot.format = type + lit_strlen("dot-");
+      VIEW.dot.format = SETT.dot.format = StrDup(type + lit_strlen("dot-"));
     } else if (strcmp(type, "vertex") == 0) {
       FORMAT.format = GG_F_LIST;
       NextArg("i", "%d", &FORMAT.vertex0);
@@ -150,11 +155,14 @@ bool ParseOutputSettingsOptions(void)
     } else if (ARG_EQ("len")) {
       NextArg("p", "%lf", &VIEW.dot.eLen);
     } else if (ARG_EQ("filter")) {
-      VIEW.dot.filter = NextArg("f");
+      free(SETT.dot.filter);
+      VIEW.dot.filter = SETT.dot.filter = StrDup(NextArg("f"));
     } else if (ARG_EQ("dir")) {
-      VIEW.dot.dirtype = NextArg("type");
+      free(SETT.dot.dirtype);
+      VIEW.dot.dirtype = SETT.dot.dirtype = StrDup(NextArg("type"));
     } else if (ARG_EQ("attr")) {
-      VIEW.dot.attr = NextArg("s");
+      free(SETT.dot.attr);
+      VIEW.dot.attr = SETT.dot.attr = StrDup(NextArg("s"));
     } else {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }

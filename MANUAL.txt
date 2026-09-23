@@ -2794,6 +2794,9 @@ OPTIONS
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
               gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
 
+         Pour ne plus avoir de légende, fournir un titre vide ou ne
+         contenant que des espaces.
+
 ....  ``-label [depth <d>] <b>``
 
          Active (``b``≠0) ou désactive (``b``=0, valeur par défaut)
@@ -3300,11 +3303,13 @@ OPTIONS
          Lance un shell GenGraph interactif. Il peut être interrompu
          avec la commande [[``{stop}``]]. Il permet de rentrer des
          commandes et de les exécuter à chaque fin de ligne, avant la
-         saisie des commandes suivantes. Malheureusement, le programme
-         sera toujours arrêté par la moindre erreur fatale ou un signal
-         d'interruption. Une commande ne doit pas être coupée sur deux
-         lignes, et il est impossible d'échapper les espaces qui sont
-         toujours des séparateurs de mots.
+         saisie des commandes suivantes. Il est possible d'échapper les
+         espaces avec ``\`` pour éviter qu'ils soient traités comme des
+         séparateurs de mots. Les fins de ligne peuvent également être
+         échappées avec ``\``.
+
+         Malheureusement, le programme sera toujours arrêté par la
+         moindre erreur fatale ou un signal d'interruption.
 
 ....  ``-script <script>``
 
