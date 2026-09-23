@@ -63,6 +63,7 @@ bool ParseOutputOptions(void);
 
 // shell.c
 void LoadReadlineHistory(void);
+char * ReadlineCompletionGenerator(char const * text, int state);
 bool ParseShellOptions(void);
 
 

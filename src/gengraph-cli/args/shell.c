@@ -1,4 +1,7 @@
 #include "args.h"
+#include "../config.h"
+
+#include <clihe.h>
 
 #ifdef USE_READLINE
   #include <readline/readline.h>
@@ -68,6 +71,51 @@ static void AddToHistoryFile(char const * input)
   free(filePath);
   hm_printf(history, "%s\n", input);
   hm_o_close(history);
+}
+
+
+char * ReadlineCompletionGenerator(char const * text, int state)
+/* Générateur de complétion pour readline. */
+{
+  (void)text; (void)state;
+  #ifdef USE_READLINE
+    static bool filenameCompl = false;
+    char * result;
+    if (state == 0) {
+      FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
+      if (manual == NULL) {
+        Error(GGERR_CANNOT_ACCESS_MANUAL);
+        return NULL;
+      }
+      char * cmd = hm_asprintf("gengraph %.*s", rl_point, rl_line_buffer);
+      result = Clihe_completionGenerator(manual, cmd);
+      fclose(manual);
+      free(cmd);
+    } else if (filenameCompl) {
+      rl_filename_completion_desired = 1;
+      result = rl_filename_completion_function(text, 1);
+      if (result == NULL) {
+        filenameCompl = false;
+        rl_filename_completion_desired = 0;
+        result = Clihe_completionGenerator(NULL, NULL);
+      }
+    } else {
+      result = Clihe_completionGenerator(NULL, NULL);
+    }
+    if (result != NULL && (has_prefix(result, "- ") || strcmp(result, "--") == 0)) {
+      filenameCompl = true;
+      rl_filename_completion_desired = 1;
+      result = rl_filename_completion_function(text, 0);
+      if (result == NULL) {
+        filenameCompl = false;
+        rl_filename_completion_desired = 0;
+        result = Clihe_completionGenerator(NULL, NULL);
+      }
+    }
+    return result;
+  #else
+    return NULL;
+  #endif
 }
 
 
@@ -159,6 +207,8 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
     }
     hm_i_close(script);
     free(input);
+  #else
+    (void)AddToHistoryFile;
   #endif
 
   return slice_on(string, args);

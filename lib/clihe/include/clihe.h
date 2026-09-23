@@ -55,6 +55,7 @@ bool Clihe_printHeadings(FILE * manual, int accepted);
 void Clihe_printHtmlManual(FILE * templat, FILE * manual, FILE * changelog);
 
 void Clihe_printCompletion(FILE * manual, char const * cmd);
+char * Clihe_completionGenerator(FILE * manual, char const * cmd); // Give NULL arguments after the first call for a completion
 
 void Clihe_instrCasesPrintAll(FILE * file, bool ids);
 
