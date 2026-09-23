@@ -25,17 +25,17 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   est traitée comme une fin de fichier.
 */
 {
-  char * line;
-  (void)line;
+  char * input;
+  bool readlineEof = false;
+  (void)input; (void)readlineEof;
   if (isShell) {
     #ifdef USE_READLINE
-      line = readline(">>> ");
-      if (line == NULL) {
-        line = StrDup("{stop}");
-      } else if (line[strspn(line, " \t")] != '\0') {
-        add_history(line);
+      input = readline(">>> ");
+      if (input == NULL) {
+        input = StrDup("{stop}");
+        readlineEof = true;
       }
-      script = hm_open_i_string(line, false);
+      script = hm_open_i_string(input, false);
     #else
       printf(">>> ");
     #endif
@@ -44,34 +44,64 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   DynArr(string) args = {};
   dynarr_push(&args, StrDup(ARGS.argv[0]));
   DynArr(char) arg = {};
+  bool backslash = false; // à true si on vient de lire un \ d'échappement
 
   while (true) {
+    bool prevBackslash = backslash;
+    backslash = false;
+
     char crt;
     hm_read(script, &crt, sizeof(crt));
-    if (hm_eof(script) || isspace((unsigned char)crt)) {
+
+    if ((hm_eof(script) || isspace((unsigned char)crt)) && !prevBackslash) {
       if (arg.len > 0) {
         dynarr_push(&arg, '\0');
         dynarr_push(&args, arg.data);
         arg = (DynArr(char)){};
       }
 
+    } else if (prevBackslash && (hm_eof(script) || crt == '\n')) {
+      if (arg.len > 0 && !hm_eof(script)) {
+        dynarr_push(&arg, crt);
+      }
+      #ifdef USE_READLINE
+        if (hm_eof(script)) {
+          char * nextLine = readline("... "),
+            * newInput = hm_asprintf("%s\n%s", input, nextLine);
+          size_t pos = hm_i_tell(script);
+          hm_i_close(script);
+          free(input);
+          free(nextLine);
+          input = newInput;
+          script = hm_open_i_string(input, false);
+          hm_i_seek(script, pos, SEEK_SET);
+          backslash = true; // le prochain caractère lu sera la fin de ligne
+        }
+      #endif
+
     } else if (!isShell && crt == '#' && hm_i_tell(script) == 1) {
       do { // saute le shebang éventuel
         hm_read(script, &crt, sizeof(crt));
       } while (!hm_eof(script) && crt != '\n');
 
+    } else if (!prevBackslash && crt == '\\') {
+      backslash = true;
+
     } else {
       dynarr_push(&arg, crt);
     }
 
-    if (hm_eof(script) || (isShell && crt == '\n')) {
+    if (hm_eof(script) || (isShell && crt == '\n' && !prevBackslash)) {
       break;
     }
   }
 
   #ifdef USE_READLINE
+    if (!readlineEof && input[strspn(input, " \t")] != '\0') {
+      add_history(input);
+    }
     hm_i_close(script);
-    free(line);
+    free(input);
   #endif
 
   return slice_on(string, args);

@@ -70,7 +70,7 @@ typedef struct {
   struct {
     double eLen;         // longueur des arêtes avec dot neato
     char const * filter, // nom du filtre "dot" par défaut
-      * dirtype,         // type d'orientation : forward, back, both, none (dot)
+      * dirtype,         // type d'orientation : forward, back, both, none
       * attr,            // attribut via -dot attr "..."
       * format;          // type dans -format dot-<type>
   } dot;
