@@ -93,19 +93,21 @@ bool ParseOutputSettingsOptions(void)
         VIEW.vSize = 1.;
       }
     } else if (ARG_EQ("scale")) {
+      free(SETT.scale);
       if (enable) {
-        VIEW.scale = NextArg("s");
-        if (strcmp(VIEW.scale, "auto") != 0) { // on vérifie le format
+        char const * scale = NextArg("s");
+        if (strcmp(scale, "auto") != 0) { // on vérifie le format
           double xScale, yScale;
           int pos1 = -1, pos2 = -1;
-          sscanf(VIEW.scale, "%lf %n", &xScale, &pos1);
-          sscanf(VIEW.scale, "%lf ,%lf %n", &xScale, &yScale, &pos2);
-          if ((size_t)pos1 != strlen(VIEW.scale) && (size_t)pos2 != strlen(VIEW.scale)) {
-            FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "s", VIEW.scale);
+          sscanf(scale, "%lf %n", &xScale, &pos1);
+          sscanf(scale, "%lf ,%lf %n", &xScale, &yScale, &pos2);
+          if ((size_t)pos1 != strlen(scale) && (size_t)pos2 != strlen(scale)) {
+            FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "s", scale);
           }
         }
+        VIEW.scale = SETT.scale = StrDup(scale);
       } else {
-        VIEW.scale = NULL;
+        VIEW.scale = SETT.scale = NULL;
       }
     } else if (ARG_EQ("pos")) {
       VIEW.noPos = !enable;

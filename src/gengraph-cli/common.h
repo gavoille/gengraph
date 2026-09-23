@@ -52,6 +52,7 @@ typedef struct {
 
   // paramètres de VIEW dans GenGraph Formats, alloués sur le tas
   char * caption;
+  char * scale;
   struct {
     char * filter, * dirtype, * attr, * format;
   } dot;
