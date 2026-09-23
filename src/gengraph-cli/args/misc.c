@@ -166,6 +166,8 @@ bool ParseMiscOptions(void)
     Version();
   } else if (ARG_EQ("-html")) {
     SETT.htmlHelp = true;
+  } else if (ARG_EQ("-nohtml")) {
+    SETT.htmlHelp = false;
 
   // Contrôle du flux de commandes
   } else if (ParseControlFlowOptions(0, &ParseArgs_Callback, NULL)) {

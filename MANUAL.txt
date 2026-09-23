@@ -434,14 +434,16 @@ OPTIONS
          extraites du manuel (fichier ``MANUAL.txt``).
 
 ....  ``-html``
+....  ``-nohtml``
 
-         Utilise l'aide HTML plutôt que l'aide intégrée pour les options
-         [[``-help``]], [[``-<option>|<graphe> ?``]], [[``-list``]] et
-         les paramètres incorrects. Avec l'option ``-help <terme>``, le
-         ``terme`` fourni est utilisé pour compléter le champ de
-         filtrage du sommaire. La variable d'environnement
-         ``URL_OPENER`` peut être définie pour déterminer le programme
-         auquel fournir le chemin vers le fichier.
+         Active ou désactive l'affichage de l'aide HTML plutôt que de
+         l'aide intégrée pour les options [[``-help``]],
+         [[``-<option>|<graphe> ?``]], [[``-list``]] et les paramètres
+         incorrects. Avec l'option ``-help <terme>``, le ``terme``
+         fourni est utilisé pour compléter le champ de filtrage du
+         sommaire. La variable d'environnement ``URL_OPENER`` peut être
+         définie pour déterminer le programme auquel fournir le chemin
+         vers le fichier.
 
          L'option ``-html`` fonctionne bien avec la commande
          ``xdg-open`` sous GNU/Linux. Les commandes par défaut des
