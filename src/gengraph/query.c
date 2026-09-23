@@ -34,6 +34,8 @@ query * clone_query(query * Q)
 
   NALLOCO(query, Q2, *Q);
 
+  Q2->gName = StrDup(Q->gName);
+
   if (Q->xy != NULL) {
     Q2->xy = clone_query_xy(Q->xy, Q->n);
   }
