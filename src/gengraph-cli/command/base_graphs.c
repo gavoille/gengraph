@@ -72,7 +72,6 @@ alk2Done: ;
 static bool RigChecker(double * val, void * data, command_data * C)
 {
   if (*val < 0.) {
-    command_data * C = C;
     *val = log((double)C->param.i.data[0]) / C->param.i.data[1];
     if (C->param.i.data[1] > C->param.i.data[0]) {
       *val = sqrt(*val / C->param.i.data[0]);
