@@ -99,16 +99,34 @@ void reloadParamPanel(void * arg)
   }
   cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
 
+  // création de la liste des valeurs de paramètres
+  command_config const * conf = graphConfigs[chosenGraphClass];
+  free_command_data(&commData);
+  commData = (command_data){}; // sa construction à cette étape est nécessaire pour générer les valeurs initiales
+  paramValueIt = &paramValues;
+  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
+    command_param param = conf->params[paramIndex];
+    if (applyParamGUICreation[param.type] != nullptr) {
+      applyParamGUICreation[param.type](&commData, param);
+    } else {
+      APPLY_COMMAND_PARAM_AG[param.type](&commData, param);
+    }
+  }
+  List(ParamValue) revPV = paramValues;
+  paramValues = list_rev(paramValues); // la liste est générée à l'envers, donc on l'inverse
+  list_free(revPV);
+
   // installation de l'interface de la classe de graphes
   free_command_data(&commData);
   commData = (command_data){};
   paramValueIt = &paramValues;
   curPanel = &paramPanel;
-  command_config const * conf = graphConfigs[chosenGraphClass];
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
-    if (applyParamGUICreation[param.type] != nullptr) {
-      applyParamGUICreation[param.type](&commData, param);
+    if (applyParamGUIUpdate[param.type] != nullptr) {
+      applyParamGUIUpdate[param.type](&commData, param);
+    } else {
+      APPLY_COMMAND_PARAM_AG[param.type](&commData, param);
     }
     if (param.type == CPARAM_DIRECTED) {
       cwxCheckBox_toggle(directedCheck);
@@ -148,8 +166,7 @@ void generateGraph(void * arg)
   }
 
   // création des données de la commande
-  List(ParamValue) paramValuesRev = list_rev(paramValues);
-  paramValueIt = &paramValuesRev;
+  paramValueIt = &paramValues;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
     if (applyParamGUI[param.type] != nullptr) {
@@ -158,7 +175,6 @@ void generateGraph(void * arg)
       APPLY_COMMAND_PARAM_AG[param.type](&C, param);
     }
   }
-  list_free(paramValuesRev);
 
   // création de la requête
   query * Q = CommandData2Query(&C, false);

@@ -34,7 +34,8 @@ extern command_data commData;
 
 extern cwxPanel * curPanel;
 
-extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT], applyParamGUIFree[CPARAM_COUNT];
+extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT],
+  applyParamGUIUpdate[CPARAM_COUNT], applyParamGUIFree[CPARAM_COUNT];
 
 void FreeParamValues(command_config const * conf);
 
