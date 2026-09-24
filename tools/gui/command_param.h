@@ -34,9 +34,10 @@ extern command_data commData;
 
 extern cwxPanel * curPanel;
 
-extern apply_param_t applyParamGUICreation[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT],
+extern apply_param_t applyParamGUIInit[CPARAM_COUNT], applyParamGUI[CPARAM_COUNT],
   applyParamGUIUpdate[CPARAM_COUNT], applyParamGUIFree[CPARAM_COUNT];
 
+void UpdateParamPanel(command_config const * conf);
 void FreeParamValues(command_config const * conf);
 
 
@@ -44,6 +45,8 @@ void FreeParamValues(command_config const * conf);
 
 extern cwxFrame * frame;
 extern cwxPanel paramPanel;
+
+extern command_config const * currentConfig;
 
 extern jmp_buf abortGenJmp;
 

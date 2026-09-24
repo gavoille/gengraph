@@ -7,6 +7,7 @@ int groupItem;
 command_data commData;
 
 cwxPanel * curPanel;
+bool needOtherUpdate;
 
 
 static void AddParamValue()
@@ -96,8 +97,22 @@ static double GetFloatValue(command_data * C, float_val_info info)
   return value;
 }
 
+static void IncrementAndUpdate(void * arg)
+{
+  int * value = arg;
+  ++*value;
+  UpdateParamPanel(currentConfig);
+}
 
-static void CommandParamGenGroupGC(command_data * C, command_param param)
+static void DecrementAndUpdate(void * arg)
+{
+  int * value = arg;
+  --*value;
+  UpdateParamPanel(currentConfig);
+}
+
+
+static void CommandParamGenGroupGI(command_data * C, command_param param)
 {
   (void)param;
   C->isGroup = true;
@@ -114,7 +129,7 @@ static void CommandParamGenGroupGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamIntGC(command_data * C, command_param param)
+static void CommandParamIntGI(command_data * C, command_param param)
 {
   AddParamValue();
   int_val_info info = param.intVal;
@@ -135,7 +150,7 @@ static void CommandParamIntGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamHypercubeGC(command_data * C, command_param param)
+static void CommandParamHypercubeGI(command_data * C, command_param param)
 {
   AddParamValue();
   int_val_info info = param.intVal;
@@ -156,7 +171,7 @@ static void CommandParamHypercubeGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamFloatGC(command_data * C, command_param param)
+static void CommandParamFloatGI(command_data * C, command_param param)
 {
   AddParamValue();
   float_val_info info = param.floatVal;
@@ -177,7 +192,7 @@ static void CommandParamFloatGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamStringGC(command_data * C, command_param param)
+static void CommandParamStringGI(command_data * C, command_param param)
 {
   (void)C;
   AddParamValue();
@@ -199,7 +214,7 @@ static void CommandParamStringGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamListGC(command_data * C, command_param param)
+static void CommandParamListGI(command_data * C, command_param param)
 {
   AddParamValue();
   list_val_info info = param.listVal;
@@ -214,8 +229,8 @@ static void CommandParamListGC(command_data * C, command_param param)
     for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
       command_param subParam = info.params[C->valIndex];
       subParam.getName = info.getName;
-      if (applyParamGUICreation[subParam.type] != nullptr) {
-        applyParamGUICreation[subParam.type](C, subParam);
+      if (applyParamGUIInit[subParam.type] != nullptr) {
+        applyParamGUIInit[subParam.type](C, subParam);
       } else {
         APPLY_COMMAND_PARAM_AG[subParam.type](C, subParam);
       }
@@ -261,7 +276,12 @@ static void CommandParamListGU(command_data * C, command_param param)
   cwxPanel_addContent(*parentPanel, frame, (
     cwxPanelChild((0, 0, wxEXPAND), curPanel),
   ));
-  cwxPanel_setContent(curPanel, frame, wxHORIZONTAL, ());
+  cwxPanel_setContent(curPanel, frame, wxHORIZONTAL, (
+    cwxButtonChild((0, 2, wxALIGN_CENTER | wxLEFT | wxTOP | wxBOTTOM), "+",
+      IncrementAndUpdate, &(*paramValueIt)->item.listValue.wantedLen),
+    cwxButtonChild((0, 2, wxALIGN_CENTER | wxRIGHT | wxTOP | wxBOTTOM), "−",
+      DecrementAndUpdate, &(*paramValueIt)->item.listValue.wantedLen),
+  ));
 
   List(ParamValue) * oldIt = paramValueIt;
   paramValueIt = &(*paramValueIt)->item.listValue.list;
@@ -302,8 +322,8 @@ static void CommandParamListGU(command_data * C, command_param param)
       for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
         command_param subParam = info.params[C->valIndex];
         subParam.getName = info.getName;
-        if (applyParamGUICreation[subParam.type] != nullptr) {
-          applyParamGUICreation[subParam.type](C, subParam);
+        if (applyParamGUIInit[subParam.type] != nullptr) {
+          applyParamGUIInit[subParam.type](C, subParam);
         } else {
           APPLY_COMMAND_PARAM_AG[subParam.type](C, subParam);
         }
@@ -311,6 +331,12 @@ static void CommandParamListGU(command_data * C, command_param param)
     }
     (*oldIt)->item.listValue.list = list_rev(revList);
     list_free(revList);
+
+    // on a fait l'initialisation, mais on ne peut pas mettre en place
+    // l'interface avec une mise à jour directe car cela mettrait les
+    // données deux fois dans commData ; on s'en sort en demandant une
+    // nouvelle mise à jour complète
+    needOtherUpdate = true;
   }
 
   curPanel = parentPanel;
@@ -325,7 +351,7 @@ static void AddFileStreamData(command_data * C)
   dynarr_push(&C->param.i, 0);
 }
 
-static void CommandParamFileStreamGC(command_data * C, command_param param)
+static void CommandParamFileStreamGI(command_data * C, command_param param)
 {
   (void)C; (void)param;
   AddParamValue();
@@ -355,7 +381,7 @@ static void AddStringStreamData(command_data * C)
   dynarr_push(&C->param.i, 1);
 }
 
-static void CommandParamStringStreamGC(command_data * C, command_param param)
+static void CommandParamStringStreamGI(command_data * C, command_param param)
 {
   (void)C;
   AddParamValue();
@@ -379,7 +405,7 @@ static void CommandParamStringStreamGU(command_data * C, command_param param)
 }
 
 
-static void CommandParamVariantGC(command_data * C, command_param param)
+static void CommandParamVariantGI(command_data * C, command_param param)
 {
   (void)C;
   AddParamValue();
@@ -401,6 +427,28 @@ static void CommandParamVariantGU(command_data * C, command_param param)
     cwxChoiceChild((0, 2, wxALIGN_CENTER | wxALL), choices, &(*paramValueIt)->item.intValue),
   ));
   CommandParamVariantGUI(C, param);
+}
+
+
+void UpdateParamPanel(command_config const * conf)
+{
+  cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
+  free_command_data(&commData);
+  commData = (command_data){};
+  paramValueIt = &paramValues;
+  curPanel = &paramPanel;
+  needOtherUpdate = false;
+  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
+    command_param param = conf->params[paramIndex];
+    if (applyParamGUIUpdate[param.type] != nullptr) {
+      applyParamGUIUpdate[param.type](&commData, param);
+    } else {
+      APPLY_COMMAND_PARAM_AG[param.type](&commData, param);
+    }
+  }
+  if (needOtherUpdate) {
+    UpdateParamPanel(conf);
+  }
 }
 
 
@@ -444,19 +492,19 @@ static void CommandParamListGF(command_data * C, command_param param)
 }
 
 
-apply_param_t applyParamGUICreation[CPARAM_COUNT] = {
-  [CPARAM_GEN_GROUP] = CommandParamGenGroupGC,
-  [CPARAM_INT] = CommandParamIntGC,
-  [CPARAM_HYPERCUBE] = CommandParamHypercubeGC,
-  [CPARAM_FLOAT] = CommandParamFloatGC,
-  [CPARAM_STRING] = CommandParamStringGC,/*
+apply_param_t applyParamGUIInit[CPARAM_COUNT] = {
+  [CPARAM_GEN_GROUP] = CommandParamGenGroupGI,
+  [CPARAM_INT] = CommandParamIntGI,
+  [CPARAM_HYPERCUBE] = CommandParamHypercubeGI,
+  [CPARAM_FLOAT] = CommandParamFloatGI,
+  [CPARAM_STRING] = CommandParamStringGI,/*
   [CPARAM_INTSEL] = CommandParamIntSelAG,*/
-  [CPARAM_LIST] = CommandParamListGC,
+  [CPARAM_LIST] = CommandParamListGI,
   //[CPARAM_QUERY_CONFIG] = CommandParamQueryConfigAG,
   //[CPARAM_QUERY_ID] = CommandParamQueryIdAG,
-  [CPARAM_FILE_STREAM] = CommandParamFileStreamGC,
-  [CPARAM_STRING_STREAM] = CommandParamStringStreamGC,
-  [CPARAM_VARIANT] = CommandParamVariantGC,/*
+  [CPARAM_FILE_STREAM] = CommandParamFileStreamGI,
+  [CPARAM_STRING_STREAM] = CommandParamStringStreamGI,
+  [CPARAM_VARIANT] = CommandParamVariantGI,/*
   [CPARAM_RELINT_VARIANT] = CommandParamRelIntVariantAG,
   //[CPARAM_TEST_CONFIG] = CommandParamTestConfigAG,
   //[CPARAM_CONDITIONAL] = CommandParamConditionalAG,*/

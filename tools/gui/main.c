@@ -32,7 +32,7 @@ cwxWebView webView;
 
 char * graphClassesFreeable[1024];
 char const * graphClasses[1024];
-command_config const * graphConfigs[1024];
+command_config const * graphConfigs[1024], * currentConfig;
 size_t nbGraphClasses = 0;
 
 int chosenGraphClass = 0, prevChosenGraphClass = -1;
@@ -90,44 +90,27 @@ void reloadParamPanel(void * arg)
 
   prevChosenGraphClass = chosenGraphClass;
 
-  // remise à zéro de l'interface
+  // remise à zéro des paramètres globaux de graphe
   if (directedGraph) {
     cwxCheckBox_toggle(directedCheck);
   }
   if (graphWithLoops) {
     cwxCheckBox_toggle(loopCheck);
   }
-  cwxPanel_setContent(&paramPanel, frame, wxHORIZONTAL, ());
 
   // création de la liste des valeurs de paramètres
-  command_config const * conf = graphConfigs[chosenGraphClass];
+  currentConfig = graphConfigs[chosenGraphClass];
   free_command_data(&commData);
   commData = (command_data){}; // sa construction à cette étape est nécessaire pour générer les valeurs initiales
   paramValueIt = &paramValues;
-  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
-    command_param param = conf->params[paramIndex];
-    if (applyParamGUICreation[param.type] != nullptr) {
-      applyParamGUICreation[param.type](&commData, param);
+  for (int paramIndex = 0; paramIndex < currentConfig->nbParams; ++paramIndex) {
+    command_param param = currentConfig->params[paramIndex];
+    if (applyParamGUIInit[param.type] != nullptr) {
+      applyParamGUIInit[param.type](&commData, param);
     } else {
       APPLY_COMMAND_PARAM_AG[param.type](&commData, param);
     }
-  }
-  List(ParamValue) revPV = paramValues;
-  paramValues = list_rev(paramValues); // la liste est générée à l'envers, donc on l'inverse
-  list_free(revPV);
-
-  // installation de l'interface de la classe de graphes
-  free_command_data(&commData);
-  commData = (command_data){};
-  paramValueIt = &paramValues;
-  curPanel = &paramPanel;
-  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
-    command_param param = conf->params[paramIndex];
-    if (applyParamGUIUpdate[param.type] != nullptr) {
-      applyParamGUIUpdate[param.type](&commData, param);
-    } else {
-      APPLY_COMMAND_PARAM_AG[param.type](&commData, param);
-    }
+    // dans le même temps, mise en place des valeurs par défaut de paramètres globaux de graphe
     if (param.type == CPARAM_DIRECTED) {
       cwxCheckBox_toggle(directedCheck);
       if (!graphWithLoops) {
@@ -137,6 +120,12 @@ void reloadParamPanel(void * arg)
       cwxCheckBox_toggle(loopCheck);
     }
   }
+  List(ParamValue) revPV = paramValues;
+  paramValues = list_rev(paramValues); // la liste est générée à l'envers, donc on l'inverse
+  list_free(revPV);
+
+  // installation de l'interface de la classe de graphes
+  UpdateParamPanel(currentConfig);
 }
 
 void graphClassChanged(void * arg)
@@ -158,7 +147,6 @@ void graphClassChanged(void * arg)
 void generateGraph(void * arg)
 {
   (void)arg;
-  command_config const * conf = graphConfigs[chosenGraphClass];
   command_data C = {};
   if (setjmp(abortGenJmp) != 0) {
     free_command_data(&C);
@@ -167,8 +155,8 @@ void generateGraph(void * arg)
 
   // création des données de la commande
   paramValueIt = &paramValues;
-  for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
-    command_param param = conf->params[paramIndex];
+  for (int paramIndex = 0; paramIndex < currentConfig->nbParams; ++paramIndex) {
+    command_param param = currentConfig->params[paramIndex];
     if (applyParamGUI[param.type] != nullptr) {
       applyParamGUI[param.type](&C, param);
     } else {
