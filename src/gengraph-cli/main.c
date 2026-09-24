@@ -37,7 +37,8 @@ static void InitCLILibraries(void)
   #ifdef USE_READLINE
     // Readline
     rl_readline_name = "gengraph";
-    rl_basic_word_break_characters = " \t\n";
+    rl_filename_quote_characters = " \t\n";
+    rl_full_quoting_desired = 1;
     rl_completion_entry_function = &ReadlineCompletionGenerator;
     LoadReadlineHistory();
   #endif

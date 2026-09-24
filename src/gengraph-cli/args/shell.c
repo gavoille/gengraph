@@ -92,25 +92,18 @@ char * ReadlineCompletionGenerator(char const * text, int state)
       fclose(manual);
       free(cmd);
     } else if (filenameCompl) {
-      rl_filename_completion_desired = 1;
       result = rl_filename_completion_function(text, 1);
-      if (result == NULL) {
-        filenameCompl = false;
-        rl_filename_completion_desired = 0;
-        result = Clihe_completionGenerator(NULL, NULL);
-      }
     } else {
       result = Clihe_completionGenerator(NULL, NULL);
     }
-    if (result != NULL && (has_prefix(result, "- ") || strcmp(result, "--") == 0)) {
+    if (!filenameCompl && result != NULL && (has_prefix(result, "- ") || strcmp(result, "--") == 0)) {
       filenameCompl = true;
       rl_filename_completion_desired = 1;
       result = rl_filename_completion_function(text, 0);
-      if (result == NULL) {
-        filenameCompl = false;
-        rl_filename_completion_desired = 0;
-        result = Clihe_completionGenerator(NULL, NULL);
-      }
+    }
+    if (filenameCompl && result == NULL) {
+      filenameCompl = false;
+      result = Clihe_completionGenerator(NULL, NULL);
     }
     return result;
   #else
