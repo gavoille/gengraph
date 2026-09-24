@@ -1,5 +1,6 @@
 #include "args.h"
 #include "../config.h"
+#include <gengraph/comput/misc.h>
 
 #include <clihe.h>
 
@@ -162,7 +163,7 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
         dynarr_push(&arg, crt);
       }
       #ifdef USE_READLINE
-        if (hm_eof(script)) {
+        if (isShell && hm_eof(script)) {
           char * nextLine = readline("... "),
             * newInput = hm_asprintf("%s\n%s", input, nextLine);
           size_t pos = hm_i_tell(script);
@@ -194,12 +195,14 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   }
 
   #ifdef USE_READLINE
-    if (!readlineEof && input[strspn(input, " \t")] != '\0') {
-      add_history(input);
-      AddToHistoryFile(input);
+    if (isShell) {
+      if (!readlineEof && input[strspn(input, " \t")] != '\0') {
+        add_history(input);
+        AddToHistoryFile(input);
+      }
+      hm_i_close(script);
+      free(input);
     }
-    hm_i_close(script);
-    free(input);
   #else
     (void)AddToHistoryFile;
   #endif
@@ -246,7 +249,7 @@ bool ParseShellOptions(void)
     hm_i_close(script);
 
   } else if (ARG_EQ("-script")) {
-    HM_IStream * script = hm_open_i_file(NextArg("script"), false);
+    HM_IStream * script = OpenIFile(NextArg("script"), NULL, false);
     Slice(string) args = GetScriptWords(script, false);
     hm_i_close(script);
 
