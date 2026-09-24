@@ -93,7 +93,7 @@ static HM_OStream * PipeDot(HM_OStream * stream)
 
   #if defined USE_WX
     pipeProcess = cwxProcess_create(argv, true);
-    usleep(20000); // requis sous Windows, sinon la sortie de dot n'est pas récupérée
+    cwxMilliSleep(50); // peut aider à récupérer la sortie de dot sous Windows
     NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
     transferThread = cwxThread_create(&TransferInToOut, streams);
     return cwxProcess_getOutputStream(pipeProcess);

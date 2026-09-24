@@ -5,6 +5,18 @@
 #include "common.h"
 
 
+DeclFunc(int64_t, cwxGetUTCTime, ());
+DeclFunc(int64_t, cwxGetUTCTimeMillis, ());
+
+#define cwxGetUTCTime() call_func(cwxGetUTCTime, ())
+#define cwxGetUTCTimeMillis() call_func(cwxGetUTCTimeMillis, ())
+
+
+DeclFunc(void, cwxMilliSleep, (unsigned long ms));
+
+#define cwxMilliSleep(ms) call_func(cwxMilliSleep, (ms))
+
+
 Struct(cwxFrame);
 
 

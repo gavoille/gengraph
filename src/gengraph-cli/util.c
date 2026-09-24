@@ -126,7 +126,13 @@ char const * TopChrono(int i)
   static bool first = true;
   static char str[NB_CHRONO][10]; // assez grand pour "--error--", "99d99h99'" ou "23h59'59""
 
-  #ifdef _POSIX_C_SOURCE
+  #if defined USE_WX
+    static int64_t prev[NB_CHRONO];
+
+    int64_t now = cwxGetUTCTimeMillis();
+    int err = 0;
+
+  #elif defined _POSIX_C_SOURCE
     static struct timespec prev[NB_CHRONO];
 
     struct timespec now;
@@ -147,7 +153,9 @@ char const * TopChrono(int i)
   }
 
   // t=temps en ms écoulé depuis le dernier appel à TopChrono(i)
-  #ifdef _POSIX_C_SOURCE
+  #if defined USE_WX
+    int64_t t = now - prev[i];
+  #elif defined _POSIX_C_SOURCE
     int64_t t = (int64_t)(now.tv_sec - prev[i].tv_sec) * 1000 + (now.tv_nsec - prev[i].tv_nsec) / 1000000;
   #else
     int64_t t = ((int64_t)now - prev[i]) * 1000 / CLOCKS_PER_SEC;
@@ -203,8 +211,8 @@ void InitMainSeed(void)
     srand(time(NULL));
     int randBits = lg(RAND_MAX + 1ul);
     FORMAT.mainSeed = 0;
-    for (int neededBits = 64; neededBits > 0; neededBits -= randBits) {
-      FORMAT.mainSeed |= rand() << (neededBits - randBits);
+    for (int neededBits = sizeof(FORMAT.mainSeed) * CHAR_BIT; neededBits > 0; neededBits -= randBits) {
+      FORMAT.mainSeed |= (uint64_t)rand() << (neededBits - randBits);
     }
   #endif
   FORMAT.mainSeed &= mask;

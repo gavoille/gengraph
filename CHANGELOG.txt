@@ -959,7 +959,7 @@ HISTORIQUE
            et [[``{quit}``]].
          - Nouvelle option : [[``-print-stack[-tree]``]].
 
-....  v6.5, août 2026 :
+....  v6.5, septembre 2026 :
          Cette version connaît un doublement du nombre de tests de
          l'application et un début de mise en place de l'intégration
          continue, effectués dans le cadre du projet de fin d'études

@@ -122,13 +122,13 @@ inline int lg(unsigned long n)
   Il y a aussi l'extension GNU __builtin_clz() (count leading zeros).
 */
 {
-#if __STDC_VERSION__ >= 202311L
-  return stdc_first_leading_zero_ul(n);
-#elif defined BSD || (defined(__APPLE__) && defined(__MACH__))
-  return flsl(n);
-#else
-  return n == 0 ? 0 : sizeof(unsigned long) * CHAR_BIT - __builtin_clzl(n);
-#endif
+  #if __STDC_VERSION__ >= 202311L
+    return stdc_bit_width_ul(n);
+  #elif defined BSD || (defined(__APPLE__) && defined(__MACH__))
+    return flsl(n);
+  #else
+    return n == 0 ? 0 : sizeof(n) * CHAR_BIT - __builtin_clzl(n);
+  #endif
 }
 
 
