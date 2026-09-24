@@ -28,7 +28,7 @@ struct intsel {
 };
 
 
-intsel_t * new_intsel(cstring desc)
+intsel_t * new_intsel(char const * desc)
 /* Construit le sélecteur d'entiers à partir de sa description textuelle. */
 {
   if (strcmp(desc, "t") == 0) {
@@ -51,7 +51,7 @@ intsel_t * new_intsel(cstring desc)
   for (int compNum = 0; compNum < sel->nb; ++compNum) {
     intsel_comp_t * comp = &sel->comp[compNum];
     int * vals = comp->vals;
-    cstring compDesc = desc + pos;
+    char const * compDesc = desc + pos;
     int const compLen = compNum + 1 == sel->nb ? (int const)strlen(compDesc) : strchr(compDesc, ',') - compDesc;
     int subPos;
     bool noMatch = false;

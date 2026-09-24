@@ -13,7 +13,7 @@ void Error(int errorCode, ...)
   Les bons paramètres doivent être fournis (sinon, plantage).
 */
 {
-  static cstring const messages[] = {
+  static char const * const messages[] = {
     [GGERR_UNKNOWN_OPTION] =
       "option ``%s`` non reconnue. Utilisez ``-list`` pour avoir la liste.",
     [GGERR_UNKNOWN_SUBOPTION] =
@@ -184,7 +184,7 @@ void Error(int errorCode, ...)
 void Warning(int warnCode, ...)
 /* Comme Error() mais pour un avertissement. */
 {
-  static cstring const messages[] = {
+  static char const * const messages[] = {
     [GGWARN_NOTHING] =
       "rien.",
     [GGWARN_QUITTING] =

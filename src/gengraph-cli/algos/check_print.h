@@ -29,12 +29,12 @@
   } while (false)
 
 
-void PrintMorphism(cstring s, int const *P, int n);
+void PrintMorphism(char const * s, int const *P, int n);
 
 
 // Données pour le premier argument de PrintArrayCallback
 typedef struct {
-  cstring initialFmt, finalFmt; // préfixe et suffixe de chaque affichage
+  char const * initialFmt, * finalFmt; // préfixe et suffixe de chaque affichage
   int n; // incrémenté de 1 à chaque appel de PrintArrayCallback
 } print_array_data;
 
@@ -50,13 +50,13 @@ int MMM_Int(int i, void const *data);
 bool MMM_IntNotZero(int i, void const *data);
 
 
-int *FreqMinMax(int *k2, int const T[], int n, cstring str);
+int *FreqMinMax(int *k2, int const T[], int n, char const * str);
 
 
 #define LEN_DISTRIB 60 // longueur max pour l'affichage des distributions
 #define DISTRIB_RULING(x) Ruling("▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
 
-void PrintDistribution(int const Z[], int n, int r, cstring message);
+void PrintDistribution(int const Z[], int n, int r, char const * message);
 
 
 typedef struct conflict conflict;

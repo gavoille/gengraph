@@ -79,7 +79,7 @@ typedef struct _wpsl_coin{
 static void wpsl_DEBUG(int zn, wpsl_coin const Z[zn], int tn, wpsl_bloc const T[tn])
 {
   int e,u,v,i,j,k,c1,c2,s0,s1;
-  cstring s="/!\\ impossible /!\\";
+  char const * s="/!\\ impossible /!\\";
   printf("COINS: %d\n",zn);
   for(u=e=0;u<zn;u++){
     printf("%d. (%d,%d) ",u,Z[u].d[0],Z[u].d[1]);

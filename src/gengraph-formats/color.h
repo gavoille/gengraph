@@ -27,9 +27,9 @@ typedef struct {
 } color_data;
 
 typedef struct {
-  cstring const chars; // lettres des couleurs
+  char const * const chars; // lettres des couleurs
   color const rgb[26]; // palette par défaut
-  cstring pal; // palette définie avec -vcolor pal
+  char const * pal; // palette définie avec -vcolor pal
   int vColor; // mode défini par -vcolor (vaut l'une des constantes ci-dessus)
   int k; // paramètre de -vcolor kcolor
   bool list; // si -vcolor list

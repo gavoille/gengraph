@@ -196,7 +196,7 @@ char const * TopChrono(int i)
 }
 
 
-extern inline void Ruling(cstring s, int n);
+extern inline void Ruling(char const * s, int n);
 
 extern inline void Bar(void);
 

@@ -17,8 +17,8 @@ double dist_pq(query_xy const* Qxy, point P, point Q);
 
 double distgone(query const* Q, int i, int p, int k, double w);
 
-void name_vector(char * S, int const* R, int n, cstring sep, cstring par, int d, cstring f);
-void name_base(char * S, int u, int b, int n, cstring sep, cstring par, int d);
+void name_vector(char * S, int const* R, int n, char const * sep, char const * par, int d, char const * f);
+void name_base(char * S, int u, int b, int n, char const * sep, char const * par, int d);
 
 
 #endif

@@ -2781,7 +2781,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   if(scenario.mode==SC_NONE) return 0;
 
   TopChrono(1);
-  cstring oldLocale=setlocale(LC_NUMERIC, "");
+  char const * oldLocale=setlocale(LC_NUMERIC, "");
   printf("\nROUTING TEST\n");
   Bar();
 

@@ -11,7 +11,7 @@ query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 settings SETT = { .seedBits = 64 };
 
 
-void InitTest(cstring title)
+void InitTest(char const * title)
 /*
   Fait la même initialisation que le main() de gengraph-cli/main.c, puis
   affiche un entête.

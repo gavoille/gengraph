@@ -81,7 +81,7 @@ void PrintGraphName(HM_OStream * stream, query * Q, bool seed)
 { PrintGraphNameAux(stream, Q, 0, seed); }
 
 
-cstring CurDateTimeStr(void)
+char const * CurDateTimeStr(void)
 /*
   Renvoie la date et l'heure actuelles sous forme de chaîne de
   caractères. Il ne faut pas faire de free() sur le pointeur retourné.
@@ -95,7 +95,7 @@ cstring CurDateTimeStr(void)
 }
 
 
-void Header(HM_OStream * stream, query * Q, cstring prefix, int d[Q->n])
+void Header(HM_OStream * stream, query * Q, char const * prefix, int d[Q->n])
 /*
   Affiche un préambule pour la requête Q dans le fichier file, si le
   booléen FORMAT.header est à vrai. Chaque ligne est commencée par
@@ -136,13 +136,13 @@ void Header(HM_OStream * stream, query * Q, cstring prefix, int d[Q->n])
 }
 
 
-fixed_str FormatCaption(query * Q, cstring caption)
+fixed_str FormatCaption(query * Q, char const * caption)
 /* Renvoie la légende formatée. La chaîne renvoyée est à désallouer. */
 {
     (void)Q;
     fixed_str buf;
     char * bufPtr = buf.s;
-    for (cstring capPtr = caption; *capPtr != '\0'; ++capPtr) {
+    for (char const * capPtr = caption; *capPtr != '\0'; ++capPtr) {
       // Remplace les occurrences de %SEED% par la graine
       if (has_prefix(capPtr, "%SEED%")) {
         bufPtr += sprintf(bufPtr, "%" PRIu64, FORMAT.mainSeed);

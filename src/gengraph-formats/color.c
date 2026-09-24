@@ -109,7 +109,7 @@ color_data GetColorData(query * Q, int * d)
   }else{ // option "pal" on initialise la palette
     int z=0; // prochaine entrée libre dans la palette
     for(int y=0;y<npal;y++){
-      cstring col=strchr(COLOR.chars,COLOR.pal[y]); // x=index de la couleur
+      char const * col=strchr(COLOR.chars,COLOR.pal[y]); // x=index de la couleur
       if(col!=NULL) palette[z++]=COLOR.rgb[col-COLOR.chars]; // on a trouvé la couleur
     }
     if(z<1) palette[0]=palette[1]=(color){}; // au moins 2 couleurs

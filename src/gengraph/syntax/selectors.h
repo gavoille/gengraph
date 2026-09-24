@@ -9,7 +9,7 @@
 typedef struct intsel intsel_t;
 
 
-intsel_t * new_intsel(cstring desc);
+intsel_t * new_intsel(char const * desc);
 intsel_t * clone_intsel(intsel_t * sel);
 void free_intsel(intsel_t * sel);
 

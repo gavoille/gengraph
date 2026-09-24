@@ -6,7 +6,7 @@
 
 
 typedef struct qprop_t {
-  cstring name;
+  char const * name;
   int (* prop)(query * Q);
 } qprop_t;
 

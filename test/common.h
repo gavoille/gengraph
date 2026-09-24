@@ -9,7 +9,7 @@
 
 /* init.c */
 
-void InitTest(cstring title);
+void InitTest(char const * title);
 void DeinitTest(void);
 
 void ChangeMainSeed(uint64_t seed);
@@ -25,7 +25,7 @@ void PrintCommandData(command_data * C, int indent);
 
 #define Run(...) \
   do { \
-    cstring argv[] = { "gengraph", __VA_ARGS__ }; \
+    char const * argv[] = { "gengraph", __VA_ARGS__ }; \
     ARGS.argc = array_len(argv); \
     ARGS.argv = argv; \
     ParseArgs(1, ARGS.argc); \

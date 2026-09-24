@@ -5,7 +5,7 @@
 #include <gengraph-formats/format.h>
 
 
-void PrintMorphism(cstring s, int const *P, int n)
+void PrintMorphism(char const * s, int const *P, int n)
 /*
   Affiche le tableau P de n éléments sous la forme :
   0->i0   1->i1 ... 7->i7
@@ -72,7 +72,7 @@ void MinMaxMoy(int n, void const *data,
     }
   }
   if(cpt==0) m0=m1=0;
-  cstring r="- ";
+  char const * r="- ";
   if(has_prefix(str,r)) str+=2, r="";
   double avg=cpt!=0?(double)sum/cpt:0;
   printf("%sminimum %s: %d%s\n",r,str,m0,cpt?"":" (undefined)");
@@ -103,7 +103,7 @@ bool MMM_IntNotZero(int i, void const *data)
 }
 
 
-int *FreqMinMax(int *k2, int const T[], int n, cstring str)
+int *FreqMinMax(int *k2, int const T[], int n, char const * str)
 /*
   Calcule puis affiche la fréquence, le min et le max d'un tableau
   d'entiers.
@@ -118,7 +118,7 @@ int *FreqMinMax(int *k2, int const T[], int n, cstring str)
 {
   int *F=SortInt(T,NULL,n,0,k2,NULL,SORT_FREQv);
   int k=*k2,u,v,i=0;
-  cstring r="- ";
+  char const * r="- ";
   for(u=v=F[i];i<k;++i) u=min(u,F[i]), v=max(v,F[i]);
   if(has_prefix(str,r)) str+=2, r="";
   printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
@@ -127,7 +127,7 @@ int *FreqMinMax(int *k2, int const T[], int n, cstring str)
 }
 
 
-void PrintDistribution(int const Z[], int n, int r, cstring message)
+void PrintDistribution(int const Z[], int n, int r, char const * message)
 /*
   Affiche la distribution des valeurs entières contenues dans le
   tableau Z (de taille n>0) selon r>0 intervalles et avec le message
@@ -181,7 +181,7 @@ void PrintDistribution(int const Z[], int n, int r, cstring message)
     }
   }
   int b3=2;
-  cstring dash="- ";
+  char const * dash="- ";
   if(strncmp(message,dash,2)) b3=0; else dash="";
   printf("%s%s distribution: %d %s%s\n",
          dash,message+b3,k,b1?"value":"range",PLURAL(k));
@@ -218,7 +218,7 @@ void PrintConflict(conflict const* c)
   if(c->G->n==0) return;
 
   int u,v,i,t,d;
-  cstring const T1="|=><", T2="-01*", T3="_/.";
+  char const *const T1="|=><", *const T2="-01*", *const T3="_/.";
 
   printf("code (x,y) [comp] node-path-paire: node[type]\n");
   for(u=0;u<c->G->n;u++){

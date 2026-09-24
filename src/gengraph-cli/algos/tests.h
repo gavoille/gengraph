@@ -19,7 +19,7 @@ fqtest_t qtest_true, qtest_not, qtest_and, qtest_or, qtest_xor,
 
 
 struct qtest_t {
-  cstring name;
+  char const * name;
   fqtest_t * fqtest;
   struct {
     int * i;

@@ -124,7 +124,7 @@ bool ParseOutputSettingsOptions(void)
     }
 
   } else if (ARG_EQ("-format")) {
-    cstring type = NextArg("type");
+    char const * type = NextArg("type");
     FORMAT.format = index_of_str(type, {
         [GG_F_AUTO] = "auto", [GG_F_NONE] = "none",
         [GG_F_STANDARD] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",

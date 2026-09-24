@@ -32,7 +32,7 @@ static graph * GetCheckSecondGraph(void)
 }
 
 
-static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
+static void RS_Start(char const * name, char const * type, graph *G, query const *Q)
 /*
   Vérifications et affichages faits pour tous les schémas de routage, au
   début de la procédure.
@@ -63,9 +63,9 @@ static void RS_Start(cstring name, cstring type, graph *G, query const *Q)
   printf("- #edges: %ld\n",G->m); // G->m est a jour
   printf("- average degree: %.2lf\n",(double)(G->m<<1)/(double)G->n);
   if(!info.simpleUndir) FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH); // le graphe doit être simple
-  static cstring const hashNames[] =
+  static char const *const hashNames[] =
       { [H_MIX] = "mix", [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MOD] = "mod" },
-    scenarioNames[] = {
+    *const scenarioNames[] = {
         [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "n pairs", [SC_PAIR] = "pair",
         [SC_EDGES] = "edges", [SC_ONE] = "one-to-all", [SC_UV] = "u->v",
       };
@@ -236,7 +236,7 @@ void Check(void)
     stretch_info_pair info=GetGraphStretch(Q->G);
     if(Q->G->n==0) printf("maximum stretch: %lf (null graph)\n",info.max.s);
     else{
-      cstring const names[]={"maximum", "minimum max."};
+      char const * const names[]={"maximum", "minimum max."};
       for(int i=0;i<2;++i){
         stretch_info stch=((stretch_info*)&info)[i];
         printf("%s stretch: %lf",names[i],stch.s);
@@ -473,7 +473,7 @@ void Check(void)
     graph_info info=GraphMainInfo(Q->G);
     printf("- time to traverse and sort the graph: %s\n",TopChrono(0));
     if(Q->G->n>0){
-      cstring oldLoc=setlocale(LC_NUMERIC, "");
+      char const * oldLoc=setlocale(LC_NUMERIC, "");
       printf("- features:");
       QueryReinit(Q, NULL);
       Q->i = Q->j = 0;

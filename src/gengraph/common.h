@@ -114,8 +114,6 @@
 #define FREE2(T, n) Free2((void * *)(T), n)
 
 
-typedef char const * cstring;
-
 // Chaine à longueur maximale fixe, utilisée notamment pour le retour de certaines fonctions
 typedef struct {
   char s[1024];
