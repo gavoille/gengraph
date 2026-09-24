@@ -1,5 +1,6 @@
 #include "sets.h"
 #include "misc.h"
+#include "math.h"
 
 
 bool NextPermutation(int* P, int n, int const *C)
@@ -360,7 +361,7 @@ int* RandomIntPartition(int* S, int n)
 */
 {
   if(S==NULL) ALLOC(S,n);
-  double const x=-M_PI/sqrt(6*n);
+  double const x=-GG_PI/sqrt(6*n);
   int i,s; // s=S[0]=Z_1
   double p;
 

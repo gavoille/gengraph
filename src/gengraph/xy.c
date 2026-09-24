@@ -177,7 +177,7 @@ static void XY_Seed(query * Q, query_xy_command * xyCmd)
   // le +1 est important car aberrant pour nbSeeds=1
   for (int i = 0; i < Q->n; ++i) {
     int k = randomu_r(rng, nbSeeds); // on choisit la graine numéro k au hasard
-    sx = M_2xPI * RAND01_r(rng); // angle aléatoire
+    sx = GG_2xPI * RAND01_r(rng); // angle aléatoire
     sy = r * pow(RAND01_r(rng), power); // longueur aléatoire
     Q->xy->pos[i].x = pos[k].x + sy * cos(sx);
     Q->xy->pos[i].y = pos[k].y + sy * sin(sx) * Q->xy->ratio;
@@ -350,7 +350,7 @@ static void XY_Cycle(query * Q, query_xy_command * xyCmd)
 /* Disposition sur un cercle de rayon 1 et de centre (0,0). */
 {
   (void)xyCmd;
-  double const a = M_2xPI / Q->n;
+  double const a = GG_2xPI / Q->n;
   double t = 0.;
   for(int i = 0; i < Q->n; ++i) {
     Q->xy->pos[i].x = cos(t);
@@ -366,14 +366,14 @@ static void XY_CircleDiskHyper(query * Q, query_xy_command * xyCmd)
   disque hyperbolique, de centre (0,0) et rayon <= 1.
 
   Attention ! Pour générer des points aléatoires uniformes sur un disque
-  unité, il faut faire : a=M_2xPI*RAND01(), r=sqrt(RAND01()), puis
+  unité, il faut faire : a=GG_2xPI*RAND01(), r=sqrt(RAND01()), puis
   (x,y)=(r*cos(a),r*sin(a)). Si on utilise seulement r=RAND01() (sans le
   sqrt) alors les points se retrouvent plus concentrés au centre du
   disque : http://mathworld.wolfram.com/DiskPointPicking.html
 */
 {
   pcg32_random_t * rng = &Q->auxRng;
-  NALLOCZ(double, A, Q->n, M_2xPI * RAND01_r(rng)); // Q->n angles aléatoires de [0,2𝜋[
+  NALLOCZ(double, A, Q->n, GG_2xPI * RAND01_r(rng)); // Q->n angles aléatoires de [0,2𝜋[
   QSORT(A, Q->n, fcmp_double); // trie les angles (ne tient pas compte de xy->round...)
   for (int i = 0; i < Q->n; ++i){ // transforme coordonnées polaires en cartésiennes
     double r;
@@ -421,7 +421,7 @@ static void XY_Polygon(query * Q, query_xy_command * xyCmd)
 {
   pcg32_random_t * rng = &Q->auxRng;
   int poly = xyCmd->param.i[0];
-  double const t = M_2xPI / poly, // t=ϴ=angle défini par un côté du polygone
+  double const t = GG_2xPI / poly, // t=ϴ=angle défini par un côté du polygone
     c = cos(t / 2.), // c=abscisse du côté vertical
     s = sin(t / 2.); // s=demi-hauteur du côté vertical
   for (int i = 0; i < Q->n; ++i){ // indépendamment pour chaque point
@@ -472,7 +472,7 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
   for(int i=0;i<Q->n;++i){
 
     // calcule tx=angle aléatoire du nouveau point Q
-    tx=M_2xPI*RAND01_r(rng);
+    tx=GG_2xPI*RAND01_r(rng);
 
     // pour i=0,1,2, tx est réduit à l'un des trois secteurs non
     // adjacents d'angle 𝜋/3 (les 3 cônes positifs ou négatifs des
@@ -481,9 +481,9 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
     // pourrait penser à recentrer les points selon leur
     // barycentre, mais cela produit des erreurs car les points
     // peuvent maintenant être en dehors du cercle de rayon 1.
-    if(i<3) tx=(2*i+b)*M_2xPI/6 + fmod(tx,M_2xPI/6);
+    if(i<3) tx=(2*i+b)*GG_2xPI/6 + fmod(tx,GG_2xPI/6);
 
-    //DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/M_2xPI););
+    //DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/GG_2xPI););
 
     // cherche k dans [0,i] tq P(k-1) < Q < P(k). Si Q est le plus
     // grand des points, alors k=i. Si c'est le plus petit, k=0.
@@ -583,7 +583,7 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
       for(t=0;t<=i;t++)
         printf("point %d: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
                 t,pos[t].x,pos[t].y,angle(pos[t].x,pos[t].y),
-                360*angle(pos[t].x,pos[t].y)/M_2xPI);printf("\n");
+                360*angle(pos[t].x,pos[t].y)/GG_2xPI);printf("\n");
     );*/
   }
 }
@@ -728,7 +728,7 @@ static void XYAdj_Noise(query * Q, query_xy_command * xyCmd)
   double const r = xyCmd->param.d[0],
     p = xyCmd->param.d[1];
   for (int i = 0; i < Q->n; ++i) {
-    double sx = M_2xPI * RAND01_r(rng), // angle aléatoire
+    double sx = GG_2xPI * RAND01_r(rng), // angle aléatoire
       sy = r * pow(RAND01_r(rng), p); // longueur aléatoire
     Q->xy->pos[i].x += sy * cos(sx); // décale x
     Q->xy->pos[i].y += sy * sin(sx); // décale y

@@ -39,7 +39,7 @@ int ngon(query* Q)
 
     // donne des coordonnées aux points
     REALLOC(Q->xy->pos,Q->n);
-    double const t=M_2xPI/Q->n;
+    double const t=GG_2xPI/Q->n;
     double a=0;
     for(int i=0;i<Q->n;++i){
       Q->xy->pos[i].x=cos(a);
@@ -167,7 +167,7 @@ int ngon2(query* Q)
 
     // donne des coordonnées aux points
     REALLOC(Q->xy->pos,Q->n);
-    double const t=M_2xPI/Q->n;
+    double const t=GG_2xPI/Q->n;
     double a=0;
     for(i=0;i<Q->n;++i){
       Q->xy->pos[i].x=cos(a);

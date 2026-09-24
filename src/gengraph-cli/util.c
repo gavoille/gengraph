@@ -83,11 +83,11 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path)
 }
 
 
-#define CHRONOMAX 5 // nombre maximum de chronomètres
+#define NB_CHRONO 5 // nombre maximum de chronomètres
 
 char const * TopChrono(int i)
 /*
-  Met à jour le chronomètre interne numéro i (i=0..CHRONOMAX-1) et
+  Met à jour le chronomètre interne numéro i (i=0..NB_CHRONO-1) et
   renvoie un texte représentant le temps écoulé depuis le dernier appel
   à la fonction pour le même chronomètre. La précision dépend du temps
   mesuré. Elle varie entre la minute et le 1/1000e de seconde. Plus
@@ -100,7 +100,7 @@ char const * TopChrono(int i)
   0"000     si le temps est < 1"  (précision: 1/1000s)
 
   Pour initialiser tous les chronomètres (dont le nombre vaut
-  CHRONOMAX), il suffit d'appeler une fois la fonction, par exemple avec
+  NB_CHRONO), il suffit d'appeler une fois la fonction, par exemple avec
   TopChrono(0). La durée maximale est limitée à 100 jours. Si une erreur
   se produit (durée supérieure ou erreur dans l'obtention du temps),
   alors on renvoie la chaîne "--error--".
@@ -121,45 +121,62 @@ char const * TopChrono(int i)
 {
   bool reset = i >= 0;
   i = abs(i);
-  if (i >= CHRONOMAX) FatalError(GGERR_INVALID_CHRONO_NUM);
+  assert(i < NB_CHRONO);
 
   static bool first = true;
-  static char str[CHRONOMAX][10];
-  static struct timespec last[CHRONOMAX];
+  static char str[NB_CHRONO][10]; // assez grand pour "--error--", "99d99h99'" ou "23h59'59""
 
-  struct timespec now;
-  int err = clock_gettime(CLOCK_MONOTONIC, &now);
+  #ifdef _POSIX_C_SOURCE
+    static struct timespec prev[NB_CHRONO];
+
+    struct timespec now;
+    int err = clock_gettime(CLOCK_MONOTONIC, &now);
+
+  #else
+    static clock_t prev[NB_CHRONO];
+
+    clock_t now = clock(); // ne gère que 72 minutes sur les systèmes 32 bits
+    int err = now < 0 ? 1 : 0;
+  #endif
 
   if (first) { // première fois
-    for (int j = 0; j < CHRONOMAX; ++j) {
-      last[j] = now;
+    for (int j = 0; j < NB_CHRONO; ++j) {
+      prev[j] = now;
     }
     first = false;
   }
 
   // t=temps en ms écoulé depuis le dernier appel à TopChrono(i)
-  int64_t t = (int64_t)(now.tv_sec - last[i].tv_sec) * 1000 + (now.tv_nsec - last[i].tv_nsec) / 1000000;
-  if (t < 0 || err != 0) t = LONG_MAX; // temps erroné
+  #ifdef _POSIX_C_SOURCE
+    int64_t t = (int64_t)(now.tv_sec - prev[i].tv_sec) * 1000 + (now.tv_nsec - prev[i].tv_nsec) / 1000000;
+  #else
+    int64_t t = ((int64_t)now - prev[i]) * 1000 / CLOCKS_PER_SEC;
+  #endif
+  if (t < 0 || err != 0) {
+    t = LONG_MAX; // temps erroné
+  }
 
-  if (reset) last[i] = now; // met à jour le chrono interne i, pour le prochain appel
+  if (reset) {
+    prev[i] = now; // met à jour le chrono interne i, pour le prochain appel
+  }
 
   char * s = str[i];
-  if (t < 1000) { // 1"
+  if (t < 1000) { // t < 1"
     sprintf(s, "0\"%03" PRId64, t);
 
-  } else if (t < 60 * 1000) { // 1 min
+  } else if (t < 60 * 1000) { // t < 60"
     t /= 10; // centièmes de seconde
     sprintf(s, "%" PRId64 "\"%02" PRId64, t / 100, t % 100);
 
-  } else if (t < 3600 * 1000) { // 1 h
+  } else if (t < 3600 * 1000) { // t < 1 h
     t /= 100; // dixièmes de seconde
     sprintf(s, "%" PRId64 "'%02" PRId64 "\"%" PRId64, t / 360, (t / 10) % 60, t % 10);
 
-  } else if (t < 86400 * 1000) { // 24 h
+  } else if (t < 86400 * 1000) { // t < 24 h
     t /= 1000; // secondes (")
     sprintf(s, "%" PRId64 "h%02" PRId64 "'%02" PRId64 "\"", t / 3600, (t / 60) % 60, t % 60);
 
-  } else if (t < (int64_t)144000 * 60000) { // 100 jours
+  } else if (t < (int64_t)144000 * 60000) { // t < 100 jours
     t /= 60000; // minutes (')
     sprintf(s, "%" PRId64 "d%02" PRId64 "h%02" PRId64 "'", t / 1440, (t / 60) % 24, t % 60);
 

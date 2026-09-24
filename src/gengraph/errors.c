@@ -42,8 +42,6 @@ void Error(int errorCode, ...)
       "composant n° %d « ``%s`` » invalide dans le sélecteur d'entiers.",
     [GGERR_INVALID_XY_SURFACE] =
       "signature incorrecte dans le paramètre de ``-xy surface``.",
-    [GGERR_INVALID_CHRONO_NUM] =
-      "numéro de chronomètre incorrect.",
     [GGERR_NO_OPEN_BLOCK] =
       "aucun bloc n'est ouvert pour ``%s``.",
     [GGERR_OPEN_BLOCKS_LIMIT] =

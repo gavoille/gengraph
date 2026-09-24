@@ -5,8 +5,12 @@
 #include "../graph.h"
 
 
+#define GG_E 2.7182818284590452354 // M_E, M_PI, M_PI_2 ne sont pas standards
+#define GG_PI 3.14159265358979323846
+#define GG_PI_2 1.57079632679489661923 // pi/2
+
 // constante 2𝜋, souvent utilisée (à ne pas confondre avec M_2_PI qui vaut 2/𝜋)
-#define M_2xPI 6.28318530717958647692528676655900576839
+#define GG_2xPI 6.28318530717958647692528676655900576839
 
 #define EULER_MASCHERONI 0.5772156649015328606 // sert pour func1()
 
@@ -35,7 +39,7 @@ inline double angle(double x, double y)
   cartésiennes (x,y) par rapport à l'axe des abscisses (1,0).
   atan2(y, x) donne un angle dans ]-𝜋,+𝜋]
 */
-{ return fmod(atan2(y, x) + M_2xPI, M_2xPI); }
+{ return fmod(atan2(y, x) + GG_2xPI, GG_2xPI); }
 
 inline double det(double a1, double a2, double b1, double b2)
 /*

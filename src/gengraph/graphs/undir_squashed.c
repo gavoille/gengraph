@@ -1,5 +1,6 @@
 #include "common.h"
 #include "../comput/misc.h"
+#include "../comput/math.h"
 
 
 int squashed(query* Q)
@@ -69,10 +70,10 @@ int squashed(query* Q)
       double x=log(1-q)*((1-q)/(2*q))*log(Q->n)/Q->n;
       // on veut: k > W(x)/ln(1-q)
       //printf("x=%lf\n",x);
-      x=max(-1/M_E,x); // on force x>=-1/e
+      x=max(-1/GG_E,x); // on force x>=-1/e
       // calcule une borne sup sur W(x)
       // si x<e, W(x)>W(1)*x, sinon W(x) >= ln(x) - ln(ln(x)) + 0.5*ln(ln(x))/ln(x)
-      if(x<M_E) x*=0.5671;
+      if(x<GG_E) x*=0.5671;
       else{
         x=log(x)-log(log(x))+0.5*log(log(x))/log(x);
         x /= log(1-q); // x=W(x)/ln(1-q)

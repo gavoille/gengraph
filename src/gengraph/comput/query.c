@@ -70,7 +70,7 @@ double Norme_dxy(query_xy const* xy, double dx, double dy)
   case NORM_LMAX: return max(dx,dy);   // norme Lmax
   case NORM_LMIN: return min(dx,dy);   // norme Lmin
   case NORM_POLY:;                     // norme polygonale
-    double const p0=M_2xPI/xy->normPoly; // NB: ici Q->normPoly>=3
+    double const p0=GG_2xPI/xy->normPoly; // NB: ici Q->normPoly>=3
     double const a=atan2(dy,dx);
     return hypot(dx,dy)*cos(a-p0*floor(a/p0+0.5));
   case NORM_HYPER: return 2*atanh(hypot(dx,dy)); // norme hyperbolique
@@ -182,7 +182,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
   point const* pos=Q->xy->pos;
   xu=pos[Q->i].x,yu=pos[Q->i].y; // coordonnées de u
   xv=pos[Q->j].x,yv=pos[Q->j].y; // coordonnées de v
-  Ac=(double)i*M_2xPI/k; // angle (u,c), c=centre de P_i
+  Ac=(double)i*GG_2xPI/k; // angle (u,c), c=centre de P_i
   dxc=cos(Ac),dyc=sin(Ac); // coordonnées du centre c dans le repère u
 
   dxv=xv-xu;dyv=yv-yu; // coordonnées de v dans repère u
@@ -202,7 +202,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
   */
 
   // Aw=demi-angle du cône de visibilité
-  Aw=w*M_PI_2; // si p infini
+  Aw=w*GG_PI_2; // si p infini
   if(p>2) Aw *= (double)(p-2)/p; // si p est fini
 
   /*
@@ -227,7 +227,7 @@ double distgone(query const* Q, int i, int p, int k, double w)
     intersecte P_i en un point v'.
   */
 
-  Ac -= M_PI; // Ac=Ac-𝜋
+  Ac -= GG_PI; // Ac=Ac-𝜋
 
   /* Cas p infini */
   if(p<3){
@@ -251,13 +251,13 @@ double distgone(query const* Q, int i, int p, int k, double w)
     angle(a_1,u,a_j) < j*𝜋/p. Et donc, j=1+floor{acos(a_1,u,v)/(𝜋/p)}.
   */
 
-  double const Ap=M_2xPI/p; // valeur souvent utilisée
+  double const Ap=GG_2xPI/p; // valeur souvent utilisée
   A=Ac+Ap; // angle (c,a_1)
   dxa=dxc+cos(A);dya=dyc+sin(A); // coordonnées de a_1 relatif à u
 
   // Aw=cos(a_1,u,v) = (a_1-u).(v-u) / dist(a_1,u)*dist(u,v)
   Aw=det(dxa,-dya,dyv,dxv)/(hypot(dxa,dya)*hv);
-  j=(int)((acos(Aw)*(double)p)/M_PI); // en fait, la variable j vaut "j-1"
+  j=(int)((acos(Aw)*(double)p)/GG_PI); // en fait, la variable j vaut "j-1"
   A += Ap*j; // angle (c,a_j): on part de a_1, donc on décale de j-1 cônes
   dxa=dxc+cos(A);dya=dyc+sin(A); // coordonnées de a_j relatif à u
   A += Ap; // angle (c,a_{j+1})

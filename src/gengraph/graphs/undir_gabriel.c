@@ -380,7 +380,7 @@ static point surface_image(query_xy const *xy, point u, int *C)
 {
   static int const T[]={0,-1,1,0}; // transformation côté <-> secteur
   int const p=2*xy->surface.size; // p=nombre de côtés du polygone
-  double const a0=M_2xPI/p; // a0=angle du segment reliant deux centres de polygones voisins
+  double const a0=GG_2xPI/p; // a0=angle du segment reliant deux centres de polygones voisins
   double const r0=2*cos(a0/2); // r0=distance entre deux centres de polygones voisins
 
   double a;
