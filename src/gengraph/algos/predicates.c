@@ -545,23 +545,21 @@ bool GraphIsSimple(graph const * G)
 bool IsClique(graph const * G, int subVLen, int subV[restrict subVLen])
 /*
   Indique si les nœuds de subV forment une clique dans G. Les arêtes
-  doivent être symétriques. Le tableau markers doit être de taille
-  bitnslots(G->n). Il est demandé en paramètre pour diminuer la
-  complexité d'un appel à IsClique() ; son contenu est remis à zéro à la
-  fin de l'algorithme.
+  doivent être symétriques.
 
   Technique : dans le tableau de bits markers, on met à 1 le bit
   correspondant à chaque sommet de subV. Puis pour chaque sommet de
   subV : on met à 0 les bits correspondant à ce sommet et chacun de ses
   voisins, puis on vérifie s'il reste un bit à 1 dans subV. Si oui, on
   renvoie faux, sinon on réactive les bits pour le sommet suivant.
-  Complexité en temps : O(|subV| + |subE|) où subE est l'ensemble des
-  arcs du sous-graphe induit par subV. Pour avoir une clique, il faut
-  |subE|=|subV|×(|subV|-1).
+  Complexité en temps : O(|subV|×maxD), où maxD est le degré maximum
+  dans le graphe. Pour avoir une clique, il faut
+  |subE|=|subV|×(|subV|-1), où subE est l'ensemble des arêtes du
+  sous-graphe induit par subV.
 */
 {
   bool result = true;
-  NALLOC(bits_t, markers, bitnslots(G->n));
+  NALLOC0(bits_t, markers, bitnslots(G->n));
   for (int vNum = 0; vNum < subVLen; ++vNum) {
     bit_on(markers, subV[vNum]);
   }
