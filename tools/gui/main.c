@@ -244,14 +244,16 @@ int cwxMain(int argc, char * argv[])
     vColorChoices = slice_on_values(const_string, "none", "degree", "degree rank", "by min degree", "by random gen");
   cwxFrame_setContent(frame, wxVERTICAL, (
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
-      cwxComboBoxChild((3, 2, wxALL), graphClassChoices, &chosenGraphClass, &graphClassChanged),
-      cwxButtonChild((1, 2, wxALL), "&Random values", &reloadParamPanel),
+      cwxComboBoxChild((3, 2, wxALIGN_CENTER | wxALL), graphClassChoices, &chosenGraphClass, &graphClassChanged),
+      cwxButtonChild((1, 2, wxALIGN_CENTER | wxALL), "&Random values", &reloadParamPanel),
     )),
     cwxPanelChild((0, 0, wxEXPAND), &paramPanel, wxHSCROLL),
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
-      cwxCheckBoxChild((1, 2, wxALL), "Directed", &directedGraph, .widHolder = &directedCheck),
-      cwxCheckBoxChild((1, 2, wxALL), "Loop", &graphWithLoops, .widHolder = &loopCheck),
-      cwxCheckBoxChild((1, 2, wxALL), "Fast", &graphFastMode),
+      cwxCheckBoxChild((1, 2, wxALIGN_CENTER | wxALL), "Directed", &directedGraph, .widHolder = &directedCheck),
+      cwxCheckBoxChild((1, 2, wxALIGN_CENTER | wxALL), "Loop", &graphWithLoops, .widHolder = &loopCheck),
+      cwxCheckBoxChild((1, 2, wxALIGN_CENTER | wxALL), "Fast", &graphFastMode),
+      cwxStaticTextChild((0, 2, wxALIGN_CENTER | wxALL), "Code width:"),
+      cwxSpinCtrlChild((1, 2, wxALIGN_CENTER | wxALL), 1, INT_MAX, &FORMAT.width),
     )),
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
       cwxStaticTextChild((0, 2, wxALIGN_CENTER | wxALL), "Label:"),
@@ -268,7 +270,7 @@ int cwxMain(int argc, char * argv[])
     )),
     cwxNotebookChild((1, 2, wxEXPAND | wxALL), (
       cwxStaticBitmapChild(("Image"), .widHolder = &statBmp),
-      cwxTextCtrlChild(("Code"), .monospace = true, .style = wxTE_MULTILINE | wxTE_READONLY, .widHolder = &codeTextCtrl),
+      cwxTextCtrlChild(("Code"), .monospace = true, .style = wxTE_MULTILINE | wxTE_READONLY | wxHSCROLL, .widHolder = &codeTextCtrl),
       cwxWebViewChild(("Documentation"), docUrl, .widHolder = &webView),
     )),
   ));
