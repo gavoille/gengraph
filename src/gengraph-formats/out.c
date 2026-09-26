@@ -63,7 +63,7 @@ static void OutputWrapper(char const * filename, void (* outFunc)(HM_OStream * s
   bool freeQ)
 /*
   Lance la fonction outFunc() (en paramètre) en ouvrant le fichier de
-  chemin filename dans FORMAT.file (« - » pour la sortie standard).
+  chemin filename (« - » pour la sortie standard).
 */
 {
   int prevFormat = FORMAT.format;
@@ -101,14 +101,12 @@ static void InitQueryLabeling(query * Q, int level)
 }
 
 
-static void Output_Callback(HM_OStream * stream, void * Qptr, bool freeQ)
+void OutputToStream(HM_OStream * stream, query * Q, bool freeQ)
 /*
-  Effectue l'écriture du graphe de Q dans le fichier file, en appelant
+  Effectue l'écriture du graphe de Q dans le flux stream, en appelant
   les bonnes fonctions, avec les bons arguments.
 */
 {
-  query * Q = Qptr;
-
   // la plupart des cas de -vcolor requièrent que le graphe soit stocké en mémoire
   if ((COLOR.vColor >= VCOLOR_DEGM || COLOR.list) &&
       (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML)) {
@@ -215,32 +213,34 @@ static void Output_Callback(HM_OStream * stream, void * Qptr, bool freeQ)
   }
 }
 
+static void Output_Callback(HM_OStream * stream, void * Qptr, bool freeQ)
+{ OutputToStream(stream, Qptr, freeQ); }
 
-static void OutputGroup_Callback(HM_OStream * stream, void * QGptr, bool freeQ)
+
+void OutputGroupToStream(HM_OStream * stream, query_group_t QG, bool freeQ)
 /*
-  Affiche les graphes du groupe QG, avec leurs identifiants. Les
-  identifiants non définis sont remplacés par le premier identifiant
+  Écrit dans stream les graphes du groupe QG, avec leurs identifiants.
+  Les identifiants non définis sont remplacés par le premier identifiant
   libre dans le groupe.
 */
 {
-  query_group_t * QG = QGptr;
   if (FORMAT.format == GG_F_DOT || FORMAT.format == GG_F_HTML || FORMAT.format == GG_F_TIKZ) {
     FatalError(GGERR_INVALID_FORMAT_FOR_GROUP);
   }
-  bool usedIds[QG->n];
+  bool usedIds[QG.n];
   all_bits_off(usedIds);
-  for (int i = 0; i < QG->n; ++i) {
-    int id = QG->QG[i]->id;
-    if (0 <= id && id < QG->n) {
+  for (int i = 0; i < QG.n; ++i) {
+    int id = QG.QG[i]->id;
+    if (0 <= id && id < QG.n) {
       usedIds[id] = true;
     }
   }
   int id = 0;
-  for (int i = 0; i < QG->n; ++i) {
+  for (int i = 0; i < QG.n; ++i) {
     if (i > 0) {
       hm_printf(stream, "\n");
     }
-    query * Q = QG->QG[i];
+    query * Q = QG.QG[i];
     if (Q->id < 0) {
       while (usedIds[id]) {
         ++id;
@@ -250,14 +250,20 @@ static void OutputGroup_Callback(HM_OStream * stream, void * QGptr, bool freeQ)
     }
     hm_printf(stream, "[%d] ", Q->id);
     int refs = Q->refs; // décrémenté si freeQ est vrai
-    Output_Callback(stream, Q, freeQ);
-    if (refs > 1 && Q->id < QG->n && !usedIds[Q->id]) {
+    OutputToStream(stream, Q, freeQ);
+    if (refs > 1 && Q->id < QG.n && !usedIds[Q->id]) {
       Q->id = -1;
     }
   }
-  if (QG->n <= 0) {
+  if (QG.n <= 0) {
     hm_printf(stream, "\n");
   }
+}
+
+void OutputGroup_Callback(HM_OStream * stream, void * QGptr, bool freeQ)
+{
+  query_group_t * QG = QGptr;
+  OutputGroupToStream(stream, *QG, freeQ);
 }
 
 

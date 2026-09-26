@@ -330,13 +330,19 @@ static Widget appendChildTextCtrl(wxWindow * parent, cwxChild desc)
    cwxTextCtrlDesc tcDesc = desc.textCtrl;
    wxTextCtrl * textCtrl = new wxTextCtrl(parent, wxID_ANY, NullableStr(tcDesc.holder),
       wxDefaultPosition, wxDefaultSize, tcDesc.style);
-   textCtrl->SetMaxLength(tcDesc.maxLen);
+   if (tcDesc.maxLen > 0) {
+      textCtrl->SetMaxLength(tcDesc.maxLen);
+   }
+   if (tcDesc.monospace) {
+      wxFont monoFont(10, wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
+      textCtrl->SetFont(monoFont);
+   }
    if (tcDesc.holder != nullptr) {
       AssignString assStrData{ tcDesc.holder, [textCtrl]() { return textCtrl->GetValue(); }, tcDesc.notUtf8 };
       textCtrl->Bind(wxEVT_TEXT, &cwxHandlerCaller, textCtrl->GetId(), wxID_ANY, new AssignString(assStrData));
    }
    if (tcDesc.widHolder != nullptr) {
-      *tcDesc.widHolder = { textCtrl };
+      *tcDesc.widHolder = { textCtrl, tcDesc.notUtf8 };
    }
    return textCtrl;
 }

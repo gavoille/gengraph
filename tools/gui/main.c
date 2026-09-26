@@ -26,6 +26,7 @@ char const * argv2[2];
 // Our stuff
 cwxFrame * frame;
 cwxStaticBitmap statBmp;
+cwxTextCtrl codeTextCtrl;
 cwxCheckBox directedCheck, loopCheck;
 cwxPanel paramPanel;
 cwxWebView webView;
@@ -138,6 +139,7 @@ void graphClassChanged(void * arg)
   reloadParamPanel(nullptr);
 
   cwxStaticBitmap_loadImage(statBmp, nullptr);
+  cwxTextCtrl_setValue(codeTextCtrl, nullptr);
 
   char * url = hm_asprintf("%s#%s", docUrl, graphConfigs[chosenGraphClass]->names[0]);
   cwxWebView_loadUrl(webView, url);
@@ -170,6 +172,8 @@ void generateGraph(void * arg)
   Q->loop = graphWithLoops;
   Q->fast = graphFastMode;
 
+  HM_OStream * codeStream = hm_open_o_string();
+  FORMAT.format = GG_F_STANDARD;
   if (Q->isGroup) { // récupération de la requête demandée d'un groupe
     QueryInit(Q);
     if ((size_t)groupItem >= Q->param.QLen) {
@@ -179,15 +183,22 @@ void generateGraph(void * arg)
       free_query(Q);
       return;
     }
+    OutputGroupToStream(codeStream, (query_group_t){ Q->param.QLen, Q->param.Q }, false);
     query * subQ = Q->param.Q[groupItem];
     swap(&Q->param.Q[groupItem], &Q->param.Q[Q->param.QLen - 1]);
     --Q->param.QLen;
     free_query(Q);
     Q = subQ;
-    QueryInit(Q);
+  } else {
+    OutputToStream(codeStream, Q, false);
   }
+  char * code = hm_get_o_string(codeStream);
+  cwxTextCtrl_setValue(codeTextCtrl, code);
+  free(code);
+  hm_o_close(codeStream);
 
   // écriture et affichage du fichier SVG
+  FORMAT.format = GG_F_AUTO;
   Output(tmpSvgPath, Q, true);
   cwxStaticBitmap_loadImage(statBmp, tmpSvgPath);
 }
@@ -256,7 +267,8 @@ int cwxMain(int argc, char * argv[])
       cwxCheckBoxChild((1, 2, wxALL), "Scale", &graphIsScaled, &changeIsScaled),
     )),
     cwxNotebookChild((1, 2, wxEXPAND | wxALL), (
-      cwxStaticBitmapChild(("Image"), nullptr, &statBmp),
+      cwxStaticBitmapChild(("Image"), .widHolder = &statBmp),
+      cwxTextCtrlChild(("Code"), .monospace = true, .style = wxTE_MULTILINE | wxTE_READONLY, .widHolder = &codeTextCtrl),
       cwxWebViewChild(("Documentation"), docUrl, .widHolder = &webView),
     )),
   ));

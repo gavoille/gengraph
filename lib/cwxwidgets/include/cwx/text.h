@@ -27,15 +27,23 @@ Struct(wxTextCtrl);
 
 Struct(cwxTextCtrl, {
    wxTextCtrl * obj;
+   bool notUtf8;
 });
 
 Struct(cwxTextCtrlDesc, {
    unsigned long maxLen;
    char * holder;
-   bool notUtf8;
+   bool notUtf8, monospace;
    long style;
    cwxTextCtrl * widHolder;
 });
+
+
+DeclFunc(char *, cwxTextCtrl_getValue, (cwxTextCtrl textCtrl));
+DeclFunc(void, cwxTextCtrl_setValue, (cwxTextCtrl textCtrl; char const * value));
+
+#define cwxTextCtrl_getValue(textCtrl) call_func(cwxTextCtrl_getValue, (textCtrl))
+#define cwxTextCtrl_setValue(textCtrl, value) call_func(cwxTextCtrl_setValue, (textCtrl, value))
 
 
 #endif

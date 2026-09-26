@@ -90,6 +90,8 @@ void PrintGraphName(HM_OStream * stream, query * Q, bool seed);
 char const * CurDateTimeStr(void);
 void Header(HM_OStream * stream, query * Q, char const * prefix, int d[Q->n]);
 
+void OutputToStream(HM_OStream * stream, query * Q, bool freeQ);
+void OutputGroupToStream(HM_OStream * stream, query_group_t QG, bool freeQ);
 void Output(char const * filename, query * Q, bool freeQ);
 void OutputGroup(char const * filename, query_group_t QG, bool freeQ);
 

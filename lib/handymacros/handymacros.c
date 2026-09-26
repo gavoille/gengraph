@@ -439,6 +439,9 @@ void hm_o_close(HM_OStream * os)
 char * hm_get_o_string(HM_OStream * os)
 {
    OSStringData * str = os->stream;
+   if (str->data.len == 0) {
+      return NULL;
+   }
    return hm_memdup(str->data.data, str->data.len);
 }
 
