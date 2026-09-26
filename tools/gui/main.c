@@ -236,7 +236,7 @@ int cwxMain(int argc, char * argv[])
       cwxComboBoxChild((3, 2, wxALL), graphClassChoices, &chosenGraphClass, &graphClassChanged),
       cwxButtonChild((1, 2, wxALL), "&Random values", &reloadParamPanel),
     )),
-    cwxPanelChild((0, 0, wxEXPAND), &paramPanel, true),
+    cwxPanelChild((0, 0, wxEXPAND), &paramPanel, wxHSCROLL),
     cwxBoxSizerChild((0, 2, wxEXPAND | wxALL), wxHORIZONTAL, (
       cwxCheckBoxChild((1, 2, wxALL), "Directed", &directedGraph, .widHolder = &directedCheck),
       cwxCheckBoxChild((1, 2, wxALL), "Loop", &graphWithLoops, .widHolder = &loopCheck),

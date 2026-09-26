@@ -241,15 +241,16 @@ static Widget appendChildPanel(wxWindow * parent, cwxChild desc)
 {
    cwxPanelDesc pDesc = desc.panel;
    wxPanel * panel;
-   if (pDesc.scrolled) {
-      wxScrolledWindow * scrolledWnd = new wxScrolledWindow(parent);
+   bool scrolled = (pDesc.style & (wxHSCROLL | wxVSCROLL)) != 0;
+   if (scrolled) {
+      wxScrolledWindow * scrolledWnd = new wxScrolledWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, pDesc.style);
       scrolledWnd->SetScrollRate(10, 10);
       panel = scrolledWnd;
    } else {
       panel = new wxPanel(parent);
    }
    if (pDesc.widHolder != nullptr) {
-      *pDesc.widHolder = { panel, {}, pDesc.scrolled };
+      *pDesc.widHolder = { panel, {}, scrolled };
    }
    return panel;
 }
