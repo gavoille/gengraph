@@ -7,7 +7,7 @@ _gengraph_complete() {
     COMPREPLY+=( "$line" )
   done < <("$_GENGRAPH_COMPLETE_HELPER" "$_GENGRAPH_MANUAL")
 
-  if [[ "${COMPREPLY[0]::2}" = "- " || "${COMPREPLY[0]}" = -- ]]; then
+  if [[ "${COMPREPLY[0]::2}" = "--- " || "${COMPREPLY[0]}" = --- ]]; then
     curArgBeg=${COMPREPLY[0]:2}
     unset COMPREPLY[0]
     while read line; do

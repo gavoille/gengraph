@@ -15,7 +15,6 @@
 
 #ifdef USE_READLINE
   #include <readline/readline.h>
-  #include <readline/history.h>
 #endif
 
 #ifdef USE_WX

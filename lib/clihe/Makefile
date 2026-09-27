@@ -16,10 +16,10 @@ SAMPLE := _sample/clihe-sample _sample/bash-completion
 SAMPLE_FILES := $(wildcard _sample/*.txt) _sample/manual-template.html _sample/bash-completion.sh
 
 CVERSION := gnu11
-CFLAGS := -std=$(CVERSION) -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -I include $(MORE_CFLAGS)
+CFLAGS := -std=$(CVERSION) -O2 -Wall -Wwrite-strings -Wcast-qual -Wno-format-overflow -Iinclude $(MORE_CFLAGS)
 DEPFLAGS = -MT $@ -MMD -MP -MF _obj/deps/$*.dep
 LD_LIBS := -lhandymacros
-SAMPLE_LDLIBS := -L _bin -lclihe -lhandymacros
+SAMPLE_LDLIBS := -L_bin -lclihe -lhandymacros
 
 prefix := /usr/local
 includedir := $(prefix)/include

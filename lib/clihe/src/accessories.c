@@ -1,4 +1,5 @@
 #include "manual.h"
+#include "command_parsing.h"
 
 
 bool Clihe_printSection(FILE * manual, char const * instr)

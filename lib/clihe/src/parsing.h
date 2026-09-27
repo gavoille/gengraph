@@ -118,26 +118,4 @@ extern int CliheP_headingPrefixesLen[], CliheP_headingLevelsNb;
 extern ReplacementData CliheP_rmDelimsData;
 
 
-// command_parsing.c
-
-typedef struct InstrComponent InstrComponent;
-
-typedef struct {
-   // To be initialized by the user
-   char const * inText;
-   char * outText;
-   bool canonical, // For an ID or section heading (otherwise, for completion)
-      spaces2us, // For an ID: change spaces to underscores
-      mustFree; // If memory should be freed after the first result
-
-   // Private (initialized to zero)
-   bool init, finished;
-   InstrComponent * tree;
-   int8_t curChoices[32];
-} InstrCasesState;
-
-
-bool CliheP_getInstrCase(InstrCasesState * state);
-
-
 #endif

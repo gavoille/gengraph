@@ -1,31 +1,7 @@
-#include "parsing.h"
+#include "command_parsing.h"
 
 
 bool Clihe_singleLetterVariables = false;
-
-
-typedef enum {
-   INSTR_LEX_NONE,
-   INSTR_LEX_SPACE,
-   INSTR_LEX_CONSTANT,
-   INSTR_LEX_VARIABLE,
-   INSTR_LEX_OPEN_BRK,
-   INSTR_LEX_CLOSE_BRK,
-   INSTR_LEX_PIPE,
-   INSTR_LEX_DOT,
-   INSTR_LEX_ELLIPSIS,
-   INSTR_LEX_REDIR,
-   INSTR_LEX_PARENTHESIS,
-   INSTR_LEX_END,
-} InstrLexType;
-
-typedef struct {
-   InstrLexType type;
-   size_t start, end;
-} InstrLexUnit;
-
-DeclareSlice(InstrLexUnit);
-DeclareDynArr(InstrLexUnit);
 
 
 // Lexer start
@@ -110,7 +86,8 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
          while (!isspace((unsigned char)instr[pos]) && strchr("[]|<>", instr[pos]) == NULL && instr[pos] != '\0') {
             ++pos;
          }
-         bool isSingleLetterVar = isalpha((unsigned char)instr[unit.start]) && (unit.start + 1 == pos || instr[unit.start + 1] == '_');
+         bool isSingleLetterVar =
+            isalpha((unsigned char)instr[unit.start]) && (unit.start + 1 == pos || instr[unit.start + 1] == '_');
          if (instr[pos] != '<' && isSingleLetterVar && bracketDepth <= 0) {
             unit.type = INSTR_LEX_VARIABLE;
          }
@@ -136,12 +113,6 @@ static Slice(InstrLexUnit) lexifyInstruction(char const * instr)
 }
 
 
-typedef struct {
-  char const * instr;
-  Slice(InstrLexUnit) units;
-  size_t pos;
-} InstrLexReader;
-
 static InstrLexUnit readInstrLex(InstrLexReader * reader)
 {
    ++reader->pos;
@@ -151,37 +122,16 @@ static InstrLexUnit readInstrLex(InstrLexReader * reader)
 static void backtrackInstrLex(InstrLexReader * reader)
 { --reader->pos; }
 
-static size_t instrLexUnitSize(InstrLexUnit unit)
+size_t CliheP_instrLUSize(InstrLexUnit unit)
 { return unit.end - unit.start + 1; }
 
-static void getInstrLexToken(char const * instr, InstrLexUnit unit, char buf[instrLexUnitSize(unit)])
+void CliheP_getInstrLexToken(char const * instr, InstrLexUnit unit, char buf[CliheP_instrLUSize(unit)])
 { sprintf(buf, "%.*s", (int)(unit.end - unit.start), instr + unit.start); }
 
 // Lexer end
 
 
 // Syntactic parser (LL parser) start
-
-typedef enum {
-   INSTR_COMP_NONE, // should not be in tree
-   INSTR_COMP_SEQUENCE, // several children
-   INSTR_COMP_CHOICES, // several children
-   INSTR_COMP_CONSTANT, // no child
-   INSTR_COMP_VARIABLE, // no child
-   INSTR_COMP_ELLIPSIS, // several children (except in dot list: no children)
-   INSTR_COMP_DOT_LIST, // several children
-   INSTR_COMP_REDIR, // no children
-} InstrComponentType;
-
-DeclareSlice(InstrComponent);
-DeclareDynArr(InstrComponent);
-
-struct InstrComponent {
-   InstrComponentType type;
-   InstrLexUnit lexUnit; // type = NONE if there are subs, but positions are still used
-   Slice(InstrComponent) subs;
-   bool spaceBefore;
-};
 
 static InstrComponent syntacticTreeOfChoice(InstrLexReader * reader, bool stopOnSpace);
 
@@ -335,7 +285,6 @@ static InstrComponent syntacticTreeOfOutChoices(InstrLexReader * reader, bool sp
    }
    result.spaceBefore = spaceBefore;
    return result;
-   return result;
 }
 
 static void constructDotLists(InstrComponent * comp)
@@ -375,7 +324,7 @@ static void constructDotLists(InstrComponent * comp)
    }
 }
 
-static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
+InstrComponent CliheP_syntacticTreeOfInstr(InstrLexReader * reader)
 {
    InstrLexUnit unit = readInstrLex(reader);
    InstrComponent result = { .type = INSTR_COMP_SEQUENCE, .lexUnit.start = unit.start };
@@ -385,7 +334,7 @@ static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
          backtrackInstrLex(reader);
       }
       InstrComponent comp = syntacticTreeOfOutChoices(reader, subs.len > 0);
-      if (comp.type != INSTR_COMP_NONE) {
+      if (comp.type != INSTR_COMP_NONE && comp.lexUnit.start < comp.lexUnit.end) {
          dynarr_push(&subs, comp);
       }
       unit = readInstrLex(reader);
@@ -401,24 +350,22 @@ static InstrComponent syntacticTreeOfInstr(InstrLexReader * reader)
    return result;
 }
 
-#if 0
 // Debug function
-static void printInstrCompTree(char const * instr, InstrComponent comp, int indent)
+void CliheP_printInstrCompTree(char const * instr, InstrComponent comp, int indent)
 {
    printf("%*s%d|%d ", indent, "", comp.type, comp.spaceBefore);
-   char buf[instrLexUnitSize(comp.lexUnit)];
-   getInstrLexToken(instr, comp.lexUnit, buf);
+   char buf[CliheP_instrLUSize(comp.lexUnit)];
+   CliheP_getInstrLexToken(instr, comp.lexUnit, buf);
    printf("“%s”\n", buf);
    for_slice (InstrComponent, sub, comp.subs) {
-      printInstrCompTree(instr, sub, indent + 3);
+      CliheP_printInstrCompTree(instr, sub, indent + 3);
    }
 }
-#endif
 
-static void freeInstrComponent(InstrComponent comp)
+void CliheP_freeInstrComponent(InstrComponent comp)
 {
    for_slice (InstrComponent, sub, comp.subs) {
-      freeInstrComponent(sub);
+      CliheP_freeInstrComponent(sub);
    }
    free(comp.subs.data);
 }
@@ -429,7 +376,7 @@ static void freeInstrComponent(InstrComponent comp)
 typedef struct {
    size_t outPos;
    int nextChoice;
-   bool isLastChoice[32];
+   bool isLastChoice[CHOICES_MAX];
 } InstrCaseData;
 
 static bool isOptionalInstrComp(InstrComponent * comp)
@@ -507,14 +454,14 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
          writeInstrCase(state, &comp->subs.data[choice], data);
       }  break;
       case INSTR_COMP_CONSTANT:
-         getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
+         CliheP_getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
          data->outPos += comp->lexUnit.end - comp->lexUnit.start;
          break;
       case INSTR_COMP_VARIABLE:
       case INSTR_COMP_DOT_LIST:
       case INSTR_COMP_REDIR:
          if (!state->canonical) {
-            getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
+            CliheP_getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
             data->outPos += comp->lexUnit.end - comp->lexUnit.start;
          }
          break;
@@ -533,12 +480,12 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
                      writeInstrCase(state, sub, data);
                   }
                   if (choice == 2 && data->outPos > pos) {
-                     getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
+                     CliheP_getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
                      data->outPos += comp->lexUnit.end - comp->lexUnit.start;
                   }
                }
             } else {
-               getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
+               CliheP_getInstrLexToken(state->inText, comp->lexUnit, state->outText + data->outPos);
                data->outPos += comp->lexUnit.end - comp->lexUnit.start;
             }
          }
@@ -548,6 +495,20 @@ static void writeInstrCase(InstrCasesState * state, InstrComponent * comp, Instr
    trimEndSpace(state->outText, &data->outPos);
 }
 
+void CliheP_updateCommandChoices(int8_t curChoices[restrict CHOICES_MAX], bool const isLastChoice[restrict CHOICES_MAX],
+   int * restrict nextChoice, int initialNextChoice, bool * restrict finished)
+{
+   do {
+      --*nextChoice;
+   } while (*nextChoice >= initialNextChoice && isLastChoice[*nextChoice]);
+   if (*nextChoice < initialNextChoice) {
+      *finished = true;
+   } else {
+      ++curChoices[*nextChoice];
+      hm_memset(curChoices + *nextChoice + 1, 0, CHOICES_MAX - *nextChoice - 1);
+   }
+}
+
 bool CliheP_getInstrCase(InstrCasesState * state)
 {
    static char * alreadyReturned[32];
@@ -555,7 +516,7 @@ bool CliheP_getInstrCase(InstrCasesState * state)
 
    if (!state->init) {
       Slice(InstrLexUnit) lexUnits = lexifyInstruction(state->inText);
-      InstrComponent tree = syntacticTreeOfInstr(&(InstrLexReader){ state->inText, lexUnits });
+      InstrComponent tree = CliheP_syntacticTreeOfInstr(&(InstrLexReader){ state->inText, lexUnits });
       free(lexUnits.data);
       state->tree = alloc(tree);
       state->outText[0] = '\0';
@@ -578,15 +539,7 @@ bool CliheP_getInstrCase(InstrCasesState * state)
          strcpy(state->outText, outBuf.s);
       }
 
-      do {
-         --data.nextChoice;
-      } while (data.nextChoice >= 0 && data.isLastChoice[data.nextChoice]);
-      if (data.nextChoice < 0) {
-         state->finished = true;
-      } else {
-         ++state->curChoices[data.nextChoice];
-         hm_memset(state->curChoices + data.nextChoice + 1, 0, array_len(state->curChoices) - data.nextChoice - 1);
-      }
+      CliheP_updateCommandChoices(state->curChoices, data.isLastChoice, &data.nextChoice, 0, &state->finished);
 
       for (size_t arIndex = 0; arIndex < alreadyReturnedLen; ++arIndex) {
          if (strcmp(alreadyReturned[arIndex], state->outText) == 0) {
@@ -604,11 +557,32 @@ bool CliheP_getInstrCase(InstrCasesState * state)
          free(alreadyReturned[arIndex]);
       }
       alreadyReturnedLen = 0;
-      freeInstrComponent(*state->tree);
+      CliheP_freeInstrComponent(*state->tree);
       free(state->tree);
       state->init = false;
    }
    return result;
+}
+
+
+Slice(InstrTree) CliheP_getAllInstrTrees(FILE * file)
+{
+   DynArr(InstrTree) trees = {};
+   Clihe_ParserBuf instr;
+   while (fgets(instr.s, CLIHE_BUF_LEN, file) != NULL) {
+      CliheP_trimLF(instr.s);
+      int headingLevel = CliheP_getHeadingLevel(instr.s);
+      if (headingLevel > 1 && CliheP_isInstructionHeading(instr.s + CliheP_headingPrefixesLen[headingLevel])) {
+         *CliheP_getHintSuffix(instr.s) = '\0';
+         instr = CliheP_replaceAll(instr.s + CliheP_headingPrefixesLen[headingLevel], &CliheP_rmDelimsData);
+         char * instrStr = hm_strdup(instr.s);
+         Slice(InstrLexUnit) lexUnits = lexifyInstruction(instrStr);
+         InstrComponent comp = CliheP_syntacticTreeOfInstr(&(InstrLexReader){ instrStr, lexUnits });
+         dynarr_push(&trees, { instrStr, comp });
+         free(lexUnits.data);
+      }
+   }
+   return slice_on(InstrTree, trees);
 }
 
 

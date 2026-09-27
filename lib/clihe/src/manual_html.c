@@ -1,4 +1,4 @@
-#include "parsing.h"
+#include "command_parsing.h"
 
 
 static TextProcessor escapeHtml, genHtmlId;

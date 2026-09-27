@@ -97,9 +97,10 @@ char * ReadlineCompletionGenerator(char const * text, int state)
     } else {
       result = Clihe_completionGenerator(NULL, NULL);
     }
-    if (!filenameCompl && result != NULL && (has_prefix(result, "- ") || strcmp(result, "--") == 0)) {
+    if (!filenameCompl && result != NULL && (has_prefix(result, "--- ") || strcmp(result, "---") == 0)) {
       filenameCompl = true;
       rl_filename_completion_desired = 1;
+      free(result);
       result = rl_filename_completion_function(text, 0);
     }
     if (filenameCompl && result == NULL) {
