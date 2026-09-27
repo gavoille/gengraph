@@ -120,7 +120,9 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   échapper.
 
   Si isShell est à true, on affiche un petit prompt et la fin de ligne
-  est traitée comme une fin de fichier.
+  non précédée de \ est traitée comme une fin de fichier. On utilise
+  readline si disponible. Si isShell est à false, ARGS.argv[0] est
+  ajouté au début de la valeur de retour.
 */
 {
   char * input;
@@ -140,7 +142,9 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
   }
 
   DynArr(string) args = {};
-  dynarr_push(&args, StrDup(ARGS.argv[0]));
+  if (!isShell) {
+    dynarr_push(&args, StrDup(ARGS.argv[0]));
+  }
   DynArr(char) arg = {};
   bool backslash = false; // à true si on vient de lire un \ d'échappement
 
@@ -211,7 +215,7 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
 }
 
 
-static void RunWithSpecialArgs(Slice(string) args)
+static void RunWithSpecialArgs(Slice(string) args, int firstIndex)
 /* Exécute les arguments donnés. */
 {
   char const * const * oldArgv = ARGS.argv;
@@ -224,9 +228,8 @@ static void RunWithSpecialArgs(Slice(string) args)
   ARGS.argv = newArgv;
   ARGS.argc = args.len;
 
-  ParseArgs(1, ARGS.argc);
+  ParseArgs(firstIndex, ARGS.argc);
 
-  FREE2(args.data, args.len);
   ARGS.argv = oldArgv;
   ARGS.argc = oldArgc;
   ARGS.argi = oldArgi;
@@ -239,12 +242,26 @@ bool ParseShellOptions(void)
   if (ARG_EQ("-shell")) {
     HM_IStream * script = hm_use_i_file(stdin);
 
+    int initialNbBlockOpen = ARGS.nbBlockOpen;
+
+    DynArr(string) args = {};
+    dynarr_push(&args, StrDup(ARGS.argv[0]));
+    size_t pos = args.len;
     while (!ARGS.stop && !hm_eof(script)) {
-      Slice(string) args = GetScriptWords(script, true);
-      RunWithSpecialArgs(args);
+      Slice(string) moreArgs = GetScriptWords(script, true);
+      dynarr_cat(&args, moreArgs);
+      free(moreArgs.data);
+      RunWithSpecialArgs(slice_on(string, args), pos);
+      pos += moreArgs.len;
     }
     printf("\n");
+    FREE2(args.data, args.len);
     ARGS.stop = false;
+
+    if (ARGS.nbBlockOpen > initialNbBlockOpen) {
+      Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - initialNbBlockOpen);
+      ARGS.nbBlockOpen = initialNbBlockOpen;
+    }
 
     hm_i_close(script);
 
@@ -253,8 +270,16 @@ bool ParseShellOptions(void)
     Slice(string) args = GetScriptWords(script, false);
     hm_i_close(script);
 
-    RunWithSpecialArgs(args);
+    int initialNbBlockOpen = ARGS.nbBlockOpen;
+
+    RunWithSpecialArgs(args, 1);
+    FREE2(args.data, args.len);
     ARGS.stop = false;
+
+    if (ARGS.nbBlockOpen > initialNbBlockOpen) {
+      Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - initialNbBlockOpen);
+      ARGS.nbBlockOpen = initialNbBlockOpen;
+    }
 
   } else {
     return false; // aucune option correspondante

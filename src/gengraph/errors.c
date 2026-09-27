@@ -197,9 +197,9 @@ void Warning(int warnCode, ...)
     [GGWARN_CHANGELOG_NOT_FOUND] =
       "impossible d'ouvrir l'historique, il est conseillé de réinstaller l'application.",
     [GGWARN_MISSING_BLOCK_CLOSING] =
-      "%d bloc(s) ``{ }`` n'a ou n'ont pas été fermé(s) sur la ligne de commande.",
+      "%d bloc(s) ``{ }`` n'a ou n'ont pas été fermé(s) (en fin de script, de shell ou de ligne de commande).",
     [GGWARN_MISSING_GROUP_CLOSING] =
-      "%d groupe(s) ``[ ]`` n'a ou n'ont pas été fermé(s) sur la ligne de commande.",
+      "%d groupe(s) ``[ ]`` n'a ou n'ont pas été fermé(s) en fin de programme.",
   };
   Clihe_updateWinSize(STDERR_FILENO);
   Clihe_ParserBuf buf;
