@@ -8,44 +8,37 @@
 
 int prime(query* Q)
 {
+  struct optim {
+    int i, factor; // diviseur, facteur multiplicatif
+  };
+
   int const n = Q->param.i[0];
   switch (Q->code) {
   case QUERY_INIT:
+    INIT_OPTIM(.i = 2, .factor = 1);
     RET_n(n);
+  case QUERY_REINIT: {
+    struct optim * optim = Q->data;
+    optim->i = 2;
+    optim->factor = 1;
+    return 0;
+  }
   case QUERY_ADJ:
     RET_a(Q->i != Q->j && Q->i > 1 && Q->j > 0 && Q->j % Q->i == 0 ? 1 : 0);
-  case QUERY_LIST: {
-    if (Q->i <= 1) {
-      Q->d = 0;
-      Q->L = NULL;
-      return 0;
-    }
-    Q->d = (n - 1) / Q->i - 1;
-    ALLOC(Q->L, Q->d);
-    for (int a = 0; a < Q->d; ++a) {
-      Q->L[a] = Q->i * (a + 2);
-    }
-    if (!Q->directed) {
-      int rt = sqrt(Q->i), d2 = 0;
-      NALLOC(int, L2, rt * 2);
-      for (int j = 2; j <= rt; ++j) {
-        if (Q->i % j == 0 && Q->i != j * j) {
-          L2[d2] = j;
-          L2[d2 + 1] = Q->i / j;
-          d2 += 2;
-        }
+  case QUERY_EDGE: {
+    struct optim * optim = Q->data;
+    ++optim->factor;
+    Q->j = optim->i * optim->factor;
+    if (Q->j >= Q->n) {
+      ++optim->i;
+      optim->factor = 2;
+      Q->j = optim->i * optim->factor;
+      if (Q->j >= Q->n) {
+        Q->i = Q->j = -1;
+        return 0;
       }
-      if (Q->i == rt * rt) {
-        L2[d2] = rt;
-        ++d2;
-      }
-      if (d2 > 0) {
-        REALLOC(Q->L, Q->d + d2);
-        hm_memcpy(Q->L + Q->d, L2, d2);
-        Q->d += d2;
-      }
-      free(L2);
     }
+    Q->i = optim->i;
     return 0;
   }
   }
