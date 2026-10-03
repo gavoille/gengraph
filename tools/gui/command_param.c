@@ -11,7 +11,12 @@ bool needOtherUpdate;
 
 
 static void AddParamValue()
-{ list_cons((ParamValue){}, paramValueIt); }
+{
+  if (*paramValueIt != nullptr) {
+    paramValueIt = &(*paramValueIt)->next;
+  }
+  list_cons((ParamValue){}, paramValueIt);
+}
 
 static void GetLabel(void (* getName)(const char * format, char buf[], command_data * C), char const * name, char buf[], command_data * C)
 {
@@ -335,9 +340,6 @@ static void CommandParamListGU(command_data * C, command_param param)
     *oldIt2 = nullptr;
 
   } else if (C->tupleIndex < wantedLen) { // trop peu d'éléments : on en rajoute
-    List(ParamValue) revList = list_rev((*oldIt)->item.listValue.list);
-    list_free((*oldIt)->item.listValue.list);
-    paramValueIt = &revList;
     for (; C->tupleIndex < wantedLen; ++C->tupleIndex) {
       for (C->valIndex = 0; C->valIndex < info.nbParams; ++C->valIndex) {
         command_param subParam = info.params[C->valIndex];
@@ -349,8 +351,6 @@ static void CommandParamListGU(command_data * C, command_param param)
         }
       }
     }
-    (*oldIt)->item.listValue.list = list_rev(revList);
-    list_free(revList);
 
     // on a fait l'initialisation, mais on ne peut pas mettre en place
     // l'interface avec une mise à jour directe car cela mettrait les
@@ -474,15 +474,13 @@ void UpdateParamPanel(command_config const * conf)
 
 void FreeParamValues(command_config const * conf)
 {
-  List(ParamValue) paramValuesRev = list_rev(paramValues);
-  paramValueIt = &paramValuesRev;
+  paramValueIt = &paramValues;
   for (int paramIndex = 0; paramIndex < conf->nbParams; ++paramIndex) {
     command_param param = conf->params[paramIndex];
     if (applyParamGUIFree[param.type] != nullptr) {
       applyParamGUIFree[param.type](&commData, param);
     }
   }
-  list_free(paramValuesRev);
   list_free(paramValues);
 }
 

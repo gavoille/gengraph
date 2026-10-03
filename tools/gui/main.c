@@ -121,9 +121,6 @@ void reloadParamPanel(void * arg)
       cwxCheckBox_toggle(loopCheck);
     }
   }
-  List(ParamValue) revPV = paramValues;
-  paramValues = list_rev(paramValues); // la liste est générée à l'envers, donc on l'inverse
-  list_free(revPV);
 
   // installation de l'interface de la classe de graphes
   UpdateParamPanel(currentConfig);
