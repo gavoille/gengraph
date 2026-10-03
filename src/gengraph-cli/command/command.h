@@ -581,7 +581,7 @@ struct command_param {
 #define CC_FLOAT_BOUNDS_GEN(genMinVal, genMaxVal) \
   .checker = FloatBoundsChecker, \
   .generator = FloatBoundsGenerator, \
-  .data = &(cc_float_bounds_data){ DBL_MIN, DBL_MAX, genMinVal, genMaxVal }
+  .data = &(cc_float_bounds_data){ -DBL_MAX, DBL_MAX, genMinVal, genMaxVal }
 
 // Pour forcer les flottants à être dans un intervalle, bornes éventuellement strictes (écrire < ou <=)
 #define CC_FLOAT_BOUNDS_EXT(minVal, maxVal, genMinVal, genMaxVal, compMinVal, compMaxVal) \

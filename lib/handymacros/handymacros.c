@@ -8,6 +8,7 @@ extern inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_siz
 void * (* hm_malloc)(size_t nb_elems, size_t elem_size) = &hm_malloc_dfl;
 void * (* hm_calloc)(size_t nb_elems, size_t elem_size) = &hm_calloc_dfl;
 void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size) = &hm_realloc_dfl;
+void (* hm_free)(void * ptr) = &free;
 
 
 extern inline void swap_blocks(void * val1, void * val2, size_t size);
@@ -146,8 +147,8 @@ typedef struct {
 static void hm_i_string_close(void * stream)
 {
    ISStringData * str = stream;
-   free(str->freeable);
-   free(str);
+   hm_free(str->freeable);
+   hm_free(str);
 }
 
 static int hm_string_vscanf(void * stream, char const * format, va_list va)
@@ -278,7 +279,7 @@ void hm_i_close(HM_IStream * is)
    if (is->stream != stdin) {
       is->interface->close(is->stream);
    }
-   free(is);
+   hm_free(is);
 }
 
 FILE * hm_get_i_file(HM_IStream * is)
@@ -316,8 +317,8 @@ typedef struct {
 static void hm_o_string_close(void * stream)
 {
    OSStringData * str = stream;
-   free(str->data.data);
-   free(str);
+   hm_free(str->data.data);
+   hm_free(str);
 }
 
 static int hm_string_vprintf(void * stream, char const * format, va_list va)
@@ -433,7 +434,7 @@ void hm_o_close(HM_OStream * os)
    if (os->stream != stdout && os->stream != stderr) {
       os->interface->close(os->stream);
    }
-   free(os);
+   hm_free(os);
 }
 
 char * hm_get_o_string(HM_OStream * os)
@@ -525,7 +526,7 @@ void deque_realloc_(Deque(void) * deque_addr, size_t old_neg_capac, size_t old_p
    void * buf = hm_malloc(new_neg_capac + new_pos_capac, item_size);
    memcpy((hm_byte *)buf + new_neg_capac * item_size, (hm_byte *)deque_addr->buf + old_neg_capac * item_size,
       zmin(new_pos_capac, old_pos_capac) * item_size);
-   free(deque_addr->buf);
+   hm_free(deque_addr->buf);
    deque_addr->capac = new_neg_capac + new_pos_capac;
    deque_addr->data = (hm_byte *)buf + new_neg_capac * item_size;
    deque_addr->buf = buf;
@@ -554,7 +555,7 @@ void deque_shrink_(Deque(void) * deque_addr, size_t item_size)
 {
    deque_addr->capac = deque_addr->len;
    deque_addr->data = memdup(deque_addr->data, sizeof(hm_byte[deque_addr->capac][item_size]));
-   free(deque_addr->buf);
+   hm_free(deque_addr->buf);
    deque_addr->buf = deque_addr->data;
 }
 
@@ -619,7 +620,7 @@ void list_free(void * list)
    List(hm_byte) list_alias = list;
    while (list_alias != nullptr) {
       List(hm_byte) next = list_alias->next;
-      free(list_alias);
+      hm_free(list_alias);
       list_alias = next;
    }
 }

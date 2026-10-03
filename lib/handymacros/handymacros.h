@@ -54,6 +54,12 @@
 #endif
 
 
+#ifdef NDEBUG
+   #define assert_or_do(...) __VA_ARGS__
+#else
+   #define assert_or_do(...) assert(__VA_ARGS__)
+#endif
+
 #define block(...) do { __VA_ARGS__ } while (false)
 #define hm_end }
 
@@ -143,6 +149,7 @@ CFUNC inline void * hm_realloc_dfl(void * buf, size_t nb_elems, size_t elem_size
 extern void * (* hm_malloc)(size_t nb_elems, size_t elem_size);
 extern void * (* hm_calloc)(size_t nb_elems, size_t elem_size);
 extern void * (* hm_realloc)(void * buf, size_t nb_elems, size_t elem_size);
+extern void (* hm_free)(void * ptr);
 
 #define cnew(type, ...) (type *)hm_malloc(1, sizeof_dims(type, __VA_ARGS__))
 #define alloc(...) \
@@ -513,7 +520,7 @@ CFUNC inline void slice_realloc_(Slice(void) * slice_addr, size_t nb_elems, size
 #define slice_realloc(slice_addr, nb_elems) slice_realloc_((Slice(void) *)(slice_addr), nb_elems, sizeof((slice_addr)->data))
 CFUNC inline void slice_assign_(Slice(void) * slice_addr, Slice(void) * other_slice, size_t item_size)
 {
-   free(slice_addr->data);
+   hm_free(slice_addr->data);
    slice_addr->len = other_slice->len;
    slice_addr->data = memdup(other_slice->data, sizeof_dims(hm_byte, [other_slice->len][item_size]));
 }
@@ -539,7 +546,7 @@ CFUNC inline void _slice_msort(Slice(void) * slice, size_t item_size, int (* com
 {
    hm_byte * buf = (hm_byte *)hm_malloc(slice->len, item_size);
    msort(slice->data, buf, slice->len, item_size, comparator);
-   free(buf);
+   hm_free(buf);
 }
 #define slice_msort(slice) _slice_msort((Slice(void) *)&slice, sizeof(*(slice).data), comparator_for(*(slice).data))
 
@@ -671,7 +678,7 @@ CFUNC inline void * * list_decons_(void * list_addr)
 {
    void * prev = *(void * *)list_addr;
    *(void * *)list_addr = ((List(hm_byte))prev)->next;
-   free(prev);
+   hm_free(prev);
    return (void * *)list_addr;
 }
 #define list_decons(list_addr) (opt_cast(list_addr) list_decons_(list_addr))

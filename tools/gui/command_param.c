@@ -48,7 +48,7 @@ static void AddIntField(command_data * C, command_param param)
 static void AddFloatField(command_data * C, command_param param)
 {
   float_val_info info = param.floatVal;
-  double minVal = DBL_MIN,
+  double minVal = -DBL_MAX,
     maxVal = DBL_MAX;
   if (info.checker == FloatBoundsChecker) {
     double const * bounds = info.data;
@@ -73,14 +73,19 @@ static void AddStringField(command_data * C, command_param param)
   ));
 }
 
+static void ShowErrorAndAbort(char const * type, char const * name)
+{
+  char * msg = hm_asprintf("Invalid value for %s %s.", type, name);
+  cwxMessageBox("Error", msg);
+  free(msg);
+  longjmp(abortGenJmp, 1);
+}
+
 static int GetIntValue(command_data * C, int_val_info info)
 {
   int value = (*paramValueIt)->item.intValue;
   if (info.checker != nullptr && !info.checker(&value, info.data, C)) {
-    char * msg = hm_asprintf("Invalid value for integer %s.", info.name);
-    cwxMessageBox("Error", msg);
-    free(msg);
-    longjmp(abortGenJmp, 1);
+    ShowErrorAndAbort("integer", info.name);
   }
   return value;
 }
@@ -89,10 +94,7 @@ static double GetFloatValue(command_data * C, float_val_info info)
 {
   double value = (*paramValueIt)->item.floatValue;
   if (info.checker != nullptr && !info.checker(&value, info.data, C)) {
-    char * msg = hm_asprintf("Invalid value for floating-point number %s.", info.name);
-    cwxMessageBox("Error", msg);
-    free(msg);
-    longjmp(abortGenJmp, 1);
+    ShowErrorAndAbort("floating-point number", info.name);
   }
   return value;
 }
@@ -135,6 +137,9 @@ static void CommandParamIntGI(command_data * C, command_param param)
   int_val_info info = param.intVal;
   (*paramValueIt)->item.intValue = info.generator(info.data, C);
   dynarr_push(&C->param.i, (*paramValueIt)->item.intValue);
+  if (info.checker != nullptr) {
+    info.checker(&C->param.i.data[C->param.i.len - 1], info.data, C);
+  }
 }
 
 static void CommandParamIntGUI(command_data * C, command_param param)
@@ -154,8 +159,12 @@ static void CommandParamHypercubeGI(command_data * C, command_param param)
 {
   AddParamValue();
   int_val_info info = param.intVal;
-  (*paramValueIt)->item.intValue = info.generator(info.data, C);
-  AddHypercubeArgs(C, (*paramValueIt)->item.intValue);
+  int nb = info.generator(info.data, C);
+  (*paramValueIt)->item.intValue = nb;
+  if (info.checker != nullptr) {
+    info.checker(&nb, info.data, C);
+  }
+  AddHypercubeArgs(C, nb);
 }
 
 static void CommandParamHypercubeGUI(command_data * C, command_param param)
@@ -177,6 +186,9 @@ static void CommandParamFloatGI(command_data * C, command_param param)
   float_val_info info = param.floatVal;
   (*paramValueIt)->item.floatValue = info.generator(info.data, C);
   dynarr_push(&C->param.d, (*paramValueIt)->item.floatValue);
+  if (info.checker != nullptr) {
+    info.checker(&C->param.d.data[C->param.d.len - 1], info.data, C);
+  }
 }
 
 static void CommandParamFloatGUI(command_data * C, command_param param)
@@ -219,6 +231,9 @@ static void CommandParamListGI(command_data * C, command_param param)
   AddParamValue();
   list_val_info info = param.listVal;
   int wantedLen = info.nbItems.generator(info.nbItems.data, C);
+  if (info.nbItems.checker != nullptr) {
+    info.nbItems.checker(&wantedLen, info.nbItems.data, C);
+  }
   (*paramValueIt)->item.listValue.wantedLen = wantedLen;
   dynarr_push(&C->param.i, wantedLen);
 
@@ -245,6 +260,7 @@ static void CommandParamListGUI(command_data * C, command_param param)
 {
   list_val_info info = param.listVal;
   int wantedLen = (*paramValueIt)->item.listValue.wantedLen;
+  size_t pos = C->param.i.len;
   dynarr_push(&C->param.i, wantedLen);
   List(ParamValue) * oldIt = paramValueIt;
   paramValueIt = &(*paramValueIt)->item.listValue.list;
@@ -259,6 +275,10 @@ static void CommandParamListGUI(command_data * C, command_param param)
         APPLY_COMMAND_PARAM_AG[subParam.type](C, subParam);
       }
     }
+  }
+
+  if (info.checker != nullptr && !info.checker(C->param.i.data + pos, C)) {
+    ShowErrorAndAbort("list of length", info.nbItems.name);
   }
 
   C->tupleIndex = C->valIndex = 0;

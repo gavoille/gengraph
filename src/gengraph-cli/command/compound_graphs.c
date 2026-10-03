@@ -19,7 +19,7 @@ static bool DThetaChecker(int * val, void * data, command_data * C)
 static int DThetaGenerator(void * data, command_data * C)
 {
   (void)data; (void)C;
-  return randomu(31) + 1;
+  return (randomu(31) + 1) * 2;
 }
 
 static bool RegularChecker(int * val, void * data, command_data * C)
@@ -33,7 +33,7 @@ static int RegularGenerator(void * data, command_data * C)
 {
   (void)data;
   int n = C->param.i.data[1];
-  return n % 2 == 0 ? randomu(n) : randomu((n + 1) / 2) * 2;
+  return n % 2 == 0 ? randomu(n) : randomu(n / 2) * 2;
 }
 
 static bool CubicChecker(int * val, void * data, command_data * C)
@@ -64,16 +64,9 @@ static bool PlrgChecker(double * val, void * data, command_data * C)
 }
 
 static double PlrgGenerator(void * data, command_data * C)
-/* Attention : modifie la taille de C->param.i. */
 {
-  (void)data;
-  int n = C->param.i.data[0];
-  double t = (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // deuxième conversion explicite requise par Clang
-  free(C->param.i.data);
-  C->param.i.data = power_law_seq(n, t, NULL);
-  assert(C->param.i.data != NULL);
-  C->param.i.len = C->param.i.data[0] * 2 + 1;
-  return t;
+  (void)data; (void)C;
+  return (double)RAND64() / (double)UINT64_MAX * 4. + 1.; // deuxième conversion explicite requise par Clang
 }
 
 
@@ -407,7 +400,7 @@ command_config const COMPOUND_GRAPHS[] = {
     op_not,
     CP_QUERY_CONFIG(
       kneser,
-      CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 0, 7)),
+      CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
       CP_INT("k", CC_INT_BOUNDS2(1, 0, 0)),
       CP_CONST_INTS(0),
       CP_COMMAND_MODIFY(JohnsonModify, NULL),
@@ -906,7 +899,7 @@ command_config const COMPOUND_GRAPHS[] = {
     ("regular"),
     fdrg,
     CP_CONST_INTS(1),
-    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
     CP_INT("d", .checker = RegularChecker, .generator = RegularGenerator),
   ),
   QUERY_CONFIG(
