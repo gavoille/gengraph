@@ -162,11 +162,11 @@ in the `OPS` array.
 ## How to use the Command API?
 
 The Command API is a module of GenGraph CLI used to describe the
-parameters of commands. It is used for queries (graphs and operations)
-and algorithms (`-check` and `-test`), and maybe more commands in the
-future. The API offers a normalized set of parameters that can be used
-by the various commands, e.g. an array of integers, an array of queries,
-a selector of integers, etc.
+parameters of commands. It is currently used for queries (graphs and
+operations), algorithms (`-check` and `-test`) and positioning features.
+The API offers a normalized set of parameters that can be used by the
+various commands, e.g. an array of integers, an array of queries, a
+selector of integers, etc.
 
 Thanks to the description of your command (done with macros), in the
 `command_config` structure, the module will get the required values. It
@@ -224,7 +224,7 @@ read anything on the command line.
 ### Add a new command parameter reader
 
 If you need to read new special things from a command line, a solution
-is to read strings (`CP_STRINGS`) and use `COMMAND_MODIFY`.
+is to read strings (`CP_STRING`) and use `COMMAND_MODIFY`.
 
 The cleaner (especially if you need to use it many times), but more
 complicated solution, is to add a new command parameter reader.

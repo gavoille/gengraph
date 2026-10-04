@@ -5,7 +5,7 @@
 #include "command.h"
 
 
-// Raccourcis de COMMAND_CONFIG pour une requête avec ses méthodes
+// Raccourci de COMMAND_CONFIG pour une requête avec ses méthodes
 #define QUERY_CONFIG(names, methods, ...) \
   COMMAND_CONFIG(names, CP_QUERY_METHODS(methods), __VA_ARGS__)
 
