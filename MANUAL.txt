@@ -3300,6 +3300,13 @@ OPTIONS
            séparateur de groupe par ligne. Les graines des requêtes et
            leurs éventuels identifiants sont également affichés.
 
+....  ``-i-explore <v>``
+
+         Lance une exploration interactive de la requête au sommet de la
+         pile à partir du sommet ``v``. Elle affiche simplement les
+         données du sommet en cours. Indiquer un numéro de sommet
+         invalide permet de mettre fin à l'exploration.
+
 ....  ``-shell``
 
          Lance un shell GenGraph interactif. Il peut être interrompu
@@ -5349,10 +5356,10 @@ GRAPHES
 
          - La variante ``binom`` (par défaut) donne un graphe aléatoire
            binomial : la probabilité d'avoir une arête entre chaque
-           paire ou couple de sommets est de ``p`` (``p'``=1−``p``).
+           paire ou couple de sommets est de ``p``.
          - La variante ``unif`` donne un graphe aléatoire uniforme : le
-           graphe sera de densité ``p`` (``p'``=``p``−1) et la
-           complexité en mémoire est de O(n²).
+           graphe sera de densité ``p`` et la complexité en mémoire est
+           de O(n²).
 
 ....  ``''netgraph''`` ((= ``''sierpinski'' 2 3 ''-op not''``))
 

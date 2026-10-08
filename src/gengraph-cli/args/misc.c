@@ -102,8 +102,84 @@ static void PrintStack(bool tree)
 }
 
 
+static void InteractiveExploration(query * Q, int v)
+/*
+  Réalise une exploration interactive du graphe de Q à partir du sommet
+  v.
+*/
+{
+  DeclareList(int);
+
+  QueryInit(Q);
+  printf("\nGraph: ");
+  HM_OStream * stream = hm_use_o_file(stdout);
+  PrintGraphName(stream, Q, true);
+  hm_o_close(stream);
+  printf("\n");
+
+  if (v < 0) {
+    Error(GGERR_NEGATIVE_ID, v);
+    return;
+  } else if (v >= Q->n) {
+    Error(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    return;
+  }
+
+  List(int) visitOrder = NULL, * iter = &visitOrder;
+  NALLOC0(int, nVisits, Q->n);
+  while (0 <= v && v < Q->n) {
+    list_cons(v, iter);
+    iter = &(*iter)->next;
+    ++nVisits[v];
+
+    printf("\nCurrent vertex: #%d / %d\n", v, Q->n);
+    Q->i = v;
+    if (QueryCall(Q, NAME) == 0) {
+      printf("Name: %s\n", Q->name);
+    }
+    if (Q->xy != NULL) {
+      printf("Position: %.*lf × %.*lf\n", Q->xy->round, Q->xy->pos[v].x, Q->xy->round, Q->xy->pos[v].y);
+    }
+    QueryList(Q, v);
+    printf("Neighbors:");
+    for_size (int, u, Q->L, Q->d) {
+      if (nVisits[u] > 0) {
+        printf(Clihe_format(" __%d__").s, u);
+      } else {
+        printf(" %d", u);
+      }
+    }
+    printf("\n");
+    free(Q->L);
+
+    printf("\nGo to vertex: ");
+    if (scanf("%d", &v) != 1) {
+      v = -1;
+    }
+    scanf("%*[^\n]");
+  }
+
+  printf("\nvisit order:");
+  for_list (int, u, visitOrder) {
+    printf(" %d", u);
+  }
+  if (Q->n < 100 && list_len(visitOrder) * 4 >= (size_t)Q->n) {
+    printf("\nvisit counts:");
+    for_size (int, count, nVisits, Q->n) {
+      printf(" %d", count);
+    }
+  }
+  printf("\n\n");
+  list_free(visitOrder);
+  free(nVisits);
+}
+
+
 static void ParseArgs_Callback(int begin, int end, void * data)
-{ (void)data, ParseArgs(begin, end); }
+{
+  (void)data;
+  ParseArgs(begin, end);
+}
 
 bool ParseControlFlowOptions(int firstBlockOpen, void (* parseFct)(int begin, int end, void * data), void * data)
 /*
@@ -200,6 +276,10 @@ bool ParseMiscOptions(void)
     }
   } else if (ARG_IN("-print-stack", "-print-stack-tree")) {
     PrintStack(ARGS.caseI >= 1);
+  } else if (ARG_EQ("-i-explore")) {
+    int v;
+    NextArg("v", "%d", &v);
+    InteractiveExploration(GetLastQuery(), v);
 
   // Réglages pour les prochaines commandes
   } else if (ARG_EQ("-seed-bits")) {
@@ -278,22 +358,20 @@ bool ParseQueryOptions(void)
   consommer.
 */
 {
-  // Génération
-  if (ARG_EQ("-fast")) {
-    query * Q = GetLastQNonInit(false);
-    Q->fast = true;
-  } else if (ARG_EQ("-seed")) {
-    query * Q = GetLastQNonInit(false);
-    NextArg("s", "%" SCNu64, &Q->seed);
-    InitQueryRNGs(Q);
-
   // Paramétrage de requête
-  } else if (ARG_EQ("-id")) {
+  if (ARG_EQ("-id")) {
     query * Q = GetLastQNonInit(true);
     NextArg("id", "%d", &Q->id);
     if (Q->id < 0) {
       Q->id = -1;
     }
+  } else if (ARG_EQ("-seed")) {
+    query * Q = GetLastQNonInit(false);
+    NextArg("s", "%" SCNu64, &Q->seed);
+    InitQueryRNGs(Q);
+  } else if (ARG_EQ("-fast")) {
+    query * Q = GetLastQNonInit(false);
+    Q->fast = true;
   } else if (ARG_EQ("-directed")) {
     query * Q = GetLastQNonInit(false);
     Q->directed = Q->loop = true;

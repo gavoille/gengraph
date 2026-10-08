@@ -996,7 +996,7 @@ HISTORIQUE
            mineur, endommagés à la [[v6.4]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
-         - Nouvelles options de contrôle : [[``-shell``]],
+         - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
            [[``-script``]] et [[``{stop}``]].
 
          Positionnements :
