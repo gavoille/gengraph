@@ -123,11 +123,7 @@ void OutputToStream(HM_OStream * stream, query * Q, bool freeQ)
 
   switch (FORMAT.format) {
   case GG_F_NONE:
-  case GG_F_XY:
     Header(stream, Q, "//", d);
-    if (FORMAT.format == GG_F_XY) {
-      OutXY(stream, Q);
-    }
     break;
 
   case GG_F_STANDARD:
@@ -161,6 +157,16 @@ void OutputToStream(HM_OStream * stream, query * Q, bool freeQ)
     if (Q->n <= 0) {
       hm_printf(stream, "\n"); // s'il n'y a rien : il y aura une ligne vide
     }
+    break;
+
+  case GG_F_XY:
+    Header(stream, Q, "//", d);
+    OutXY(stream, Q);
+    break;
+
+  case GG_F_CONSOLE:
+    Header(stream, Q, "//", d);
+    OutConsole(stream, Q);
     break;
 
   case GG_F_DOT:

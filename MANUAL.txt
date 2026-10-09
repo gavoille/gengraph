@@ -2852,7 +2852,7 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format auto|standard|default|edges|list|matrix|smatrix|vertex|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|xy|none ....
+....  -format [auto|standard|default|edges|list|vertex <i>|matrix|smatrix|xy|console <w> <h>|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|none] ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
@@ -2866,8 +2866,9 @@ OPTIONS
          - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
          - ``matrix`` : matrice d'adjacence ;
          - ``smatrix`` : matrice supérieure, diagonale comprise ;
-         - ``xy`` : positions X,Y qui ont été utilisées pour le graphe
-           géométrique ;
+         - ``xy`` : positions X,Y d'un graphe géométrique ;
+         - ``console <w> <h>`` : représentation visuelle ASCII à ``w``
+           colonnes et ``h`` lignes d'un graphe géométrique ;
          - ``dot`` : format de Graphviz, proche du format standard ;
          - ``dot-<type>`` : format ``type`` obtenu par génération du DOT
            puis conversion avec le programme ``dot`` de Graphviz ;
@@ -3142,7 +3143,7 @@ OPTIONS
 
             Ajoute une bordure bleue mettant en valeur la boîte
             englobante du graphe. Ne fonctionne que s'il est
-            géométrique, et ne s'applique qu'au format DOT.
+            géométrique, et ne s'applique qu'aux formats DOT et console.
 
 ....  ``-dot <option> [<paramètre>]...``
 

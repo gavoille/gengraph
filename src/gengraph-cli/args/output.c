@@ -127,16 +127,19 @@ bool ParseOutputSettingsOptions(void)
     char const * type = NextArg("type");
     FORMAT.format = index_of_str(type, {
         [GG_F_AUTO] = "auto", [GG_F_NONE] = "none",
-        [GG_F_STANDARD] = "simple", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
-        [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy",
+        [GG_F_STANDARD] = "standard", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
+        [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy", [GG_F_CONSOLE] = "console",
         [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_TIKZ] = "tikz",
         [GG_F_GML] = "gml", [GG_F_GRAPHML] = "graphml", [GG_F_TGF] = "tgf",
       });
     FORMAT.vertex0 = -1;
     free(SETT.dot.format);
     VIEW.dot.format = SETT.dot.format = NULL;
-    if (FORMAT.format >= 0) {
-    } else if (index_of_str(type, { "standard", "default", "classic", "edges" }) >= 0) {
+    if (FORMAT.format == GG_F_CONSOLE) {
+      NextArg("w", "%d", &FORMAT.consoleWidth);
+      NextArg("h", "%d", &FORMAT.consoleHeight);
+    } else if (FORMAT.format >= 0) {
+    } else if (str_is_among(type, { "default", "edges" })) {
       FORMAT.format = GG_F_STANDARD;
     } else if (has_prefix(type, "dot-")) {
       FORMAT.format = GG_F_DOT;

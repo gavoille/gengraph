@@ -987,23 +987,7 @@ HISTORIQUE
          - Le mot clef ``autogen`` permet de générer aléatoirement les
            arguments des graphes (voir [[GRAPHES]]).
 
-         Options :
-         - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
-           choice``]], [[``-op names``]], [[``-op unique-xy``]].
-         - L'ancien ``-op names`` est renommé en [[``-op
-           concat-names``]].
-         - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
-           chordal``]].
-         - Correction des algorithmes cherchant un sous-graphe ou un
-           mineur, endommagés à la [[v6.4]].
-         - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
-           point.
-         - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
-           [[``-script``]] et [[``{stop}``]].
-         - ``-print`` est renommé en [[``-print-fmt``]], laissant place
-           à un nouveau [[``-print``]] qui n'effectue pas de formatage.
-
-         Positionnements :
+         Géométrie :
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
            sont renommées en [[``-xy-adj``]] (pour //adjust//) et leur
@@ -1017,6 +1001,27 @@ HISTORIQUE
            d'essais donné. Son ancien algorithme, qui pouvait produire
            des incohérences voire des plantages, est laissé à [[``-op
            unique-xy``]].
+         - Les nouvelles options [[``-i-explore``]] et ``[[-format]]
+           console`` permettent d'avoir un rendu visuel des positions
+           des sommets dans la console.
+
+         Algorithmes :
+         - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
+           chordal``]].
+         - Correction des algorithmes cherchant un sous-graphe ou un
+           mineur, endommagés à la [[v6.4]].
+         - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
+           point.
+
+         Autres options :
+         - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
+           choice``]], [[``-op names``]], [[``-op unique-xy``]].
+         - L'ancien ``-op names`` est renommé en [[``-op
+           concat-names``]].
+         - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
+           [[``-script``]], [[``{stop}``]] et ``[[-format]] console``.
+         - ``-print`` est renommé en [[``-print-fmt``]], laissant place
+           à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 
          Refactorisations et tests :
          - Réécriture de la lecture des paramètres des graphes,

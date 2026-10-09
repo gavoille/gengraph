@@ -16,6 +16,7 @@ enum {
   GG_F_MATRIX,
   GG_F_SMATRIX,
   GG_F_XY,
+  GG_F_CONSOLE,
 
   // formats graphiques
   GG_F_DOT,
@@ -40,6 +41,7 @@ typedef struct {
 typedef struct {
   int format;  // type de la sortie défini par -format
   int vertex0; // voisinage du sommet à afficher pour -format vertex
+  int consoleWidth, consoleHeight; // nombre de colonnes et de lignes pour -format console
   struct {     // -label : affichage des labels des sommets
     int type, depth;
     bool outer;  // si à côté plutôt que dedans

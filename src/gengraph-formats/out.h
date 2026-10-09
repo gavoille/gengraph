@@ -47,6 +47,8 @@ void OutMatrix(HM_OStream * stream, query * Q, bool smatrix);
 void OutXY(HM_OStream * stream, query * Q);
 void OutTgfInit(HM_OStream * stream, query * Q);
 
+void OutConsole(HM_OStream * stream, query * Q);
+
 HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n]);
 void OutDotEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 

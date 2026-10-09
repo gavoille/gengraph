@@ -212,7 +212,7 @@ void OutMatrix(HM_OStream * stream, query * Q, bool smatrix)
 void OutXY(HM_OStream * stream, query * Q)
 /* Écrit dans le fichier file les coordonnées des sommets, pour le format XY. */
 {
-  if (Q->xy == NULL || Q->xy->pos == NULL) {
+  if (Q->xy == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
   }
   char fmt[32] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
@@ -223,7 +223,9 @@ void OutXY(HM_OStream * stream, query * Q)
     while (x < Q->n && pos[x].x == floor(pos[x].x) && pos[x].y == floor(pos[x].y)) {
       x++;
     }
-    if (x == Q->n) Q->xy->round = 0; // si que des coordonnées entières, on fait comme si Q->xy->round=0
+    if (x == Q->n) {
+      Q->xy->round = 0; // si que des coordonnées entières, on fait comme si Q->xy->round=0
+    }
   }
   if (Q->xy->round < DBL_DIG) { // construit le nouveau format
     int r = max(Q->xy->round, 0); // si Q->xy->round<0 -> 0
