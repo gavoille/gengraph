@@ -1068,8 +1068,9 @@ OPTIONS
 
          Lance une exploration interactive de la requête au sommet de la
          pile à partir du sommet ``v``. Elle affiche simplement les
-         données du sommet en cours. Indiquer un numéro de sommet
-         invalide permet de mettre fin à l'exploration.
+         données du sommet en cours, avec un affichage visuel de la
+         position du sommet si le graphe est géométrique. Indiquer un
+         numéro de sommet invalide met fin à l'exploration.
 
    GROUPES DE REQUÊTES
 
@@ -3269,14 +3270,17 @@ OPTIONS
 
    ACCESSOIRES
 
-....  ``-print <texte>``
+....  ``-print[-fmt] <texte>``
 
          Affiche ``texte`` sur la sortie standard, et revient à la
-         ligne. Le texte est formaté comme le contenu du manuel : les
-         codes de formatage sont transformés en codes ANSI et les lignes
-         sont coupées pour ne pas déborder dans le terminal.
+         ligne.
 
-         Ex : gengraph **-print 'Voici un cycle à 10 sommets (\``cycle 10\``).'** ''cycle'' 10 [[-visu]]
+         Avec ``-print-fmt``, le texte est formaté comme le contenu du
+         manuel : les codes de formatage sont transformés en codes ANSI
+         et les lignes sont coupées pour ne pas déborder dans le
+         terminal.
+
+         Ex : gengraph **-print-fmt 'Voici un cycle à 10 sommets (\``cycle 10\``).'** ''cycle'' 10 [[-visu]]
 
 ....  ``-pause``
 

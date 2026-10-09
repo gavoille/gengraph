@@ -1000,6 +1000,8 @@ HISTORIQUE
            point.
          - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
            [[``-script``]] et [[``{stop}``]].
+         - ``-print`` est renommé en [[``-print-fmt``]], laissant place
+           à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 
          Positionnements :
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir

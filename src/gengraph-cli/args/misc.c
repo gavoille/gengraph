@@ -102,6 +102,37 @@ static void PrintStack(bool tree)
 }
 
 
+static void PrintVisualVertexPosition(query * Q, int v)
+{
+  double const boxW = Q->xy->bbox.xMax - Q->xy->bbox.xMin,
+    boxH = Q->xy->bbox.yMax - Q->xy->bbox.yMin;
+  int nbCols = 40, nbRows = 16;
+  if (boxW > boxH) {
+    nbRows = round(nbCols * boxH / boxW * .4);
+  } else {
+    nbCols = round(nbRows * boxW / boxH / .4);
+  }
+  int const vX = round((Q->xy->pos[v].x - Q->xy->bbox.xMin) * nbCols / boxW),
+    vY = round((Q->xy->pos[v].y - Q->xy->bbox.yMin) * nbRows / boxH);
+  for (int row = nbRows; row >= 0; --row) {
+    for (int col = -1; col <= nbCols; ++col) {
+      if (row == vY && col == vX) {
+        printf("%s", Clihe_format("**x**").s);
+      } else if ((row == 0 || row == nbRows) && (col == 0 || col == nbCols)) {
+        printf("+");
+      } else if (row == 0 || (row == nbRows && col >= 0)) {
+        printf("-");
+      } else if (col == 0 || col == nbCols) {
+        printf("|");
+      } else {
+        printf(" ");
+      }
+    }
+    printf("\n");
+  }
+  printf(" |\n");
+}
+
 static void InteractiveExploration(query * Q, int v)
 /*
   Réalise une exploration interactive du graphe de Q à partir du sommet
@@ -151,6 +182,9 @@ static void InteractiveExploration(query * Q, int v)
     }
     printf("\n");
     free(Q->L);
+    if (Q->xy != NULL) {
+      PrintVisualVertexPosition(Q, v);
+    }
 
     printf("\nGo to vertex: ");
     if (scanf("%d", &v) != 1) {
@@ -261,6 +295,8 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-chrono")) {
     printf("Chronometer value: %s\n", TopChrono(-4));
   } else if (ARG_EQ("-print")) {
+    printf("%s\n", NextArg("texte"));
+  } else if (ARG_EQ("-print-fmt")) {
     printf("%s\n", Clihe_formatAndWrap(NextArg("texte")).s);
   } else if (ARG_EQ("-pause")) {
     scanf("%*[^\n]");
