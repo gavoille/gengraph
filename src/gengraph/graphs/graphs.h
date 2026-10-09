@@ -120,7 +120,7 @@ query_methods
 
 // Opérations
 query_methods
-  op_not, op_loop, op_simplify, op_sort, op_names, op_choice,
+  op_not, op_loop, op_simplify, op_sort, op_choice,
   op_del_e, op_del_v, op_filter_v, op_filter_deg, op_unique_xy,
   op_prune, op_redirect,
   op_half, op_transpose,
@@ -130,7 +130,8 @@ query_methods
   op_cartesian_prod, op_tensor_prod,
   op_accessible, op_maincc, group_op_cc,
   op_union, op_union_s, op_union_de, op_inter, op_diff, op_sym_diff,
-  op_apply_giso, op_giso_names, op_iso, op_span, op_isub, op_minor;
+  op_apply_giso, op_giso_names, op_iso, op_span, op_isub, op_minor,
+  op_concat_names, op_names;
 
 
 #endif

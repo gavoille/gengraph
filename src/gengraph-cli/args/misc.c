@@ -279,7 +279,10 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-i-explore")) {
     int v;
     NextArg("v", "%d", &v);
-    InteractiveExploration(GetLastQuery(), v);
+    query * Q = GetLastQuery();
+    InteractiveExploration(Q, v);
+    free_query(Q);
+    --QSTACK.cur;
 
   // Réglages pour les prochaines commandes
   } else if (ARG_EQ("-seed-bits")) {

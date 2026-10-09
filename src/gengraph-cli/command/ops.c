@@ -266,6 +266,16 @@ command_config const OPS[] = {
   QUERY_CONFIG(
     ("names"),
     op_names,
+    CP_QUERIES(1),
+    CP_LIST(
+      ("n", CC_INT_BOUNDS_GEN(0, 3)),
+      (CP_STRING("name_%d", "vertex")),
+      ListValueNameFrom0,
+    ),
+  ),
+  QUERY_CONFIG(
+    ("concat-names"),
+    op_concat_names,
     CP_QUERIES(2),
   ),
   QUERY_CONFIG(

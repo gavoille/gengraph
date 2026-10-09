@@ -984,12 +984,14 @@ HISTORIQUE
            ``''helm''``.
          - Correction de divers graphes, notamment dans des cas limites,
            grâce aux nouveaux tests.
-         - Le mot clé ``autogen`` permet de générer aléatoirement les
+         - Le mot clef ``autogen`` permet de générer aléatoirement les
            arguments des graphes (voir [[GRAPHES]]).
 
          Options :
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
-           choice``]], [[``-op unique-xy``]].
+           choice``]], [[``-op names``]], [[``-op unique-xy``]].
+         - L'ancien ``-op names`` est renommé en [[``-op
+           concat-names``]].
          - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
            chordal``]].
          - Correction des algorithmes cherchant un sous-graphe ou un
@@ -1048,7 +1050,7 @@ HISTORIQUE
 
          Autres :
          - Changement de la syntaxe des variantes : utilisation de mots
-           clés facultatifs (sauf pour [[``-check routing``]]).
+           clefs facultatifs (sauf pour [[``-check routing``]]).
          - Début du développement d'une interface graphique pour
            GenGraph grâce à la nouvelle réflexivité des graphes.
          - ``make install`` et ``make uninstall`` fonctionnent

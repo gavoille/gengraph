@@ -205,9 +205,9 @@ DESCRIPTION
       [[``-xy-adj``]], [[``-norm``]]), ni [[``-xy-as-default``]].
 
       Les seules options consommant une requête sont [[``-output``]],
-      [[``-visu[-as]``]] et [[``-check``]]. Pour éviter de perdre la
-      requête, il faut la dupliquer avec ``-dup`` avant d'utiliser ces
-      options.
+      [[``-visu[-as]``]], [[``-i-explore``]] et [[``-check``]]. Pour
+      éviter de perdre la requête, il faut la dupliquer avec ``-dup``
+      avant d'utiliser ces options.
 
       Lorsqu'une requête est stockée, les données de la requête
       initialisée sont néanmoins gardées en mémoire pour garantir le
@@ -1064,6 +1064,13 @@ OPTIONS
          d'environnement ``GENGRAPH_VISU``, ou par défaut
          ``gg-visu.pdf``.
 
+....  ``-i-explore <v>``
+
+         Lance une exploration interactive de la requête au sommet de la
+         pile à partir du sommet ``v``. Elle affiche simplement les
+         données du sommet en cours. Indiquer un numéro de sommet
+         invalide permet de mettre fin à l'exploration.
+
    GROUPES DE REQUÊTES
 
       Des requêtes de graphes consécutives sur la pile peuvent être
@@ -1637,10 +1644,15 @@ OPTIONS
             pouvant être utilisée par celui-ci pour déterminer ses
             arêtes.
 
-....     ``''-op names''``
+....     ``''-op names'' <name_0> … <name_{n-1}> .``
+
+            Donne des noms aux sommets d'un graphe. Ils peuvent être
+            affichés avec ``[[-label]] 1``.
+
+....     ``''-op concat-names''``
 
             Absorbe deux graphes et retourne le premier. Lors de
-            l'affichage du nom avec [[``-label``]], les noms issus des
+            l'affichage du nom avec ``[[-label]] 1``, les noms issus des
             deux graphes sont affichés. Les deux graphes doivent avoir
             le même nombre de sommets.
 
@@ -3154,7 +3166,7 @@ OPTIONS
             pour le format DOT. Cela revient à mettre l'attribut
             ``dir=type`` pour les arêtes. L'effet est de modifier le
             rendu d'un arc ``A->B``, voire d'une arête ``A--B``, présent
-            dans le code DOT. ``type`` doit être l'un des mots clés
+            dans le code DOT. ``type`` doit être l'un des mots clefs
             suivants :
 
             - ``back`` : l'arc inverse sera affiché, comme si on avait
@@ -3300,13 +3312,6 @@ OPTIONS
            séparateur de groupe par ligne. Les graines des requêtes et
            leurs éventuels identifiants sont également affichés.
 
-....  ``-i-explore <v>``
-
-         Lance une exploration interactive de la requête au sommet de la
-         pile à partir du sommet ``v``. Elle affiche simplement les
-         données du sommet en cours. Indiquer un numéro de sommet
-         invalide permet de mettre fin à l'exploration.
-
 ....  ``-shell``
 
          Lance un shell GenGraph interactif. Il peut être interrompu
@@ -3347,7 +3352,7 @@ GRAPHES
       [[``-directed``]] par défaut.
 
       Au lieu d'écrire les paramètres d'un graphe, il est possible de
-      donner le mot clé ``autogen`` pour générer ces paramètres
+      donner le mot clef ``autogen`` pour générer ces paramètres
       aléatoirement (avec des petites valeurs).
 
       Ex : gengraph ''grid'' **autogen** [[-label]] -1 [[-visu]]
