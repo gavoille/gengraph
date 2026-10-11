@@ -128,6 +128,12 @@ command_config const XY_CONFS[] = {
     CP_INT("d", CC_INT_BOUNDS(0, 1, 0, 1)),
   ),
   XY_CONFIG(
+    ("func"),
+    XY_FUNC,
+    CP_STRING("f_x", "i"),
+    CP_STRING("f_y", "j"),
+  ),
+  XY_CONFIG(
     ("inherit"),
     XY_INHERIT,
     CP_INT("i", .checker = InheritChecker, .generator = InheritGenerator),

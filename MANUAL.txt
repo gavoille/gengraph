@@ -825,6 +825,31 @@ OPTIONS
             Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
                  gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
+....     ``-xy func <f_x> <f_y>``
+
+            Calcule les coordonnées à partir de deux fonctions :
+            l'abscisse avec ``f_x`` et l'ordonnée avec ``f_y``. Les
+            variables disponibles sont :
+
+            - ``v``, le numéro du sommet en cours ;
+            - ``r1`` et ``r2``, deux variables aléatoires uniformes
+              dans [0,1[ calculées pour le sommet en cours ;
+            - ``n``, le nombre total de sommets.
+
+            L'analyseur d'expressions est le même que pour
+            ``''calls-tree''`` et a donc les mêmes fonctionnalités et
+            contraintes, avec quelques possibilités supplémentaires :
+            les calculs en virgule flottante, l'utilisation des
+            fonctions ``cos``, ``sin`` et ``tan``, et des constantes
+            ``pi`` et ``e``.
+
+            Ex : gengraph ''gabriel'' 1000 **-xy func "r1 * cos(r2 * 2 * pi)" "r1 * sin(r2 * 2 * pi)"** [[-visu]]
+
+            Cet exemple place les sommets dans un disque de façon
+            aléatoirement uniforme, comme [[``-xy disk``]] mais sans tri
+            des angles (ce qui est donc plus rapide que ``-xy disk [[-op
+            permute]]``).
+
 ....     ``-xy inherit <i>``
 
             Hérite les positions de la sous-requête n° ``i``, qui doit
@@ -926,10 +951,12 @@ OPTIONS
             abscisses et ``f_y`` aux ordonnées. Les variables ``x`` et
             ``y`` peuvent (et doivent surement) être utilisées dans les
             expressions, ainsi que les coordonnées de la boîte
-            englobante avec ``bx``, ``by``, ``bx2``, ``by2``, ``bw`` et
-            ``bh``. Cela peut servir par exemple à effectuer une
-            translation, échanger les coordonnées, retourner les points
-            ou les mettre à l'échelle.
+            englobante (avant la première application des fonctions)
+            avec ``bx``, ``by``, ``bx2``, ``by2``, ``bw`` et ``bh``. Le
+            nombre de sommets ``n`` peut également être utilisé. Cela
+            peut servir par exemple à effectuer une translation,
+            échanger les coordonnées, retourner les points ou les mettre
+            à l'échelle.
 
             Ex : gengraph ''mesh'' 11 11 [[-xy mesh-x]] 11 [[-xy-adj round]] 1 [[-xy-adj box]] 2 2 \
                    **-xy-adj apply-f "x - 1" "y - 1"** [[-format]] xy
@@ -937,10 +964,8 @@ OPTIONS
             Cet exemple place les sommets d'un filet dans une boîte
             englobante [-1, 1] × [-1, 1] en faisant une translation.
 
-            L'analyseur d'expressions est le même que pour
-            ``''calls-tree''`` (mais en autorisant les calculs en
-            virgule flottante) et a donc les mêmes fonctionnalités et
-            contraintes.
+            L'analyseur d'expressions est le même que pour [[``-xy
+            func``]] et a donc les mêmes fonctionnalités et contraintes.
 
 ....  ``-init``
 

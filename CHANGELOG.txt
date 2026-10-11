@@ -994,8 +994,8 @@ HISTORIQUE
            ordre d'exécution devient celui dans lequel les options sont
            données.
          - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
-           [[``-xy bricks-[x|y]``]], [[``-xy inherit``]], [[``-xy-adj
-           apply-f``]].
+           [[``-xy bricks-[x|y]``]], [[``-xy func``]], [[``-xy
+           inherit``]], [[``-xy-adj apply-f``]].
          - [[``-xy-adj unique``]], au lieu de supprimer des sommets,
            relance maintenant la génération des points jusqu'à un nombre
            d'essais donné. Son ancien algorithme, qui pouvait produire

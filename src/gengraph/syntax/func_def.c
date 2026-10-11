@@ -479,7 +479,7 @@ FDLexUnit FindFuncNameLex(char const * funcDef, Slice(FDFuncCase) funcCases, cha
 bool FuncCaseMatches(FDFuncEval * funcEval, FDFuncCase funcCase)
 /*
   Vérifie si un cas de fonction correspond à l'évaluation de fonction
-  donné. Vérifie si le nom et les arguments correspondent, et vérifie
+  donnée. Vérifie si le nom et les arguments correspondent, et vérifie
   notamment les gardes (comparaisons) sur les arguments. Si tout
   convient, place dans funcEval->vars les noms des arguments.
 */
@@ -559,6 +559,13 @@ FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index,
         return (FDExprResult){ .value = var.value, .index = index };
       }
     }
+    if (!funcEval.intsOnly) {
+      if (strcmp(ident1, "pi") == 0) {
+        return (FDExprResult){ .value.f = GG_PI, .index = index };
+      } else if (strcmp(ident1, "e") == 0) {
+        return (FDExprResult){ .value.f = GG_E, .index = index };
+      }
+    }
     FatalError(GGERR_NO_SUCH_VARIABLE, funcEval.graphClass, expr.unit.start, ident1);
   }
 
@@ -634,13 +641,17 @@ FDExprResult FDEvalExpression(FDFuncEval funcEval, FDExpression expr, int index,
 
 FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent)
 /*
-  Évalue l'expression de l'appel, puis compte les appels et stocke (si les
-  tableaux sont alloués) les données sur l'appel en cours.
+  Évalue l'expression de l'appel, puis compte les appels et stocke (si
+  les tableaux sont alloués) les données sur l'appel en cours. Si aucune
+  fonction donnée par l'utilisateur ne correspond à l'appel, on regarde
+  parmi quelques fonctions mathématiques si une correspond.
 */
 {
   if (parent < -1) { // appel dans une garde
     FatalError(GGERR_CALL_IN_GUARD, funcEval.graphClass, funcEval.funcName.start);
   }
+
+  // recherche parmi les fonctions données par l'utilisateur
   for_slice (FDFuncCase, fc, funcEval.funcCases) {
     if (FuncCaseMatches(&funcEval, fc)) {
       FDExprResult result = FDEvalExpression(funcEval, *fc.value, index + 1, index);
@@ -657,7 +668,23 @@ FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent)
       return result;
     }
   }
+
   char funcNameStr[FDLexUnitSize(funcEval.funcName)];
   GetFDLexToken(funcEval.funcDef, funcEval.funcName, funcNameStr);
+
+  // recherche parmi des fonctions mathématiques
+  if (!funcEval.intsOnly && funcEval.vars.len == 1) {
+    typedef struct {
+      double (* func)(double val);
+      char const * name;
+    } FuncAndName;
+    FuncAndName const fns[] = { { &cos, "cos" }, { &sin, "sin" }, { &tan, "tan" } };
+    for_array (FuncAndName, fn, fns) {
+      if (strcmp(funcNameStr, fn.name) == 0) {
+        return (FDExprResult){ .value.f = fn.func(funcEval.vars.data[0].value.f), .index = index };
+      }
+    }
+  }
+
   FatalError(GGERR_NO_SUCH_PROTOTYPE_AT, funcEval.graphClass, funcEval.funcName.start, funcNameStr);
 }

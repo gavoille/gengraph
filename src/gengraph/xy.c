@@ -666,6 +666,40 @@ static void XY_Tree(query * Q, query_xy_command * xyCmd)
   free_graph(G);
 }
 
+
+static void XY_Func(query * Q, query_xy_command * xyCmd)
+/* Calcule les coordonnées selon deux fonctions. */
+{
+  // récupère les arbres syntaxiques
+  FDExpression fExprs[2];
+  for (size_t i = 0; i < array_len(fExprs); ++i) {
+    char const * fStr = xyCmd->param.s[i];
+    Slice(FDLexUnit) fxUnits = FDLexify(fStr);
+    FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy func" };
+    FDExpression * expr = SyntacticTreeOfExpression(&reader);
+    fExprs[i] = *expr;
+    free(expr);
+    free(fxUnits.data);
+  }
+
+  // applique la fonction
+  pcg32_random_t * rng = &Q->auxRng;
+  Slice(FDVarAssign) vars = slice_on_values(FDVarAssign, { "v" }, { "r1" }, { "r2" }, { "n", .value = MakeFDNumberFromInt(Q->n) });
+  for (int i = 0; i < Q->n; ++i) {
+    vars.data[0].value = MakeFDNumberFromInt(i);
+    vars.data[1].value.f = RAND01_r(rng);
+    vars.data[2].value.f = RAND01_r(rng);
+    FDFuncEval evalX = { xyCmd->param.s[0], .vars = vars, .graphClass = "-xy func" };
+    Q->xy->pos[i].x = FDEvalExpression(evalX, fExprs[0], 0, 0).value.f;
+    FDFuncEval evalY = { xyCmd->param.s[1], .vars = vars, .graphClass = "-xy func" };
+    Q->xy->pos[i].y = FDEvalExpression(evalY, fExprs[1], 0, 0).value.f;
+  }
+
+  FreeFDExpression(fExprs[0]);
+  FreeFDExpression(fExprs[1]);
+}
+
+
 static void XY_Inherit(query * Q, query_xy_command * xyCmd)
 /* Disposition héritée d'une sous-requête. */
 {
@@ -681,7 +715,7 @@ static void XY_Inherit(query * Q, query_xy_command * xyCmd)
 
 
 static void XYAdj_Ratio(query * Q, query_xy_command * xyCmd)
-/* Affecte le ratio. */
+/* Modifie le ratio. */
 { Q->xy->ratio = xyCmd->param.d[0]; }
 
 
@@ -723,6 +757,10 @@ static void XYAdj_Round(query * Q, query_xy_command * xyCmd)
 
 
 static void XYAdj_Noise(query * Q, query_xy_command * xyCmd)
+/*
+  Ajoute du bruit par décalage selon un angle et une longueur
+  aléatoires.
+*/
 {
   pcg32_random_t * rng = &Q->auxRng;
   double const r = xyCmd->param.d[0],
@@ -778,6 +816,7 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
   free(buf);
 }
 
+
 static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
 /* Applique une fonction aux coordonnées. */
 {
@@ -800,6 +839,7 @@ static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
     { "bx", .value.f = bbox.xMin }, { "by", .value.f = bbox.yMin },
     { "bx2", .value.f = bbox.xMax }, { "by2", .value.f = bbox.yMax },
     { "bw", .value.f = bbox.xMax - bbox.xMin }, { "bh", .value.f = bbox.yMax - bbox.yMin },
+    { "n", .value = MakeFDNumberFromInt(Q->n) },
   );
   for (int i = 0; i < Q->n; ++i) {
     vars.data[0].value.f = Q->xy->pos[i].x;
@@ -836,6 +876,7 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_CONVEX] = XY_Convex,
   [XY_CONVEX2] = XY_Convex2,
   [XY_TREE] = XY_Tree,
+  [XY_FUNC] = XY_Func,
   [XY_INHERIT] = XY_Inherit,
 };
 
