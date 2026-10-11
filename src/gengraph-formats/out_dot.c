@@ -274,13 +274,12 @@ HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n])
       hm_printf(stream, "\n\t}\n\n");
     }
     if(VIEW.border){ // ajoute un bord
-      char const * shape = is_among(int, Q->xy->xyMain.type, { XY_DISK, XY_CIRCLE, XY_HYPER })? "circle" : "rectangle";
       if((VIEW.grid<=0)&&(!VIEW.zero)) hm_printf(stream, "\n");
       hm_printf(stream, "\tsubgraph {\n");
-      hm_printf(stream, "\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=%s,",
-        w * (bbox.xMax + bbox.xMin) / 2, w * (bbox.yMax + bbox.yMin) / 2, shape);
-      hm_printf(stream, " width=2, height=2, color=blue, fixedsize=true];\n");
-      hm_printf(stream, "\n\t}\n\n");
+      hm_printf(stream, "\t\tbord [label=\"\", pos=\"%lf,%lf\", shape=rectangle,",
+        w * (bbox.xMax + bbox.xMin) / 2, w * (bbox.yMax + bbox.yMin) / 2);
+      hm_printf(stream, " width=%lf, height=%lf, color=blue, fixedsize=true];\n", bbox.xMax - bbox.xMin, bbox.yMax - bbox.yMin);
+      hm_printf(stream, "\t}\n\n");
     }
   }
 
@@ -296,7 +295,6 @@ HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n])
   if(usePos || FORMAT.label.type!=0){ // affiche les positions et étiquettes des sommets
     // NB : si Q->xy!=NULL, alors Q->xy->pos existe forcément
     double w=PosAspect(Q);
-    hm_printf(stream, "\n");
     for(int x=0;x<Q->n;x++){
       hm_printf(stream, "\t%d [",x);
       if(usePos) hm_printf(stream, "pos=\"%lf,%lf\"",w*Q->xy->pos[x].x,w*Q->xy->pos[x].y);
@@ -306,24 +304,25 @@ HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n])
       }
       hm_printf(stream, "];\n");
     }
+    hm_printf(stream, "\n");
   }
 
   if(FORMAT.vSize==1){ // taille en fonction du degré
     struct vsize_deg_info sizeInfo=GetInfoForDegVSize(Q->n, d);
-    hm_printf(stream, "\n");
     for(int x=0;x<Q->n;x++){
       double w=sizeInfo.minSize + sizeInfo.stepSize*(d[x]-sizeInfo.minDeg);
       hm_printf(stream, "\t%d [height=%.2lf, width=%.2lf];\n",x,w,w);
     }
+    hm_printf(stream, "\n");
   }
 
   color_data colData=GetColorData(Q, d);
   if(colData.nb>0){ // couleur des sommets
-    hm_printf(stream, "\n");
     for(int x=0;x<Q->n;x++){
       color c=colData.colors[colData.vColIndices[x]]; // c=couleur du degré (ou du rang) de x
       hm_printf(stream, "\t%d [style=filled, fillcolor=\"#%02x%02x%02x\"];\n",x,c.r,c.g,c.b);
     }
+    hm_printf(stream, "\n");
     free(colData.colors);
     free(colData.vColIndices);
   }

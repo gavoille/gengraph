@@ -275,7 +275,11 @@ char * QueryName(query * Q, int i)
     Q->i = i;
     QueryCall(Q, NAME); // éventuellement, ceci ne fait rien
   } else if (Q->label == 3 && Q->xy != NULL) {
-    sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
+    if (Q->xy->round >= DBL_DIG) {
+      sprintf(Q->name, "(%lg,%lg)", Q->xy->pos[i].x, Q->xy->pos[i].y);
+    } else {
+      sprintf(Q->name, "(%.*lf,%.*lf)", Q->xy->round, Q->xy->pos[i].x, Q->xy->round, Q->xy->pos[i].y);
+    }
   }
   return Q->name;
 }

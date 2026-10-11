@@ -15,9 +15,11 @@ static void ComputeNextEdgePos(int v1X, int v1Y, int v2X, int v2Y, int x, int y,
   } else if (v1Y == v2Y) {
     *nextY = y;
   } else {
-    int nextX0 = v1X + (*nextY - v1Y) * (v2X - v1X) / (v2Y - v1Y),
-      nextY0 = v1Y + (*nextX - v1X) * (v2Y - v1Y) / (v2X - v1X),
-      nextY1 = v1Y + (nextX0 - v1X) * (v2Y - v1Y) / (v2X - v1X);
+    int w = v2X - v1X + (v2X > v1X ? 1 : -1),
+      h = v2Y - v1Y + (v2Y > v1Y ? 1 : -1);
+    int nextX0 = v1X + (*nextY - v1Y) * w / h,
+      nextY0 = v1Y + (*nextX - v1X) * h / w,
+      nextY1 = v1Y + (nextX0 - v1X) * h / w;
     if (abs(nextY0 - y) > 1 || (nextY1 < y && *nextY > y) || (nextY1 > y && *nextY < y)) {
       *nextX = nextX0;
     } else {
@@ -26,28 +28,30 @@ static void ComputeNextEdgePos(int v1X, int v1Y, int v2X, int v2Y, int x, int y,
   }
 }
 
-static void AddConsoleEdge(int nbCols, int nbRows, char eChars[nbCols + 1][nbRows + 1], rectangle bbox, point pos1, point pos2)
+static void AddConsoleEdge(int nbCols, int nbRows, char eChars[nbCols][nbRows], rectangle bbox, point pos1, point pos2)
 {
   double const boxW = bbox.xMax - bbox.xMin,
     boxH = bbox.yMax - bbox.yMin;
-  int const v1X = round((pos1.x - bbox.xMin) * nbCols / boxW),
-    v1Y = round((pos1.y - bbox.yMin) * nbRows / boxH),
-    v2X = round((pos2.x - bbox.xMin) * nbCols / boxW),
-    v2Y = round((pos2.y - bbox.yMin) * nbRows / boxH);
+  int const v1X = round((pos1.x - bbox.xMin) * (nbCols - 1) / boxW),
+    v1Y = round((pos1.y - bbox.yMin) * (nbRows - 1) / boxH),
+    v2X = round((pos2.x - bbox.xMin) * (nbCols - 1) / boxW),
+    v2Y = round((pos2.y - bbox.yMin) * (nbRows - 1) / boxH);
   int prevX = v1X, prevY = v1Y, x, y, nextX, nextY;
   ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, prevX, prevY, &x, &y);
   while (x != v2X || y != v2Y) {
     ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, x, y, &nextX, &nextY);
+    char newChar = ' ';
     if (prevY == y || y == nextY) {
-      eChars[x][y] = '-';
+      newChar = '-';
     } else if (prevX == x || x == nextX) {
-      eChars[x][y] = '|';
+      newChar = '|';
     } else if ((prevX - x > 0 && prevY - y > 0) || (x - nextX > 0 && y - nextY > 0) ||
         (prevX - x < 0 && prevY - y < 0) || (x - nextX < 0 && y - nextY < 0)) {
-      eChars[x][y] = '/';
+      newChar = '/';
     } else {
-      eChars[x][y] = '\\';
+      newChar = '\\';
     }
+    eChars[x][y] = eChars[x][y] == ' ' || eChars[x][y] == newChar ? newChar : '*';
     prevX = x;
     prevY = y;
     x = nextX;
@@ -67,15 +71,15 @@ void OutConsole(HM_OStream * stream, query * Q)
   int const nbCols = FORMAT.consoleWidth,
     nbRows = FORMAT.consoleHeight;
 
-  int vCounts[nbCols + 1][nbRows + 1];
+  int vCounts[nbCols ][nbRows];
   all_zero(vCounts);
   for_size (point, pos, Q->xy->pos, Q->n) {
-    int vX = round((pos.x - Q->xy->bbox.xMin) * nbCols / boxW),
-      vY = round((pos.y - Q->xy->bbox.yMin) * nbRows / boxH);
+    int vX = round((pos.x - Q->xy->bbox.xMin) * (nbCols - 1) / boxW),
+      vY = round((pos.y - Q->xy->bbox.yMin) * (nbRows - 1) / boxH);
     ++vCounts[vX][vY];
   }
 
-  char eChars[nbCols + 1][nbRows + 1];
+  char eChars[nbCols][nbRows];
   memset(eChars, ' ', sizeof(eChars));
   if (Q->fast) {
     query_edge_data qe_data = {};
@@ -92,8 +96,8 @@ void OutConsole(HM_OStream * stream, query * Q)
     }
   }
 
-  for (int row = nbRows; row >= 0; --row) {
-    for (int col = 0; col <= nbCols; ++col) {
+  for (int row = nbRows - 1; row >= 0; --row) {
+    for (int col = 0; col < nbCols; ++col) {
       if (vCounts[col][row] > 0) {
         if (vCounts[col][row] == 1) {
           hm_printf(stream, "o");
@@ -103,11 +107,11 @@ void OutConsole(HM_OStream * stream, query * Q)
           hm_printf(stream, "+");
         }
       } else if (VIEW.border && eChars[col][row] == ' ') {
-        if ((row == 0 || row == nbRows) && (col == 0 || col == nbCols)) {
+        if ((row == 0 || row == nbRows - 1) && (col == 0 || col == nbCols - 1)) {
           hm_printf(stream, "\33[94m+\33[0m");
-        } else if (row == 0 || row == nbRows) {
+        } else if (row == 0 || row == nbRows - 1) {
           hm_printf(stream, "\33[94m-\33[0m");
-        } else if (col == 0 || col == nbCols) {
+        } else if (col == 0 || col == nbCols - 1) {
           hm_printf(stream, "\33[94m|\33[0m");
         } else {
           hm_printf(stream, " ");
