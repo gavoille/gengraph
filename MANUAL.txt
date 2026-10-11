@@ -547,7 +547,7 @@ OPTIONS
          l'inégalité triangulaire, la norme ``poly <p>`` n'est pas
          symétrique pour ``p`` impair, la norme ``Lp p`` est une norme
          si ``p``≥1, le disque unité n'étant plus convexe si 0<``p``<1,
-         et la norm ``hyper`` est une distance mais pas une norme, car
+         et la norme ``hyper`` est une distance mais pas une norme, car
          elle n'est pas invariante par translation.
 
          La norme ``poly <p>`` est le rayon du cercle inscrit dans le
