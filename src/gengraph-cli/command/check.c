@@ -139,14 +139,16 @@ command_config const CHECKS[] = {
     CHECK_RS,
     CP_COND_KEYWORD(
       "hash",
-      (CP_MANDATORY_VARIANT([H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MIX] = "mix", [H_MOD] = "mod")),
+      (CP_MANDATORY_VARIANT("h",
+        [H_PRIME] = "prime", [H_SHUFFLE] = "shuffle", [H_MIX] = "mix", [H_MOD] = "mod",
+      )),
       (CP_CONST_INTS(H_PRIME))
     ),
     CP_COND_KEYWORD(
       "scenario",
       (
         CP_VARIANT("nomem", "mem"),
-        CP_MANDATORY_VARIANT(
+        CP_MANDATORY_VARIANT("s",
           [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
           [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
         ),
@@ -185,7 +187,7 @@ command_config const CHECKS[] = {
         CP_CONST_FLOATS(0.),
       )
     ),
-    CP_MANDATORY_VARIANT_HELP(2,
+    CP_MANDATORY_VARIANT_HELP("schéma", 2,
       [CHECK_RS_CLUSTER] = "cluster", [CHECK_RS_DCR] = "dcr", [CHECK_RS_AGMNT] = "agmnt",
       [CHECK_RS_TZRPLG] = "tzrplg", [CHECK_RS_BC] = "bc", [CHECK_RS_HDLBR] = "hdlbr",
     ),

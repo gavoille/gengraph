@@ -4087,7 +4087,8 @@ GRAPHES
 ....  ``''cricket''``
 
          Cricket Graph, graphe à cinq sommets composé d'un triangle où à
-         l'un des sommets est attaché deux sommets pendant (de degré 1).
+         l'un des sommets sont attachés deux sommets pendants (de degré
+         1).
 
 ....  ``''moth''``
 

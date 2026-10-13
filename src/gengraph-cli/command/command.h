@@ -278,6 +278,7 @@ struct command_param {
       int nb;
       char const * * names;
       bool mandatory;
+      char const * name;
       int checkHelpIndex;
     } variant;
 
@@ -454,24 +455,26 @@ struct command_param {
   }
 
 // Un nom de variante obligatoire, dont l'indice sera stocké parmi les entiers
-#define CP_MANDATORY_VARIANT(...) \
+#define CP_MANDATORY_VARIANT(name_, ...) \
   { \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
       .names = (char const *[]){ __VA_ARGS__ }, \
       .mandatory = true, \
+      .name = name_, \
     }, \
   }
 
 // Un nom de variante obligatoire, indice stocké parmi les entiers et demande d'aide possible
-#define CP_MANDATORY_VARIANT_HELP(helpIndex, ...) \
+#define CP_MANDATORY_VARIANT_HELP(name_, helpIndex, ...) \
   { \
     CPARAM_VARIANT, \
     .variant = { \
       .nb = lit_array_len(char const *, { __VA_ARGS__ }), \
       .names = (char const *[]){ __VA_ARGS__ }, \
       .mandatory = true, \
+      .name = name_, \
       .checkHelpIndex = helpIndex, \
     }, \
   }

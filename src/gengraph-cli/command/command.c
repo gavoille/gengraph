@@ -622,10 +622,10 @@ static void CommandParamVariantCL(command_data * C, command_param param)
 */
 {
   dynarr_push(&C->param.i, 0);
-  if (ARGS.argi + 1 >= ARGS.argc) {
+  if (ARGS.argi + 1 >= ARGS.argc && !param.variant.mandatory) {
     return;
   }
-  int index = index_in_str_array(NextArg("mot-clef"), param.variant.names, param.variant.nb);
+  int index = index_in_str_array(NextArg(param.variant.name), param.variant.names, param.variant.nb);
   if (index >= 0) {
     if (param.variant.checkHelpIndex > 0 && CheckHelp(param.variant.checkHelpIndex)) {
       free_command_data(C);
