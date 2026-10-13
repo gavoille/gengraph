@@ -649,7 +649,7 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("knng"),
     knng,
-    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 63)),
     CP_INT("k", CC_INT_BOUNDS2(0, 0, -1)),
     CP_XY_DFL(),
   ),

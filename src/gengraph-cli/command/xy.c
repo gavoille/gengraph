@@ -130,8 +130,8 @@ command_config const XY_CONFS[] = {
   XY_CONFIG(
     ("func"),
     XY_FUNC,
-    CP_STRING("f_x", "i"),
-    CP_STRING("f_y", "j"),
+    CP_STRING("f_x", "v"),
+    CP_STRING("f_y", "v"),
   ),
   XY_CONFIG(
     ("inherit"),

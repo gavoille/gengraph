@@ -4588,14 +4588,14 @@ GRAPHES
 
          Graphe des k plus proches voisins (k-Nearest Neighbor Graph).
          Graphe géométrique défini à partir d'un ensemble de n points du
-         carré [0, 1]² (distribution par défaut). Chaque point i est
-         connecté aux k plus proches autres points (par défaut selon la
-         norme L2, voir [[``-norm``]]). Si la norme est L2, le degré des
-         sommets est ≤ 6k. Il peut comporter des croisements d'arêtes
-         dès que k>1. Cependant, chaque arête ne peut être coupée que
-         O(k²) fois. Plus précisément, c'est un t-planaire pour
-         t≤78k²-6k (cf. [DMW19]). À partir de k=3 apparaît une
-         composante connexe de taille linéaire.
+         carré [0, 1]² (distribution par défaut). Il faut n>k≥0. Chaque
+         point i est connecté aux k plus proches autres points (par
+         défaut selon la norme L2, voir [[``-norm``]]). Si la norme est
+         L2, le degré des sommets est ≤ 6k. Il peut comporter des
+         croisements d'arêtes dès que k>1. Cependant, chaque arête ne
+         peut être coupée que O(k²) fois. Plus précisément, c'est un
+         t-planaire pour t≤78k²-6k (cf. [DMW19]). À partir de k=3
+         apparaît une composante connexe de taille linéaire.
 
 ....  ``''mst'' n``
 
