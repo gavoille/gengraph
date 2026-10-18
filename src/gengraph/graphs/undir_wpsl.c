@@ -620,8 +620,10 @@ int wpsl(query* Q)
         Q->xy->pos[i]=(point){T[i].C[0]->d[0]+T[i].C[2]->d[0],T[i].C[0]->d[1]+T[i].C[2]->d[1]};
       }
       NEW_REP(Q,4,rep);
-      for (int i=0; i<Q->n; i++)
-        memcpy(rep[i], (int[]){ -1, -1, -1, -1 }, sizeof(int[4]));
+      int fourMinusOne[] = { -1, -1, -1, -1 };
+      for(int i=0;i<Q->n;++i){
+        memcpy(rep[i], fourMinusOne, sizeof(fourMinusOne));
+      }
       wpsl_bloc *Bu,*Bv; // Bu=B et Bv=B'
       int i1,i2,i3,i4;
 

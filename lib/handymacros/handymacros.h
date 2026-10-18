@@ -112,9 +112,6 @@ typedef long double long_double;
 #define DeclFunc(ret_type, name, args) \
    DeclArgs(ret_type, name, args); \
    DefFunc(name)
-#define Function(ret_type, name, args) \
-   DeclArgs(ret_type, name, args); \
-   DefFunc(name)
 #define call_func(name, user_vals) \
    name ## _((ArgsFor(name)){ HM_NOTHING_INIT, va_args(user_vals) })
 #define call_func2(name, def_vals, user_vals) \
