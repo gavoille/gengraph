@@ -76,7 +76,7 @@ _test/%: test/%/main.c $(BIN) | _test
 
 $(DEPFILES):
 
-include $(DEPFILES)
+include $(wildcard $(DEPFILES))
 
 .ONESHELL:
 

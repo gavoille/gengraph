@@ -67,7 +67,7 @@ _sample/bash-completion.sh: sample/bash-completion.sh | _sample
 
 $(DEPFILES):
 
-include $(DEPFILES)
+include $(wildcard $(DEPFILES))
 
 .ONESHELL:
 
