@@ -972,6 +972,7 @@ HISTORIQUE
          interactif ou d'exécuter un script.
 
          Graphes :
+	 - Nouveau graphe : ``''pascal-triangle''``.
          - Le manuel distingue maintenant entre les graphes composés non
            orientés et les graphes composés orientés.
          - Le quatrième argument de ``''ringarytree''`` devient une

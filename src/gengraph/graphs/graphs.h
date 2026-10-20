@@ -115,6 +115,7 @@ query_methods
   collatz,
   calls_tree,
   debruijn, kautz,
+  pascal_triangle,
   random_permutation;
 
 

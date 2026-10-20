@@ -905,6 +905,17 @@ command_config const BASE_GRAPHS[] = {
     CP_DIRECTED(),
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
   ),
+  QUERY_CONFIG(
+    ("pascal-triangle"),
+    pascal_triangle,
+    CP_LIST(
+      ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
+      (CP_INT("a_%d", CC_INT_BOUNDS_GEN(-31, 31))),
+      ListValueNameFrom1,
+    ),
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
+    CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
+  ),
 
   // Graphes externes
   QUERY_CONFIG(
