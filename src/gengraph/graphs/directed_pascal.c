@@ -20,8 +20,8 @@ int pascal_triangle(query * Q)
     struct optim * optim = Q->data;
     free(optim->prevRow);
     free(optim->curRow);
-    optim->row = 0;
-    optim->col = -1;
+    optim->row = -1;
+    optim->col = k;
     optim->prevRow = NULL;
     optim->curRow = hm_memdup(Q->param.i + 1, k);
     optim->second = false;
