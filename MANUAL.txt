@@ -839,11 +839,13 @@ OPTIONS
             L'analyseur d'expressions est le même que pour
             ``''calls-tree''`` et a donc les mêmes fonctionnalités et
             contraintes, avec quelques possibilités supplémentaires :
-            les calculs en virgule flottante, l'utilisation des
-            fonctions ``cos``, ``sin`` et ``tan``, et des constantes
+            les calculs en virgule flottante, et l'utilisation des
+            fonctions ``cos``, ``sin``, ``tan``, ``floor``,
+            ``ceil``, ``round`` et ``fabs``, ainsi que des constantes
             ``pi`` et ``e``.
 
             Ex : gengraph ''gabriel'' 1000 **-xy func "r1 * cos(r2 * 2 * pi)" "r1 * sin(r2 * 2 * pi)"** [[-visu]]
+                 gengraph ''path'' 45 **-xy func "v-((floor((((1+8*v)^.5)-1)/2)*(floor((((1+8*v)^.5)-1)/2)+1))/2)" "floor((((1+8*v)^.5)-1)/2)"** -visu
 
             Cet exemple place les sommets dans un disque de façon
             aléatoirement uniforme, comme [[``-xy disk``]] mais sans tri

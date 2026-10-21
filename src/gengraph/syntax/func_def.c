@@ -678,7 +678,11 @@ FDExprResult FDEvalCall(FDFuncEval funcEval, int index, int parent)
       double (* func)(double val);
       char const * name;
     } FuncAndName;
-    FuncAndName const fns[] = { { &cos, "cos" }, { &sin, "sin" }, { &tan, "tan" } };
+    FuncAndName const fns[] = {
+      { &cos, "cos" }, { &sin, "sin" }, { &tan, "tan" },
+      { &floor, "floor" }, { &ceil, "ceil" }, { &round, "round" },
+      { &fabs, "fabs" },
+    };
     for_array (FuncAndName, fn, fns) {
       if (strcmp(funcNameStr, fn.name) == 0) {
         return (FDExprResult){ .value.f = fn.func(funcEval.vars.data[0].value.f), .index = index };
