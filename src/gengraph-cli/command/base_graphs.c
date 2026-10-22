@@ -908,12 +908,12 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("pascal-triangle"),
     pascal_triangle,
+    CP_DIRECTED(),
     CP_LIST(
       ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 7)),
       (CP_INT("a_%d", CC_INT_BOUNDS_GEN(-31, 31))),
       ListValueNameFrom1,
     ),
-    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 255)),
     CP_INT("r", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
   ),
 

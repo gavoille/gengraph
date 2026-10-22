@@ -845,12 +845,12 @@ OPTIONS
             ``pi`` et ``e``.
 
             Ex : gengraph ''gabriel'' 1000 **-xy func "r1 * cos(r2 * 2 * pi)" "r1 * sin(r2 * 2 * pi)"** [[-visu]]
-                 gengraph ''path'' 45 **-xy func "v-((floor((((1+8*v)^.5)-1)/2)*(floor((((1+8*v)^.5)-1)/2)+1))/2)" "floor((((1+8*v)^.5)-1)/2)"** -visu
 
             Cet exemple place les sommets dans un disque de façon
             aléatoirement uniforme, comme [[``-xy disk``]] mais sans tri
             des angles (ce qui est donc plus rapide que ``-xy disk [[-op
-            permute]]``).
+            permute]]``). Voir ``''pascal-triangle''`` pour un autre
+            exemple.
 
 ....     ``-xy inherit <i>``
 
@@ -5140,13 +5140,15 @@ GRAPHES
          graphe. C'est un ensemble de cycles orientés disjoints sur
          ``n`` sommets.
 
-....  ``''pascal-triangle'' a_1 … a_k . n r``
+....  ``''pascal-triangle'' a_1 … a_k . r``
 
-         Adjacences d'un triangle de Pascal dont la première ligne est
-         ``a_1 … a_k``, pour les ``n`` premiers entiers et au sein des
-         ``r``+1 premières lignes.
+         Triangle de Pascal à ``r`` lignes dont la première est ``a_1 …
+         a_k``.
 
-         Ex : gengraph ''pascal-triangle'' 1 . 30 7 -fast
+         Ex : gengraph ''pascal-triangle'' 1 . 10 \
+                [[-xy func]] "v-((floor((((1+8*v)^.5)-1)/2)*(floor((((1+8*v)^.5)-1)/2)+1))/2)" "-floor((((1+8*v)^.5)-1)/2)" \
+                [[-label]] 1 [[-view scale]] auto [[-visu]]
+              gengraph ''pascal-triangle'' 2 1 . 10 -label 1 -visu
 
          Ce graphe passe en état stocké à partir du moment où on tente
          de le lire autrement qu'arête par arête.
