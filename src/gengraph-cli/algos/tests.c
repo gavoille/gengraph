@@ -177,6 +177,19 @@ bool qtest_chordal(query * Q, qtest_t * test)
 }
 
 
+bool qtest_eulerian(query * Q, qtest_t * test)
+{
+  (void)test;
+  MakeQueryStored(Q);
+  if (!Q->G->sym) {
+    return false;
+  }
+  undir_eulerian_props props = GetUndirEulerianProps(Q->G);
+  free(props.degCumuls);
+  return props.nbOddDegs == 0 || props.nbOddDegs == 2;
+}
+
+
 bool qtest_ps1(query * Q, qtest_t * test)
 {
   MakeQueryStored(Q);

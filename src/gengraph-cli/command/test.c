@@ -58,6 +58,7 @@ enum {
   TCONF_CONNECTED,
   TCONF_BICONNECTED,
   TCONF_CHORDAL,
+  TCONF_EULERIAN,
   TCONF_PS1,
   TCONF_PS1b,
   TCONF_PS1c,
@@ -181,6 +182,7 @@ command_config const TESTS[] = {
   ),
   [TCONF_BICONNECTED] = TEST_CONFIG(("biconnected"), qtest_biconnected),
   [TCONF_CHORDAL] = TEST_CONFIG(("chordal"), qtest_chordal),
+  [TCONF_EULERIAN] = TEST_CONFIG(("eulerian"), qtest_eulerian),
   [TCONF_PS1] = TEST_CONFIG(
     ("ps1"),
     qtest_ps1,

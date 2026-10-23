@@ -380,9 +380,9 @@ void Check(void)
     free(B);
   }break;
 
-  case CHECK_PATHS:{ //  sort tous les chemins de x à y
+  case CHECK_PATHS:{ // sort tous les chemins de x à y
     path *P=new_path(Q->G,NULL,Q->G->n); // chemin vide d'au plus Q->G->n sommets
-    memcpy(P->P, CHECK.param.i, 2 * sizeof(*P->P)); // sommets début et fin
+    hm_memcpy(P->P, CHECK.param.i, 2); // sommets début et fin
     if((P->P[0]<0)||(P->P[1]<0)||(P->P[0]>=Q->G->n)||(P->P[1]>=Q->G->n)) FatalError(GGERR_NONEXISTING_VERTEX);
     int u,v=NextPath(Q->G,P,-1); // initialise le premier chemin
     while(v){
@@ -391,6 +391,22 @@ void Check(void)
       v=NextPath(Q->G,P,0);
     }
     free_path(P);
+  }break;
+
+  case CHECK_EULERIAN:{
+    int *path=EulerianTrailSym(Q->G);
+    if(path==NULL){
+      if(!Q->G->sym){
+        printf("-check eulerian is not implemented for directed graphs.\n");
+      }else if(Q->G->n==0){
+        printf("The graph is the null graph.\n");
+      }else{
+        printf("The graph does not have an Eulerian trail.\n");
+      }
+    }else{
+      CountEdges(Q->G);
+      PrintArray("eulerian trail: ", Q->G->m+1, path);
+    }
   }break;
 
   case CHECK_ISO:{

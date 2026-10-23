@@ -482,7 +482,7 @@ void * array_of_list_(void * list, size_t item_size, size_t offset)
    hm_byte (* array)[len][item_size] = hm_malloc(1, sizeof_dims(hm_byte, [len][item_size]));
    List(hm_byte) list_alias = list;
    for (size_t value_num = 0; value_num < len; ++value_num) {
-      memcpy(array[value_num], (hm_byte const *)list_alias + offset, item_size);
+      memcpy((*array)[value_num], (hm_byte const *)list_alias + offset, item_size);
       list_alias = list_alias->next;
    }
    return array;

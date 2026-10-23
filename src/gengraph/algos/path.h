@@ -57,12 +57,23 @@ typedef struct {
 } ps1_options;
 
 
+// Propriétés pour la génération d'une chaîne eulérienne pour un graphe non orienté
+typedef struct {
+  int nbOddDegs; // nombre de sommets de degré impair
+  int firstOdd; // premier sommet de degré impair (-1 si aucun)
+  long * degCumuls; // cumuls des degrés, de taille G->n+1
+} undir_eulerian_props;
+
+
 path *new_path(graph const* G, int* L, int k);
 void free_path(path* P);
 
 int NextPath(graph const* G, path* P, int j);
 
 void PrintPath(graph const* G, path const* P);
+
+undir_eulerian_props GetUndirEulerianProps(graph const * G);
+int * EulerianTrailSym(graph * G);
 
 
 // Dans conflict.c

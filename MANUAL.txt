@@ -1943,6 +1943,18 @@ OPTIONS
             connectés. L'ordre est défini suivant le premier plus court
             chemin dans l'ordre des sommets depuis le sommet ``x``.
 
+....     ``-check eulerian``
+
+            Affiche la chaîne eulérienne du graphe qui est la première
+            dans l'ordre lexicographique. N'est implémenté que pour les
+            graphes non orientés.
+
+            Un graphe est dit eulérien s'il possède une chaîne
+            eulérienne, ce qui est le cas pour un graphe non orienté si
+            et seulement s'il a exactement zéro ou deux sommets de degré
+            impair. Si tous les sommets sont de degré pair, la chaîne
+            est un circuit.
+
 ....     ``-check iso``
 
             Absorbe deux graphes G et H puis cherche si G est isomorphe

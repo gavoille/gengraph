@@ -1007,8 +1007,8 @@ HISTORIQUE
            des sommets dans la console.
 
          Algorithmes :
-         - Nouvel algorithme : [[``-check lexbfs``]], [[``-test
-           chordal``]].
+         - Nouveaux algorithmes : [[``-check lexbfs``]], [[``-test
+           chordal``]], [[``-check eulerian``]], [[``-test eulerian``]].
          - Correction des algorithmes cherchant un sous-graphe ou un
            mineur, endommagés à la [[v6.4]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un

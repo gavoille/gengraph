@@ -1,4 +1,5 @@
 #include "path.h"
+#include "algos.h"
 #include "exploration.h"
 
 
@@ -218,4 +219,156 @@ void PrintPath(graph const* G, path const* P)
 
 error:
   printf("Chemin incohérent.\n");
+}
+
+
+DeclareSlice(int);
+DeclareList(int);
+
+typedef struct {
+  long * degCumuls; // cumuls des degrés, de taille G->n+1
+  long * eIds; // identifiants des arêtes
+  bits_t * visited; // si l'arête a été visitée
+} edges_visit;
+
+undir_eulerian_props GetUndirEulerianProps(graph const * G)
+/*
+  Renvoie les informations de la structure undir_eulerian_props, qui
+  sont des propriétés pour la génération d'une chaine eulérienne pour G
+  s'il est non orienté.
+*/
+{
+  undir_eulerian_props props;
+  props.nbOddDegs = 0;
+  props.firstOdd = -1;
+  ALLOC(props.degCumuls, G->n + 1);
+  props.degCumuls[0] = 0;
+  for (int i = 0; i < G->n; ++i) {
+    int const d = G->d[i];
+    props.degCumuls[i + 1] = props.degCumuls[i] + d;
+    int nbLoops = 0;
+    for (int a = 0; a < d; ++a) {
+      if (G->L[i][a] == i) {
+        ++nbLoops;
+      }
+    }
+    if ((d - nbLoops) % 2 == 1) {
+      ++props.nbOddDegs;
+      if (props.firstOdd < 0) {
+        props.firstOdd = i;
+      }
+    }
+  }
+  return props;
+}
+
+static void GenEdgeIds(graph * G, long degCumuls[G->n + 1], long eIds[], int neighIndex[G->n])
+/*
+  Trie le graphe et écrit des identifiants d'arête dans eIds. Ces
+  identifiants sont dans le même ordre que les arêtes dans la liste
+  d'adjacence et permettent d'avoir un identifiant unique pour l'arête
+  dans un sens et dans l'autre. Les identifiants sont indexés à partir
+  de 0 pour pouvoir être utilisés comme indices de tableau. Attention
+  aux boucles qui ne partagent pas leur identifiant, c'est pourquoi ils
+  peuvent parfois aller au-delà du G->m calculé par CountEdges(G).
+*/
+{
+  SortGraph(G);
+  long e = 0;
+  for (int i = 0; i < G->n; ++i) {
+    for (; neighIndex[i] < G->d[i]; ++neighIndex[i]) {
+      int j = G->L[i][neighIndex[i]];
+      eIds[degCumuls[i] + neighIndex[i]] = e;
+      if (i < j) {
+        eIds[degCumuls[j] + neighIndex[j]] = e;
+        ++neighIndex[j];
+      } // sinon, i == j
+      ++e;
+    }
+  }
+}
+
+static List(int) EulerianTrailSym_rec(graph const * G, edges_visit * visit, int neighIndex[G->n], int v)
+/*
+  Construit récusivement un chemin eulérien à partir du sommet v sans
+  repasser par la première arête allant vers parentV si le graphe est
+  non orienté. Chaque appel récursif s'occupe des arêtes d'un sommet, et
+  ajoute un circuit intermédiaire entre chaque ajout ; si un chemin
+  plutôt qu'un cycle est retourné, il est mis à la fin (il ne devrait y
+  en avoir qu'un seul au plus).
+*/
+{
+  assert(G->sym);
+  List(int) trail = NULL, trailEnd = NULL;
+  list_cons(v, &trail);
+  List(int) * trailPtr = &trail->next;
+  while (neighIndex[v] < G->d[v]) {
+    int a = neighIndex[v],
+      u = G->L[v][a],
+      id = visit->eIds[visit->degCumuls[v] + a];
+    ++neighIndex[v];
+    if (visit->visited[id]) {
+      continue;
+    }
+    visit->visited[id] = true;
+    List(int) subTrail = EulerianTrailSym_rec(G, visit, neighIndex, u);
+
+    List(int) * oldTrailPtr = trailPtr;
+    trailPtr = &subTrail;
+    while (*trailPtr != NULL) {
+      u = (*trailPtr)->item;
+      trailPtr = &(*trailPtr)->next;
+    }
+    if (u != v) {
+      trailEnd = subTrail;
+      trailPtr = oldTrailPtr;
+    } else {
+      *oldTrailPtr = subTrail;
+    }
+  }
+  *trailPtr = trailEnd;
+  return trail;
+}
+
+int * EulerianTrailSym(graph * G)
+/*
+  Renvoie un chemin eulérien du graphe G, ou NULL s'il n'existe pas de
+  tel chemin. Le chemin part du premier sommet de degré impair, ou du
+  premier sommet s'ils sont tous de degré pair. Ici, le degré exclut les
+  boucles (mais pas les arêtes parallèles). Si le graphe est orienté ou
+  sans sommet, on renvoie également NULL.
+
+  On commence par vérifier s'il y a exactement zéro ou deux sommets de
+  degré impair. Puis on associe des identifiants aux arêtes, pour
+  pouvoir les décompter (cela trie le graphe). Enfin, on génère
+  récursivement le chemin.
+*/
+{
+  if (!G->sym || G->n == 0) {
+    return NULL;
+  }
+  undir_eulerian_props props = GetUndirEulerianProps(G);
+  if (props.nbOddDegs != 0 && props.nbOddDegs != 2) {
+    return NULL;
+  }
+
+  edges_visit visit;
+  visit.degCumuls = props.degCumuls;
+  ALLOC(visit.eIds, props.degCumuls[G->n]);
+  ALLOC0(visit.visited, bitnslots(visit.degCumuls[G->n]));
+  NALLOC0(int, neighIndex, G->n);
+
+  GenEdgeIds(G, visit.degCumuls, visit.eIds, neighIndex);
+  hm_memset(neighIndex, 0, G->n);
+  List(int) trailList = EulerianTrailSym_rec(G, &visit, neighIndex, max(0, props.firstOdd));
+
+  free(visit.degCumuls);
+  free(visit.eIds);
+  free(visit.visited);
+  free(neighIndex);
+
+  Slice(int) trailSlice = slice_of_list(int, trailList);
+  list_free(trailList);
+
+  return trailSlice.data;
 }

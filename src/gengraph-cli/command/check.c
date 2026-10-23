@@ -127,6 +127,7 @@ command_config const CHECKS[] = {
     CP_INT("x", CC_VERTEX_NUM(0, -1)),
     CP_INT("y", CC_VERTEX_NUM(0, -1)),
   ),
+  CHECK_CONFIG(("eulerian"), CHECK_EULERIAN),
   CHECK_CONFIG_2(("iso"), CHECK_ISO),
   CHECK_CONFIG_2(("sub", "span"), CHECK_SUB),
   CHECK_CONFIG_2(("isub"), CHECK_ISUB),
