@@ -307,10 +307,10 @@ static List(int) EulerianTrailSym_rec(graph const * G, edges_visit * visit, int 
       u = G->L[v][a],
       id = visit->eIds[visit->degCumuls[v] + a];
     ++neighIndex[v];
-    if (visit->visited[id]) {
+    if (bit(visit->visited, id)) {
       continue;
     }
-    visit->visited[id] = true;
+    bit_on(visit->visited, id);
     List(int) subTrail = EulerianTrailSym_rec(G, visit, neighIndex, u);
 
     List(int) * oldTrailPtr = trailPtr;
@@ -349,6 +349,7 @@ int * EulerianTrailSym(graph * G)
   }
   undir_eulerian_props props = GetUndirEulerianProps(G);
   if (props.nbOddDegs != 0 && props.nbOddDegs != 2) {
+    free(props.degCumuls);
     return NULL;
   }
 

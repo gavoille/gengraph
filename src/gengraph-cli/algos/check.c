@@ -406,6 +406,7 @@ void Check(void)
     }else{
       CountEdges(Q->G);
       PrintArray("eulerian trail: ", Q->G->m+1, path);
+      free(path);
     }
   }break;
 
@@ -662,6 +663,7 @@ void Check(void)
 
   free(CHECK.param.i);
   free(CHECK.param.d);
+  free(CHECK.param.Q);
 
   CHECK = (check_info){}; // réinitialise les paramètres pour une éventuelle prochaine sollicitation
 }
