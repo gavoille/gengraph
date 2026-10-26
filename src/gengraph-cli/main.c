@@ -141,6 +141,9 @@ static void FreeSettings(void)
   }
 
   FreeSettings();
+  #ifdef USE_READLINE
+    rl_clear_history();
+  #endif
 
   return EXIT_SUCCESS;
 }

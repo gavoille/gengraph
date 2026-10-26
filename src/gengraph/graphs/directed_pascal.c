@@ -15,7 +15,9 @@ int pascal_triangle(query * Q)
   case QUERY_INIT: {
     Q->n = ((r + k) * (r + k - 1) - k * (k - 1)) / 2;
     NALLOC(long, values, Q->n);
-    hm_memcpy(values, Q->param.i + 1, k);
+    for (int i = 0; i < k; ++i) {
+      values[i] = Q->param.i[1 + i];
+    }
     NEW_REP(Q, 2, rep);
     long * prevRow = values, * curRow = values + k;
     int c = k;
@@ -54,6 +56,7 @@ int pascal_triangle(query * Q)
 
   case QUERY_END: {
     struct optim * optim = Q->data;
+    free(optim->rep);
     free(optim->values);
     break;
   }

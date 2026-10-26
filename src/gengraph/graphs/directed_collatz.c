@@ -55,8 +55,8 @@ int collatz(query* Q)
   }
 
   case QUERY_NAME:{
-    int *wrap=Q->data;
-    name_base(Q->name,wrap[Q->i],10,0,"","",0);
+    struct optim * optim = Q->data;
+    name_base(Q->name,optim->wrap[Q->i],10,0,"","",0);
     return 0;
   }
 
