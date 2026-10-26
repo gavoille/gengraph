@@ -5155,15 +5155,15 @@ GRAPHES
 ....  ``''pascal-triangle'' a_1 … a_k . r``
 
          Triangle de Pascal à ``r`` lignes dont la première est ``a_1 …
-         a_k``.
+         a_k``. Il présente une 2-orientation. Il est nécessaire
+         d'utiliser ``[[-label]] 1`` pour voir les valeurs du triangle.
 
          Ex : gengraph ''pascal-triangle'' 1 . 10 \
-                [[-xy func]] "v-((floor((((1+8*v)^.5)-1)/2)*(floor((((1+8*v)^.5)-1)/2)+1))/2)" "-floor((((1+8*v)^.5)-1)/2)" \
-                [[-label]] 1 [[-view scale]] auto [[-visu]]
-              gengraph ''pascal-triangle'' 2 1 . 10 -label 1 -visu
-
-         Ce graphe passe en état stocké à partir du moment où on tente
-         de le lire autrement qu'arête par arête.
+                [[-xy func]] \
+                  "v-((floor((((1+8*v)^.5)-1)/2)*(floor((((1+8*v)^.5)-1)/2)+1))/2)" \
+                  "-floor((((1+8*v)^.5)-1)/2)" \
+                -label 1 [[-view scale]] auto [[-visu]]
+              gengraph ''pascal-triangle'' 2 1 . 10 -label 1 [[-dot filter]] dot -visu
 
    GRAPHES COMPOSÉS NON ORIENTÉS
 
@@ -5889,6 +5889,16 @@ GRAPHES
 ....  ``''tournament'' n`` ((= ``''ring'' n . ''-op not'' ''-op half'' [[-noloop]]``))
 
          Tournoi : graphe complet orienté à n sommets.
+
+....  ``''dag'' [binom] n p`` ((= ``''ring'' n . ''-op not'' ''-op half'' ''-op del-e'' 1-p [[-directed]] [[-noloop]]``))
+....  ``''dag'' unif n p`` ((= ``''ring'' n . ''-op not'' ''-op half'' ''-op del-e'' p-1 [[-directed]] [[-noloop]]``))
+
+         Graphe orienté sans cycle. Il fonctionne comme un graphe
+         ``''random''`` mais en étant orienté et en ne générant des arcs
+         i->j que si i<j. La variante ``binom`` (par défaut) génère
+         chaque arc avec une probabilité ``p``, tandis que la variante
+         ``unif`` génère une proportion de ``p`` arcs parmi ceux
+         possibles.
 
 ....  ``''tree-fibo'' n`` ((= ``''calls-tree'' "…" f n .``))
 

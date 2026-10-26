@@ -932,6 +932,26 @@ command_config const COMPOUND_GRAPHS[] = {
     ),
   ),
   QUERY_CONFIG(
+    ("dag"),
+    op_del_e,
+    CP_DIRECTED(),
+    CP_LOOP(false),
+    CP_VARIANT("binom", "unif"),
+    CP_QUERY_CONFIG(
+      op_half,
+      CP_QUERY_CONFIG(
+        op_not,
+        CP_QUERY_CONFIG(
+          ring,
+          CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
+          CP_CONST_INTS(0),
+        ),
+      ),
+    ),
+    CP_FLOAT("p", CC_FLOAT_PROBA()),
+    CP_COMMAND_MODIFY(RandomModify, NULL),
+  ),
+  QUERY_CONFIG(
     ("tree-fibo"),
     calls_tree,
     CP_DIRECTED(),
