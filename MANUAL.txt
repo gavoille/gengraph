@@ -165,10 +165,10 @@ DESCRIPTION
 
    LES REQUÊTES DE GRAPHES
 
-      La génération d'un graphe passe par la création d'une
-      //requête// de graphe. GenGraph permet de manipuler, combiner et
-      organiser de nombreuses requêtes : chaque requête nouvellement
-      créée est stockée dans la //pile des requêtes//.
+      La génération d'un graphe passe par la création d'une //requête//
+      de graphe. GenGraph permet de manipuler, combiner et organiser de
+      nombreuses requêtes : chaque requête nouvellement créée est
+      stockée dans la //pile des requêtes//.
 
       Toute requête est dans l'un des états suivants :
 
@@ -346,7 +346,7 @@ DESCRIPTION
       Il existe également une interface graphique pour GenGraph. Pour
       l'instant, elle comporte peu de fonctionnalités et n'est pas
       toujours pratique. Elle dépend de wxWidgets 3 et wxSVG, c'est
-      pourquoi cette bibliothèque a été choisie pour le lancement des
+      pourquoi ces bibliothèques ont été choisies pour le lancement des
       programmes externes sous les environnements non POSIX comme
       Windows. Consultez le lisez-moi pour savoir comment compiler et
       exécuter l'interface graphique.
@@ -1128,7 +1128,7 @@ OPTIONS
       Cet exemple affiche le résultat d'un produit tensoriel entre un
       graphe aléatoire uniforme, et l'intersection de dix graphes
       aléatoires binomiaux mais en ayant pris l'union de ceux de moins
-      de 600 arêtes (le nombre de graphe unis est affiché avant leur
+      de 600 arêtes (le nombre de graphes unis est affiché avant leur
       absorption par l'opération).
 
       L'état des groupes sur la pile pouvant être complexe à déterminer,
