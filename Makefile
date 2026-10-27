@@ -120,7 +120,7 @@ $(BINDIR)/gengraph: $(OBJ) $(DEPPROG) $(LIB) | $(BINDIR)/
 
 $(BUILD)/lib/libclihe.a: $(wildcard lib/clihe/*/*.[ch]) lib/clihe/Makefile $(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling Clihe..."
-	cd lib/clihe; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros"; cd ../..
+	cd lib/clihe; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_CFLAGS="-I../handymacros $(MORE_CFLAGS)"; cd ../..
 	cp lib/clihe/_bin/libclihe.a $(BUILD)/lib/
 $(BUILD)/lib/libpcg_random.a: | $(BUILD)/lib/
 	echo "Compiling PCG Random..."
@@ -132,7 +132,7 @@ $(BUILD)/lib/handymacros.o: $(wildcard lib/handymacros/handymacros.[ch]) | $(BUI
 $(BUILD)/lib/libcwx.a: $(wildcard lib/cwxwidgets/src/*.[ch]pp) $(wildcard lib/cwxwidgets/include/cwx/*.h) lib/cwxwidgets/Makefile \
 		$(wildcard lib/handymacros/handymacros.[ch]) | $(BUILD)/lib/
 	echo "Compiling cwxWidgets..."
-	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_C_CXX_FLAGS="-I../handymacros"; cd ../..
+	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) lib AR=$(AR) CVERSION=$(CVERSION) MORE_C_CXX_FLAGS="-I../handymacros $(MORE_CFLAGS)"; cd ../..
 	cp lib/cwxwidgets/_bin/libcwx.a lib/cwxwidgets/_bin/libcwx_console.a $(BUILD)/lib/
 
 $(BINDIR)/%.txt: %.txt | $(BINDIR)/
