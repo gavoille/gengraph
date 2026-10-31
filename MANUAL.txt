@@ -1239,6 +1239,7 @@ OPTIONS
                 ''random-permutation'' 20 -dup **-to-group 0** ''-op apply-giso''
 
    OPÉRATIONS
+   ``-op <opération> [<paramètre>]...``
 
       Ces options placent sur la pile une opération, qui fonctionne
       comme une requête de graphe, qui a absorbé un ou plusieurs graphes

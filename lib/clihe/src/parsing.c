@@ -5,7 +5,7 @@
 
 bool Clihe_showSyntaxErrors = false;
 
-char const * CliheP_headingPrefixes[] = { NULL, "", "    ", "....  ", "....     ", "....        " };
+char const * CliheP_headingPrefixes[] = { NULL, "", "   ", "....  ", "....     ", "....        " };
 int CliheP_headingPrefixesLen[] = { 0, 0, 3, 6, 9, 12 }, CliheP_headingLevelsNb = array_len(CliheP_headingPrefixes) - 1;
 
 InitReplacementData(CliheP_rmDelimsData, (

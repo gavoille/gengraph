@@ -318,13 +318,13 @@ static void printHeader(FILE * inputFile)
 }
 
 
-static void printTocOfFile(FILE * manual, bool changelog)
+static void printTocOfFile(FILE * inputFile, bool changelog)
 {
    Clihe_ParserBuf line;
    int levelsStack[10] = { [1] = 1 }, curLevelIndex = 1;
    bool noItem = true;
-   #define printTocIndentation(more) printIndentation((curLevelIndex + 1) * 2 + more)
-   while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL) {
+   #define printTocIndentation(more) printIndentation((curLevelIndex + 1) * 2 + (more))
+   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL) {
       int headingLevel = CliheP_getHeadingLevel(line.s);
       if (headingLevel > 0) {
          if (levelsStack[curLevelIndex] < headingLevel) {
@@ -363,15 +363,16 @@ static void printTocOfFile(FILE * manual, bool changelog)
             printf("<li\n");
             printTocIndentation(1);
             printf("><a href=\"#%s\">%s", genHtmlId(text).s, formatted.s);
-            if (CliheP_isInstructionHeading(text)) {
-               while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL && has_prefix(line.s, CliheP_headingPrefixes[headingLevel]) &&
-                     CliheP_isNonPrefix(line.s[prefixLen])) {
-                  if (*CliheP_getHintSuffix(line.s) == '\0') {
-                     CliheP_trimLF(line.s);
-                     printf(" | %s", CliheP_replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
-                  }
+            long beforeLine = ftell(inputFile);
+            while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line.s, CliheP_headingPrefixes[headingLevel]) &&
+                  CliheP_isNonPrefix(line.s[prefixLen])) {
+               if (*CliheP_getHintSuffix(line.s) == '\0') {
+                  CliheP_trimLF(line.s);
+                  printf(" | %s", CliheP_replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
                }
+               beforeLine = ftell(inputFile);
             }
+            fseek(inputFile, beforeLine, SEEK_SET);
             printf("</a>\n");
          }
       }
