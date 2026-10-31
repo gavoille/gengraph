@@ -6,6 +6,8 @@
 #include "../algos/tests.h"
 
 
+static void TakeQueries(command_data * C, int nbQueries);
+
 void free_command_data(command_data * C)
 {
   free(C->param.i.data);
@@ -20,6 +22,16 @@ void free_command_data(command_data * C)
     free_test(C->param.t.data[tNum]);
   }
   free(C->param.t.data);
+}
+
+void FinalizeCommandData(command_data * C)
+/*
+  Finalise des données de commande : traite les actions différées et
+  prévient d'erreurs éventuelles.
+*/
+{
+  TakeQueries(C, C->param.nDeferredQ);
+  C->param.nDeferredQ = 0;
 }
 
 
@@ -206,6 +218,20 @@ static void PutQueriesInCommand(command_data * C, int n, query * Qarray[n])
   C->param.Q.len += n;
   dynarr_grow(&C->param.Q);
   hm_memcpy(C->param.Q.data + C->param.Q.len - n, Qarray, n);
+}
+
+static void TakeQueries(command_data * C, int nbQueries)
+/*
+  Prend nbQueries requêtes sur la pile et les place à la fin de
+  C->param.Q, en affichant une erreur si la pile est trop petite.
+*/
+{
+  if (nbQueries > QSTACK.cur + 1) {
+    FatalError(nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
+      GetCurInstrStr().s, QSTACK.cur, nbQueries);
+  }
+  PutQueriesInCommand(C, nbQueries, QSTACK.stack + (QSTACK.cur - nbQueries + 1));
+  QSTACK.cur -= nbQueries;
 }
 
 
@@ -526,13 +552,11 @@ static void CommandParamQueryConfigAG(command_data * C, command_param param)
 static void CommandParamQueries(command_data * C, command_param param)
 /* Prend un nombre fixe de requêtes sur la pile (CP_QUERIES). */
 {
-  int nbQueries = param.nbQueries;
-  if (nbQueries > QSTACK.cur + 1) {
-    FatalError(nbQueries == 1 ? GGERR_REQUIRES_GRAPH : GGERR_REQUIRES_MORE_GRAPHS,
-      GetCurInstrStr().s, QSTACK.cur, nbQueries);
+  if (param.deferred) {
+    C->param.nDeferredQ += param.nbQueries;
+  } else {
+    TakeQueries(C, param.nbQueries);
   }
-  PutQueriesInCommand(C, nbQueries, QSTACK.stack + (QSTACK.cur - nbQueries + 1));
-  QSTACK.cur -= nbQueries;
 }
 
 static void CommandParamQueryGroup(command_data * C, command_param param)

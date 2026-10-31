@@ -8,9 +8,9 @@
 
 // Raccourcis de COMMAND_CONFIG pour un algorithme de l'option -check
 #define CHECK_CONFIG(names, mode, ...) \
-  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES(1), __VA_ARGS__)
+  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(1), __VA_ARGS__)
 #define CHECK_CONFIG_2(names, mode, ...) \
-  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES(2), __VA_ARGS__)
+  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(2), __VA_ARGS__)
 
 
 static int RSModifyToSCUV(int nb)
@@ -148,7 +148,7 @@ command_config const CHECKS[] = {
     CP_COND_KEYWORD(
       "scenario",
       (
-        CP_VARIANT("nomem", "mem"),
+        CP_VARIANT("mem", "nomem"),
         CP_MANDATORY_VARIANT("s",
           [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
           [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
@@ -184,7 +184,7 @@ command_config const CHECKS[] = {
         ),
       ),
       (
-        CP_CONST_INTS(1, SC_NONE, 0, 0, 0),
+        CP_CONST_INTS(0, SC_NONE, 0, 0, 0),
         CP_CONST_FLOATS(0.),
       )
     ),
@@ -221,6 +221,8 @@ void CommandData2Check(command_data * C)
   C est invalidée et ne doit plus être utilisée.
 */
 {
+  FinalizeCommandData(C);
+
   CHECK.mode = C->mode;
   CHECK.param.i = C->param.i.data;
   CHECK.param.d = C->param.d.data;
@@ -229,7 +231,7 @@ void CommandData2Check(command_data * C)
   if (CHECK.mode == CHECK_RS) {
     CHECK.mode = C->param.i.data[6];
     CHECK.rscen.hash = C->param.i.data[0];
-    CHECK.rscen.dist = C->param.i.data[1] != 0;
+    CHECK.rscen.dist = C->param.i.data[1] == 0;
     CHECK.rscen.mode = C->param.i.data[2];
     CHECK.rscen.u = C->param.i.data[3];
     CHECK.rscen.stretch = C->param.d.data[0];

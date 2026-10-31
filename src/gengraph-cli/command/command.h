@@ -48,6 +48,7 @@ struct command_data {
     DynArr(double) d;
     DynArr(string) s;
     DynArr(query_ptr) Q;
+    size_t nDeferredQ; // nombre de requêtes prises en différé (pour le bon fonctionnement de l'aide)
     intsel_t * sel;
 
     // tests uniquement
@@ -265,6 +266,7 @@ struct command_param {
     // CP_QUERIES, CP_QUERY_GROUP, CP_TESTS
     struct {
       int nbQueries, nbMinQueries;
+      bool deferred;
     };
 
     // CP_FILE_STREAM
@@ -424,6 +426,9 @@ struct command_param {
 
 // Un nombre fixe de requêtes prises sur la pile
 #define CP_QUERIES(nb) { CPARAM_QUERIES, .nbQueries = nb }
+
+// Un nombre fixe de requêtes prises sur la pile, en différé (pour le bon fonctionnement de l'aide)
+#define CP_QUERIES_DEFERRED(nb) { CPARAM_QUERIES, .nbQueries = nb, .deferred = true }
 
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe
 #define CP_QUERY_GROUP() { CPARAM_QUERY_GROUP, .nbQueries = 2 }
@@ -611,6 +616,7 @@ struct command_param {
 
 
 void free_command_data(command_data * C);
+void FinalizeCommandData(command_data * C);
 
 
 void AddHypercubeArgs(command_data * C, int nb);
