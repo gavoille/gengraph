@@ -145,7 +145,7 @@ static void FreeSettings(void)
     rl_clear_history();
   #endif
 
-  return EXIT_SUCCESS;
+  return SETT.falseRetVal ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 #ifdef USE_WX

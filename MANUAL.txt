@@ -1,4 +1,4 @@
-GenGraph v6.5 (octobre 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
+GenGraph v6.5 (novembre 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
 [[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitlab.com/gavoille/gengraph]]]
 
 
@@ -2476,6 +2476,10 @@ OPTIONS
 
          Il est possible d'imbriquer des blocs de contrôle dans les
          tests : voir [[CONTRÔLE DU FLUX DE COMMANDES]].
+
+         Si la dernière commande exécutée est ``-test`` et que le
+         résultat du test est ``no``, le programme GenGraph renverra la
+         valeur 1 au lieu de 0.
 
          Certaines options permettent de tester si une valeur, notamment
          d'une propriété de l'option [[``-prop``]], se trouve dans un

@@ -12,7 +12,7 @@ typedef struct {
   couple * restrict linesEnds; // pour chaque nœud-ligne, l'arête correspondante dans le graphe racine
   int * restrict halfExamined; // file des nœuds-lignes ayant nbDecEnds à 1
   int beginHalfExamined, endHalfExamined;
-  param_bfs * bfs_info;
+  param_bfs * bfsInfo;
 } root_graph_data;
 
 
@@ -37,7 +37,7 @@ static bool OtherNeighOfOne(int queueLen, int const queue[queueLen],
 
 static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int lineNode2,
   int nbNeighOfBoth, int neighOfBoth[nbNeighOfBoth], bits_t isNeighOfBoth[], bits_t isNeighOfOne[],
-  bits_t otherBitBuf[], param_bfs * bfs_info)
+  bits_t otherBitBuf[], param_bfs * bfsInfo)
 /*
   L'une des parties les plus compliquées de l'algorithme consiste à
   déterminer si, au sein de neighOfBoth (les voisins communs à lineNode1
@@ -110,8 +110,8 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
   // ici, chaque voisin commun a au maximum deux autres voisins
 
   // parcours en largeur pour capturer jusqu'à 7 sommets de la composante connexe
-  bfs_info->vmax = 7;
-  bfs(lineG, lineNode1, bfs_info);
+  bfsInfo->vmax = 7;
+  bfs(lineG, lineNode1, bfsInfo);
 
   for (int candidate = 0; candidate < nbNeighOfBoth; ++candidate) {
     int lineNode3 = neighOfBoth[candidate],
@@ -146,7 +146,7 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
     holeLen += nbNeighOfBoth;
     hm_memcpy(hole + holeLen, neighLn3, nbNeighLn3);
     holeLen += nbNeighLn3;
-    if (!OtherNeighOfOne(bfs_info->n, bfs_info->queue, holeLen, hole, isNeighOfOne)) {
+    if (!OtherNeighOfOne(bfsInfo->n, bfsInfo->queue, holeLen, hole, isNeighOfOne)) {
       return candidate;
     }
   }
@@ -205,7 +205,7 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
     if (data->nbDecEnds[lineNode3] >= 2) {
       return false;
     } else if (lineG->d[lineNode3] < lineG->d[lineNode2]) {
-      lineNode2 = lineNode3;
+      lineNode2 = lineNode3; // pour optimiser un peu le parcours éventuel dans GetTriangleLineNode()
     }
   }
 
@@ -232,7 +232,7 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
   }
 
   int indexOfSpecial = GetTriangleLineNode(lineG, lineNode1, lineNode2,
-      nbNeighOfBoth, neighOfBoth, isNeighOfBoth, isNeighOfOne, bitsBufs[2], data->bfs_info);
+      nbNeighOfBoth, neighOfBoth, isNeighOfBoth, isNeighOfOne, bitsBufs[2], data->bfsInfo);
   if (indexOfSpecial < 0) {
     return false;
   } else if (indexOfSpecial < nbNeighOfBoth) {
@@ -339,7 +339,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
     graphe rootG renvoyé et réciproquement.
   - Chaque nœud voisin dans lineG devient une arête ayant une extrémité
     en commun dans rootG et réciproquement.
-  - Il n'y a pas de nœud isolé.
+  - Il n'y a pas de nœud isolé dans rootG.
 
   L'algorithme utilisé est ILIGRA (Inverse LIne GRaph Algorithm).
   Complexité temporelle : O(n) s'il n'est pas nécessaire de vérifier que
@@ -352,11 +352,11 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   }
 
   graph * rootG = NULL;
-  root_graph_data data = { .lineG = lineG, .checkIsLineGraph = checkIsLineGraph, .bfs_info = new_param_bfs() };
+  root_graph_data data = { .lineG = lineG, .checkIsLineGraph = checkIsLineGraph, .bfsInfo = new_param_bfs() };
   ALLOC0(data.nbDecEnds, lineG->n);
   ALLOC(data.linesEnds, lineG->n);
   ALLOC(data.halfExamined, lineG->n);
-  data.bfs_info->clean = 1;
+  data.bfsInfo->clean = 1;
 
   // pour plus de simplicité, on alloue tous les tableaux d'un coup
   typedef bits_t bits_for_nodes[bitnslots(lineG->n)];
@@ -386,7 +386,7 @@ let_it_free:
   free(data.nbDecEnds);
   free(data.linesEnds);
   free(data.halfExamined);
-  free_param_bfs(data.bfs_info);
+  free_param_bfs(data.bfsInfo);
 
   return rootG;
 }

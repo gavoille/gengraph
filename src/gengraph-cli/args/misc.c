@@ -361,6 +361,10 @@ bool ParseMiscOptions(void)
 
 
 void PrintProp(qprop_t prop)
+/*
+  Affiche la valeur d'une propriété pour la requête au sommet de la
+  pile.
+*/
 {
   query * Q = GetLastQuery();
   if (Q->id >= 0) {
@@ -381,7 +385,9 @@ bool ParseAlgoOptions(void)
       if (Q->id >= 0) {
         printf("[%d] ", Q->id);
       }
-      printf("%s: %s\n", GetTestName(test).s, test->fqtest(Q, test) ? "yes" : "no");
+      bool result = test->fqtest(Q, test);
+      SETT.falseRetVal = !result;
+      printf("%s: %s\n", GetTestName(test).s, result ? "yes" : "no");
       free_test(test);
     }
   } else {

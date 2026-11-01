@@ -124,6 +124,7 @@ void ParseArgs(int begin, int end)
     if (ARGS.stop) {
       break;
     }
+    SETT.falseRetVal = false;
     if (CheckHelp(0)) {
     } else if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);

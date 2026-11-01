@@ -47,8 +47,9 @@ extern query_stack QSTACK;
 // Réglages indépendants d'une requête spécifique
 // (il n'y en a pas beaucoup ici, beaucoup plus dans GenGraph Formats)
 typedef struct {
-  int seedBits;  // nombre de bits utilisés pour les valeurs aléatoires (-seed-bits)
-  bool htmlHelp; // aide HTML activée avec -html
+  int seedBits;     // nombre de bits utilisés pour les valeurs aléatoires (-seed-bits)
+  bool htmlHelp;    // aide HTML activée avec -html
+  bool falseRetVal; // s'il faut renvoyer faux à la fin : c'est le cas si on termine avec -test qui affiche faux
 
   // paramètres de VIEW dans GenGraph Formats, alloués sur le tas
   char * caption;

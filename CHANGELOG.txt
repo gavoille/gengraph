@@ -959,7 +959,7 @@ HISTORIQUE
            et [[``{quit}``]].
          - Nouvelle option : [[``-print-stack[-tree]``]].
 
-....  v6.5, octobre 2026 :
+....  v6.5, novembre 2026 :
          Cette version connaît un doublement du nombre de tests de
          l'application et un début de mise en place de l'intégration
          continue, effectués dans le cadre du projet de fin d'études
@@ -1013,6 +1013,8 @@ HISTORIQUE
            mineur, endommagés à la [[v6.4]].
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
+         - [[``-test``]] permet d'influencer la valeur de retour du
+           programme.
 
          Autres options :
          - Nouvelles opérations : [[``-op sym-diff``]], [[``-op
