@@ -12,6 +12,7 @@ typedef struct {
   couple * restrict linesEnds; // pour chaque nœud-ligne, l'arête correspondante dans le graphe racine
   int * restrict halfExamined; // file des nœuds-lignes ayant nbDecEnds à 1
   int beginHalfExamined, endHalfExamined;
+  int * restrict nbUsedNeighs; // pour chaque nœud-ligne, le nombre de voisins utilisés
   param_bfs * bfsInfo;
 } root_graph_data;
 
@@ -130,9 +131,6 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
     }
     if (nbNeighLn3 == 2) { // deux autres voisins
       int lineNode4 = neighLn3[0], lineNode5 = neighLn3[1];
-      if (lineG->d[lineNode4] > lineG->d[lineNode5]) {
-        swap(&lineNode4, &lineNode5);
-      }
       if (GraphArcsFromTo(lineG, lineNode4, lineNode5) == 0 ||
           (GraphArcsFromTo(lineG, lineNode1, lineNode4) != 0) ==
             (GraphArcsFromTo(lineG, lineNode1, lineNode5) != 0)) {
@@ -155,36 +153,37 @@ static int GetTriangleLineNode(graph const * restrict lineG, int lineNode1, int 
 }
 
 
-static void NewEndFound(root_graph_data * data, int lineNode, int rootNode)
-/* Définit rootNode comme nouvelle extrémité de lineNode. */
+static void AssignNewEnd(root_graph_data * data, int lineNode, int rootNode, int usedNeighs)
+/*
+  Définit rootNode comme nouvelle extrémité de lineNode. Si le
+  nœud-ligne n'avait qu'une seule extrémité, il est ajouté à la file, à
+  moins que tous ses voisins aient déjà été utilisés : dans ce cas, son
+  autre extrémité est immédiatement créée, ce qui permet de traiter en
+  O(1) les nœuds racines de degré 1.
+*/
 {
   assert(data->nbDecEnds[lineNode] < 2);
+  data->nbUsedNeighs[lineNode] += usedNeighs;
   if (data->nbDecEnds[lineNode] == 0) {
-    data->halfExamined[data->endHalfExamined] = lineNode;
-    ++data->endHalfExamined;
     data->linesEnds[lineNode].i = rootNode;
-    data->nbDecEnds[lineNode] = 1;
+    if (data->nbUsedNeighs[lineNode] == data->lineG->d[lineNode]) {
+      data->linesEnds[lineNode].j = data->nbRootNodes;
+      data->nbDecEnds[lineNode] = 2;
+      ++data->nbRootNodes;
+    } else {
+      data->nbDecEnds[lineNode] = 1;
+      data->halfExamined[data->endHalfExamined] = lineNode;
+      ++data->endHalfExamined;
+    }
   } else {
     data->linesEnds[lineNode].j = rootNode;
     data->nbDecEnds[lineNode] = 2;
   }
 }
 
-static void CreateEndForDeg(root_graph_data * data, int lineNode, int value)
-/*
-  Si le degré de lineNode est value, lui crée une nouvelle extrémité.
-  Cela sert à traiter en O(1) les nœuds racines de degré 1.
-*/
-{
-  if (data->lineG->d[lineNode] == value) {
-    NewEndFound(data, lineNode, data->nbRootNodes);
-    ++data->nbRootNodes;
-  }
-}
-
 
 static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
-    int neighOfBoth[restrict data->lineG->n], bits_t bitsBufs[][bitnslots(data->lineG->n)])
+  int neighOfBoth[restrict data->lineG->n], bits_t bitsBufs[][bitnslots(data->lineG->n)])
 /*
   Crée la première extrémité de lineNode1, en ayant déterminé tous les
   nœuds-lignes incidents. Renvoie faux si le graphe ne peut pas être un
@@ -196,24 +195,7 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
 
   graph const * lineG = data->lineG;
 
-  int lineNode2 = lineG->L[lineNode1][0]; // voisin de lineNode1 ayant le plus petit degré
-  if (data->nbDecEnds[lineNode2] >= 2) {
-    return false; // pas de place pour une extrémité commune avec lineNode1 : pas un graphe ligne
-  }
-  for (int neigh = 1; neigh < lineG->d[lineNode1]; ++neigh) {
-    int lineNode3 = lineG->L[lineNode1][neigh];
-    if (data->nbDecEnds[lineNode3] >= 2) {
-      return false;
-    } else if (lineG->d[lineNode3] < lineG->d[lineNode2]) {
-      lineNode2 = lineNode3; // pour optimiser un peu le parcours éventuel dans GetTriangleLineNode()
-    }
-  }
-
-  int const firstRootNode = data->nbRootNodes;
-  ++data->nbRootNodes;
-  NewEndFound(data, lineNode1, firstRootNode); // lineNode1 et lineNode2 sont tous les deux connectés à un nouveau nœud
-  NewEndFound(data, lineNode2, firstRootNode);
-
+  int const lineNode2 = lineG->L[lineNode1][0]; // voisin arbitraire de lineNode1
   bits_t * restrict isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
     * restrict isNeighOfBoth = bitsBufs[1]; // intersection
   int nbNeighOfBoth = 0;
@@ -254,12 +236,13 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
   if (data->checkIsLineGraph && !IsClique(lineG, nbNeighOfBoth, neighOfBoth)) {
     return false;
   }
-  CreateEndForDeg(data, lineNode1, nbNeighOfBoth + 1);
-  CreateEndForDeg(data, lineNode2, nbNeighOfBoth + 1);
+  int const firstRootNode = data->nbRootNodes; // le premier nœud racine de la composante connexe
+  ++data->nbRootNodes;
+  AssignNewEnd(data, lineNode1, firstRootNode, nbNeighOfBoth + 1); // on y connecte les nœuds-lignes de la clique
+  AssignNewEnd(data, lineNode2, firstRootNode, nbNeighOfBoth + 1);
   for (int neigh = 0; neigh < nbNeighOfBoth; ++neigh) {
-    int lineNode3 = neighOfBoth[neigh]; // les voisins communs restants sont incidents à firstRootNode
-    NewEndFound(data, lineNode3, firstRootNode);
-    CreateEndForDeg(data, lineNode3, nbNeighOfBoth + 1);
+    int lineNode3 = neighOfBoth[neigh];
+    AssignNewEnd(data, lineNode3, firstRootNode, nbNeighOfBoth + 1);
     bit_off(isNeighOfBoth, lineNode3); // remet tout à zéro
   }
 
@@ -267,7 +250,7 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
 }
 
 
-static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int touchedNeigh[restrict data->lineG->n])
+static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNeighs[restrict data->lineG->n])
 /*
   Crée la seconde extrémité de lineNode1, en ayant déterminé tous les
   nœuds-lignes incidents. Renvoie faux si le graphe ne peut pas être un
@@ -278,30 +261,29 @@ static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int touchedNe
 
   graph const * lineG = data->lineG;
 
-  int const newRootNode = data->nbRootNodes; // création d'un nouveau nœud racine
-  ++data->nbRootNodes;
-  NewEndFound(data, lineNode1, newRootNode);
-
-  int nbTouchedNeigh = 0;
+  int nbCliqueNeighs = 0;
   for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
-    int lineNode2 = lineG->L[lineNode1][neigh]; // chaque nœud-ligne voisin a une nouvelle extrémité connue
-    if (data->nbDecEnds[lineNode2] == 0 ||
+    int lineNode2 = lineG->L[lineNode1][neigh]; // chaque nœud-ligne voisin ayant une extrémité non décidée est ajouté à la clique
+    if (data->nbDecEnds[lineNode2] == 0 || // sauf s'il avait déjà une extrémité en commun
         (data->nbDecEnds[lineNode2] == 1 && data->linesEnds[lineNode1].i != data->linesEnds[lineNode2].i)) {
-      NewEndFound(data, lineNode2, newRootNode); // sauf s'il avait déjà une extrémité en commun
-      touchedNeigh[nbTouchedNeigh] = lineNode2;
-      ++nbTouchedNeigh;
-    } else if (data->linesEnds[lineNode1].i != data->linesEnds[lineNode2].i &&
-        data->linesEnds[lineNode1].i != data->linesEnds[lineNode2].j) {
-      return false; // le voisin a ses deux extrémités déterminées mais aucune en commun
+      cliqueNeighs[nbCliqueNeighs] = lineNode2;
+      ++nbCliqueNeighs;
     }
   }
 
-  if (data->checkIsLineGraph && !IsClique(lineG, nbTouchedNeigh, touchedNeigh)) {
+  if (data->checkIsLineGraph && !IsClique(lineG, nbCliqueNeighs, cliqueNeighs)) {
     return false;
   }
 
-  for (int neigh = 0; neigh < nbTouchedNeigh; ++neigh) {
-    CreateEndForDeg(data, touchedNeigh[neigh], nbTouchedNeigh);
+  int const newRootNode = data->nbRootNodes; // création d'un nouveau nœud racine
+  ++data->nbRootNodes;
+  AssignNewEnd(data, lineNode1, newRootNode, nbCliqueNeighs); // on y connecte les nœuds-lignes de la clique
+  for (int neigh = 0; neigh < nbCliqueNeighs; ++neigh) {
+    int lineNode2 = cliqueNeighs[neigh];
+    AssignNewEnd(data, lineNode2, newRootNode, nbCliqueNeighs);
+    if (data->nbDecEnds[lineNode2] == 2 && data->nbUsedNeighs[lineNode2] != lineG->d[lineNode2]) {
+      return false;
+    }
   }
 
   return true;
@@ -356,6 +338,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   ALLOC0(data.nbDecEnds, lineG->n);
   ALLOC(data.linesEnds, lineG->n);
   ALLOC(data.halfExamined, lineG->n);
+  ALLOC0(data.nbUsedNeighs, lineG->n);
   data.bfsInfo->clean = 1;
 
   // pour plus de simplicité, on alloue tous les tableaux d'un coup
@@ -386,6 +369,7 @@ let_it_free:
   free(data.nbDecEnds);
   free(data.linesEnds);
   free(data.halfExamined);
+  free(data.nbUsedNeighs);
   free_param_bfs(data.bfsInfo);
 
   return rootG;

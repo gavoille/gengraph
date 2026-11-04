@@ -65,5 +65,25 @@ int main(void)
   }
 
 
+  for (int i = 0; i < 40; ++i) {
+    Run("random", "8", ".3", "-dup", "-op", "iligra", "-dup", "-op", "line-graph");
+    assert(QSTACK.cur == 2);
+
+    query * Q1 = QSTACK.stack[0], // random
+      * Q2 = QSTACK.stack[1], // -op iligra
+      * Q3 = QSTACK.stack[2]; // -op line-graph
+
+    QueryInit(Q2);
+
+    if (Q2->n > 0) {
+      QueryInit(Q1);
+      QueryInit(Q3);
+      EnsureIsomorphic(Q1, Q3);
+    }
+
+    ClearStacks();
+  }
+
+
   DeinitTest();
 }
