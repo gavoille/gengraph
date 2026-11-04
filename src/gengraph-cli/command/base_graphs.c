@@ -567,7 +567,7 @@ command_config const BASE_GRAPHS[] = {
   QUERY_CONFIG(
     ("banana"),
     banana,
-    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 0, 31)),
+    CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 31)),
     CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),
   ),
   QUERY_CONFIG(("moser"), moser),
