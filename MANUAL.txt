@@ -2367,6 +2367,18 @@ OPTIONS
 
             Taille du graphe, c'est-à-dire son nombre m d'arêtes.
 
+....     ``-prop loop-v``
+
+            Nombre de sommets ayant au moins une boucle. Cette option
+            n'active pas [[``-loop``]] automatiquement et ignore
+            [[``-fast``]].
+
+....     ``-prop multi-e``
+
+            Nombre de multi-arêtes. Les arêtes reliant un même couple de
+            sommets sont une multi-arête lorsqu'elles sont au moins
+            deux.
+
 ....     ``-prop cc``
 
             Nombre de composantes connexes du graphe. Voir aussi
@@ -2466,8 +2478,8 @@ OPTIONS
          exemple : ``[[-test random]] ? .``.
 
          Les tests listés ci-dessous peuvent également être utilisés
-         avec les options [[``-filter``]], [[``-extract``]],
-         [[``-extract-all``]] et [[``}while``]].
+         avec les options [[``-test-ret``]], [[``-filter``]],
+         [[``-extract``]], [[``-extract-all``]] et [[``}while``]].
 
          Certains tests absorbent le graphe se trouvant au sommet de la
          pile afin de l'utiliser comme paramètre. La description du test
@@ -2476,10 +2488,6 @@ OPTIONS
 
          Il est possible d'imbriquer des blocs de contrôle dans les
          tests : voir [[CONTRÔLE DU FLUX DE COMMANDES]].
-
-         Si la dernière commande exécutée est ``-test`` et que le
-         résultat du test est ``no``, le programme GenGraph renverra la
-         valeur 1 au lieu de 0.
 
          Certaines options permettent de tester si une valeur, notamment
          d'une propriété de l'option [[``-prop``]], se trouve dans un
@@ -2752,6 +2760,14 @@ OPTIONS
             rapidement qu'avec [[``-test has-minor``]]) les graphes sans
             mineur K₄. Voir aussi [[``-prop tw``]] et [[``-check tw``]].
 
+....  ``-test-ret <test> .``
+
+         Cette commande permet d'influencer la valeur de retour du
+         programme. Si le résultat du dernier test exécuté par
+         ``-test-ret`` est faux, le programme renverra 1 au lieu de 0.
+         S'il n'y a pas de graphe sur la pile, le résultat du test est
+         systématiquement faux.
+
 ....  ``-weights <mode>``
 ....  -weights [default|unif|geom|rand01|randm11|file <fichier>] ....
 
@@ -2977,14 +2993,6 @@ OPTIONS
          Les formats ``matrix`` et ``smatrix`` ignorent l'option
          [[``-fast``]]. Un ``+`` dans la sortie signifie qu'il y a plus
          de 9 arêtes parallèles entre deux sommets.
-
-....  ``-xy-as-default``
-
-         Sauvegarde les réglages [[``-xy``]] du graphe au sommet de la
-         pile afin de les appliquer automatiquement à toute nouvelle
-         requête. Les paramètres prédéfinis de certains graphes restent
-         cependant prioritaires. [[``-xy none``]] permet toujours de
-         revenir à un graphe non géométrique.
 
 ....  ``-vcolor <mode> [<paramètre>]...``
 

@@ -30,10 +30,6 @@ typedef struct {
 
 extern args_data ARGS;
 
-typedef struct query_xy query_xy;
-
-extern query_xy * default_xy;
-
 
 void RemoveGroupsAfterStack(void);
 void ParseArgs(int begin, int end);

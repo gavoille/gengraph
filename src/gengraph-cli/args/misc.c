@@ -103,6 +103,11 @@ static void PrintStack(bool tree)
 
 
 static void PrintVisualVertexPosition(query * Q, int v)
+/*
+  Affiche dans la console un rendu visuel de la position en 2D du
+  sommet v de Q. Un cadre est affiché, avec un « x » gras à l'intérieur.
+  Le cadre fait 40×16 cases au maximum, un ratio étant appliqué.
+*/
 {
   double const boxW = Q->xy->bbox.xMax - Q->xy->bbox.xMin,
     boxH = Q->xy->bbox.yMax - Q->xy->bbox.yMin;
@@ -334,13 +339,6 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-main-seed")) {
     NextArg("s", "%" SCNu64, &FORMAT.mainSeed);
     pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
-  } else if (ARG_EQ("-xy-as-default")) {
-    query * Q = GetLastQNonInit(false);
-    free_query_xy(default_xy);
-    default_xy = NULL;
-    if (Q->xy != NULL) {
-      default_xy = clone_query_xy(Q->xy,0);
-    }
   } else if (ARG_EQ("-weights")) {
     CHECK.iwMode = index_of_str(NextArg("mode"), {
         [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
@@ -386,9 +384,18 @@ bool ParseAlgoOptions(void)
         printf("[%d] ", Q->id);
       }
       bool result = test->fqtest(Q, test);
-      SETT.falseRetVal = !result;
       printf("%s: %s\n", GetTestName(test).s, result ? "yes" : "no");
       free_test(test);
+    }
+  } else if (ARG_EQ("-test-ret")) {
+    qtest_t * test = ParseTestArgs(false);
+    if (test != NULL) {
+      if (QSTACK.cur < 0) {
+        SETT.falseRetVal = true;
+      } else {
+        query * Q = QSTACK.stack[QSTACK.cur];
+        SETT.falseRetVal = !test->fqtest(Q, test);
+      }
     }
   } else {
     return false;

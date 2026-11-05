@@ -6,8 +6,6 @@
 
 args_data ARGS = {};
 
-query_xy * default_xy = NULL;
-
 
 void RemoveGroupsAfterStack(void)
 /*
@@ -124,7 +122,6 @@ void ParseArgs(int begin, int end)
     if (ARGS.stop) {
       break;
     }
-    SETT.falseRetVal = false;
     if (CheckHelp(0)) {
     } else if (ARG_EQ("-op")) { // opération
       UseQuery(ParseOperationArgs(), true);

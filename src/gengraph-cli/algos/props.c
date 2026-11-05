@@ -65,6 +65,55 @@ static int qprop_size(query * Q)
 { return CountQueryEdges(Q); }
 
 
+static int qprop_loop_v(query * Q)
+{
+  QueryInit(Q);
+  int result = 0;
+  for (int i = 0; i < Q->n; ++i) {
+    if (QueryAdj(Q, i, i) > 0) {
+      ++result;
+    }
+  }
+  return result;
+}
+
+
+static int qprop_multi_e(query * Q)
+{
+  QueryInit(Q);
+  int result = 0;
+  if (Q->fast) {
+    NALLOC0(int, counts, Q->n);
+    for (int i = 0; i < Q->n; ++i) {
+      QueryList(Q, i);
+      for (int a = 0; a < Q->d; ++a) {
+        int j = Q->L[a];
+        if (Q->directed || i <= j) {
+          ++counts[j];
+          if (counts[j] == 2) {
+            ++result;
+          }
+        }
+      }
+      for (int a = 0; a < Q->d; ++a) {
+        counts[Q->L[a]] = 0;
+      }
+      free(Q->L);
+    }
+    free(counts);
+  } else {
+    for (int i = 0; i < Q->n; ++i) {
+      for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {
+        if (QueryAdj(Q, i, j) > 1) {
+          ++result;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+
 static int qprop_cc(query * Q)
 {
   MakeQueryStored(Q);
@@ -206,10 +255,12 @@ qprop_t const QPROPS[] = {
   { "grp-size", &qprop_grp_size },
   { "cl-grp-size", &qprop_cl_grp_size },
   { "order", &qprop_order },
-  { "size", &qprop_size },
-  { "cc", &qprop_cc },
   { "vertices", &qprop_order },
+  { "size", &qprop_size },
   { "edges", &qprop_size },
+  { "loop-v", &qprop_loop_v },
+  { "multi-e", &qprop_multi_e },
+  { "cc", &qprop_cc },
   { "degmin", &qprop_degmin },
   { "degmax", &qprop_degmax },
   { "radius", &qprop_radius },
