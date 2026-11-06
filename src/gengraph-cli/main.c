@@ -21,7 +21,7 @@
   #include <cwx/cwx.h>
 #endif
 
-#ifdef _POSIX_C_SOURCE
+#ifdef _POSIX_VERSION
   #include <signal.h>
 #endif
 
@@ -78,7 +78,7 @@ static void FreeSettings(void)
   InitLibraries();
   InitCLILibraries();
 
-  #ifdef _POSIX_C_SOURCE
+  #ifdef _POSIX_VERSION
     struct sigaction ignSigAct = { .sa_handler = SIG_IGN };
     sigemptyset(&ignSigAct.sa_mask);
     sigaction(SIGPIPE, &ignSigAct, NULL); // évite que le programme s'arrête après une demande d'aide

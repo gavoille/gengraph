@@ -2,7 +2,7 @@
 
 #include <stdlib.h>
 
-#ifdef _POSIX_C_SOURCE
+#ifdef _POSIX_VERSION
    #include <sys/ioctl.h>
 #endif
 
@@ -49,7 +49,7 @@ static DelimsStack delimsStack = {};
 
 void Clihe_updateWinSize(int fd)
 {
-#ifdef _POSIX_C_SOURCE
+#ifdef _POSIX_VERSION
    char const * nbColsStr = getenv("COLUMNS"), * nbRowsStr = getenv("LINES");
    if (nbColsStr == NULL || nbRowsStr == NULL ||
          (Clihe_winSize.cols = atoi(nbColsStr)) <= 0 || (Clihe_winSize.rows = atoi(nbRowsStr)) <= 0) {

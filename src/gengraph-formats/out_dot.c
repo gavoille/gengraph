@@ -5,7 +5,7 @@
 
 #if defined USE_WX
   #include <cwx/cwx.h>
-#elif defined _POSIX_C_SOURCE
+#elif defined _POSIX_VERSION
   #include <sys/wait.h>
   #include <threads.h>
 #endif
@@ -44,7 +44,7 @@ static double PosAspect(query const * Q)
 #if defined USE_WX
   static cwxProcess * pipeProcess; // processus vers lequel un tube est effectué
   static cwxThread * transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
-#elif defined _POSIX_C_SOURCE
+#elif defined _POSIX_VERSION
   static pid_t pipeChildPid; // ID du processus vers lequel un tube est effectué
   static thrd_t transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 #endif
@@ -98,7 +98,7 @@ static HM_OStream * PipeDot(HM_OStream * stream)
     transferThread = cwxThread_create(&TransferInToOut, streams);
     return cwxProcess_getOutputStream(pipeProcess);
 
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     int pipeFd1[2], pipeFd2[2];
     pipe(pipeFd1);
     pipe(pipeFd2);
@@ -164,7 +164,7 @@ static void ClosePipe(HM_OStream * stream)
   int wstatus = 0;
   #if defined USE_WX
     //wstatus = cwxProcess_waitForTermination(pipeProcess); // malheureusement, pour l'instant, cela bloque le programme
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     waitpid(pipeChildPid, &wstatus, 0); // récupère la valeur de retour
   #endif
   if (wstatus != 0) {
@@ -173,7 +173,7 @@ static void ClosePipe(HM_OStream * stream)
 
   #if defined USE_WX
     cwxThread_join(transferThread);
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
   #endif
 }

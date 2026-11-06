@@ -349,7 +349,7 @@ static Widget appendChildTextCtrl(wxWindow * parent, cwxChild desc)
 
 static Widget appendChildWebView(wxWindow * parent, cwxChild desc)
 {
-   #ifdef _POSIX_C_SOURCE
+   #ifdef _POSIX_VERSION
       setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1", true); // Avoids crash on Linux
    #endif
 

@@ -9,7 +9,7 @@
   #include <cwx/cwx.h>
 #endif
 
-#ifdef _POSIX_C_SOURCE
+#ifdef _POSIX_VERSION
   #include <sys/wait.h>
 #endif
 #include <unistd.h>
@@ -53,7 +53,7 @@ static fixed_str Cygpath(char const * path)
   MSYS, l'exécution de cygpath échoue et path est renvoyé tel quel.
 */
 {
-  #ifdef _POSIX_C_SOURCE
+  #ifdef _POSIX_VERSION
     int pipeFd[2];
     pipe(pipeFd);
     if (fork() == 0) {
@@ -108,7 +108,7 @@ fixed_str PathToUrl(char const * path)
 }
 
 
-#ifdef _POSIX_C_SOURCE
+#ifdef _POSIX_VERSION
   static pid_t lessPid = -1;
   static int stdoutCopy = -1;
 #endif
@@ -120,7 +120,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 */
 {
   (void)nbOpenFiles; (void)openFiles;
-  #ifdef _POSIX_C_SOURCE
+  #ifdef _POSIX_VERSION
     Clihe_updateWinSize(STDOUT_FILENO);
     lessPid = getpid();
     int pipeFd[2];
@@ -156,7 +156,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
 static void GetStdoutBack(void)
 {
   fflush(stdout);
-  #ifdef _POSIX_C_SOURCE
+  #ifdef _POSIX_VERSION
     if (stdoutCopy >= 0) {
       dup2(stdoutCopy, STDOUT_FILENO);
       close(stdoutCopy);

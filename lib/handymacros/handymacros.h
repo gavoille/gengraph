@@ -15,6 +15,10 @@
 #include <string.h>
 #include <assert.h>
 
+#if defined __unix__ || (defined __APPLE__ && defined __MACH__)
+   #include <unistd.h>
+#endif
+
 
 #ifndef __cplusplus
    #define ARRAY(type, ...) (type[])__VA_ARGS__

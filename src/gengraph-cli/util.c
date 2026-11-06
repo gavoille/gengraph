@@ -41,7 +41,7 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path)
   #if defined USE_WX
     #if defined _WIN32
       #define REDIR_NULL " 2> nul"
-    #elif defined _POSIX_C_SOURCE
+    #elif defined _POSIX_VERSION
       #define REDIR_NULL " 2> /dev/null"
     #else
       #define REDIR_NULL ""
@@ -64,7 +64,7 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path)
     }
     return success ? 0 : 1;
 
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     if (fork() <= 0) {
       if (dflOpener != NULL) {
         execlp(dflOpener, dflOpener, path, NULL);
@@ -132,7 +132,7 @@ char const * TopChrono(int i)
     int64_t now = cwxGetUTCTimeMillis();
     int err = 0;
 
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     static struct timespec prev[NB_CHRONO];
 
     struct timespec now;
@@ -155,7 +155,7 @@ char const * TopChrono(int i)
   // t=temps en ms écoulé depuis le dernier appel à TopChrono(i)
   #if defined USE_WX
     int64_t t = now - prev[i];
-  #elif defined _POSIX_C_SOURCE
+  #elif defined _POSIX_VERSION
     int64_t t = (int64_t)(now.tv_sec - prev[i].tv_sec) * 1000 + (now.tv_nsec - prev[i].tv_nsec) / 1000000;
   #else
     int64_t t = ((int64_t)now - prev[i]) * 1000 / CLOCKS_PER_SEC;
@@ -205,7 +205,7 @@ void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {
   uint64_t mask = SETT.seedBits >= 64 ? (uint64_t)-1 : ((uint64_t)1 << SETT.seedBits) - 1; // masque des bits à conserver dans la graine
-  #ifdef _POSIX_C_SOURCE
+  #ifdef _POSIX_VERSION
     FORMAT.mainSeed = (uint64_t)arc4random() << 32 | arc4random(); // initialisation vraiment aléatoire
   #else
     srand(time(NULL));
