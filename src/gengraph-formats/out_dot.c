@@ -7,7 +7,7 @@
   #include <cwx/cwx.h>
 #elif defined _POSIX_VERSION
   #include <sys/wait.h>
-  #include <threads.h>
+  #include <pthread.h>
 #endif
 #include <unistd.h>
 
@@ -46,7 +46,7 @@ static double PosAspect(query const * Q)
   static cwxThread * transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 #elif defined _POSIX_VERSION
   static pid_t pipeChildPid; // ID du processus vers lequel un tube est effectué
-  static thrd_t transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
+  static pthread_t transferThread; // processus léger de transfert de la sortie de dot vers un vrai fichier
 #endif
 
 typedef struct { // deux flux pour écrire dans out ce qui est lu de in
@@ -54,7 +54,7 @@ typedef struct { // deux flux pour écrire dans out ce qui est lu de in
   HM_OStream * out;
 } transfer_streams_t;
 
-static int TransferInToOut(void * arg)
+static void * TransferInToOut(void * arg)
 /*
   Écrit dans le second champ (out) tout ce que contient le premier (in).
   Cela permet d'écrire la sortie du programme dot dans le fichier de
@@ -73,7 +73,7 @@ static int TransferInToOut(void * arg)
   hm_i_close(streams->in);
   hm_o_close(streams->out);
   free(streams);
-  return EXIT_SUCCESS;
+  return NULL;
 }
 
 static HM_OStream * PipeDot(HM_OStream * stream)
@@ -115,7 +115,7 @@ static HM_OStream * PipeDot(HM_OStream * stream)
 
       FILE * graphvizInput = fdopen(pipeFd2[0], "rb");
       NALLOCO(transfer_streams_t, streams, { .in = hm_use_i_file(graphvizInput), .out = stream });
-      thrd_create(&transferThread, &TransferInToOut, streams);
+      pthread_create(&transferThread, NULL, &TransferInToOut, streams);
 
       FILE * intermediaryFile = fdopen(pipeFd1[1], "wb");
       return hm_use_o_file(intermediaryFile);
@@ -174,7 +174,7 @@ static void ClosePipe(HM_OStream * stream)
   #if defined USE_WX
     cwxThread_join(transferThread);
   #elif defined _POSIX_VERSION
-    thrd_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
+    pthread_join(transferThread, NULL); // attend la fin du processus léger faisant le transfert
   #endif
 }
 
