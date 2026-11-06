@@ -6,12 +6,12 @@
 
 
 struct cwxThread {
-   std::future<int> * future;
+   std::future<void *> * future;
 };
 
 DefFunc(cwxThread_create)
 {
-   std::future<int> * future = new std::future<int>;
+   std::future<void *> * future = new std::future<void *>;
    try {
       *future = std::async(arg.func, arg.arg);
    } catch (...) {

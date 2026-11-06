@@ -7,8 +7,8 @@
 
 Struct(cwxThread);
 
-DeclFunc(cwxThread *, cwxThread_create, (int (* func)(void * arg); void * arg));
-DeclFunc(bool, cwxThread_join, (cwxThread * thread; int * ret));
+DeclFunc(cwxThread *, cwxThread_create, (void * (* func)(void * arg); void * arg));
+DeclFunc(bool, cwxThread_join, (cwxThread * thread; void * * ret));
 
 #define cwxThread_create(func, ...) call_func(cwxThread_create, (func, __VA_ARGS__))
 #define cwxThread_join(thread, ...) call_func(cwxThread_join, (thread, __VA_ARGS__))
