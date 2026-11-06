@@ -3,4 +3,4 @@
 -Wwrite-strings
 -Wcast-qual
 -Wno-missing-field-initializers
--std=gnu23
+-std=gnu11

@@ -44,10 +44,11 @@ make gui -j9 USE_WX=1
 _build/gengraph-gui
 ```
 
+To get GNU Readline features for the shell, if you have an enough recent
+version of it, compile GenGraph with `USE_READLINE=1`.
+
 `USE_WX=1` may also be specified for the GenGraph main program
 compilation, to use wxWidgets instead of POSIX (useful on Windows).
-
-If you do not have GNU Readline, add `USE_READLINE=0`.
 
 ### Dependencies
 

@@ -116,7 +116,7 @@ Clihe_ParserBuf Clihe_format(char const * text)
    Clihe_ParserBuf inBuf = format(text), outBuf;
    int pos = sprintDelimsStack(outBuf.s);
    bool hasLF = CliheP_trimLF(inBuf.s);
-   snprintf(outBuf.s + pos, array_len(outBuf.s) - pos - 1, "%s\33[0m%s", inBuf.s, hasLF ? "\n" : "");
+   snprintf(outBuf.s + pos, array_len(outBuf.s) - pos, "%s\33[0m%s", inBuf.s, hasLF ? "\n" : "");
    return outBuf;
 }
 

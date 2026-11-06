@@ -8,4 +8,4 @@
 -Wcast-qual
 -Wno-unused-local-typedefs
 -Wno-missing-field-initializers
--std=gnu23
+-std=gnu11
