@@ -165,13 +165,14 @@ The Command API is a module of GenGraph CLI used to describe the
 parameters of commands. It is currently used for queries (graphs and
 operations), algorithms (`-check` and `-test`) and positioning features.
 The API offers a normalized set of parameters that can be used by the
-various commands, e.g. an array of integers, an array of queries, a
-selector of integers, etc.
+various commands, e.g. an integer, a string, an array of queries, a
+selector of integers, a list of parameters, etc.
 
 Thanks to the description of your command (done with macros), in the
-`command_config` structure, the module will get the required values. It
-can get them with several ways: either randomly or from command line. If
-you define new functions, you have to manage these two ways. Then it has
+`command_config` structure, the module will get the required values for
+the command when it is invoked. It can get them with several ways:
+either randomly or from command line. If you define new parameter
+functions, you have to manage these two ways. With the values, it fills
 a `command_data` structure, which will be converted to the correct
 structure (with the help of a simple specialized function): `query`,
 `check_info`, `qtest_t`, etc.
