@@ -972,7 +972,8 @@ HISTORIQUE
          interactif ou d'exécuter un script.
 
          Graphes :
-         - Nouveaux graphes : ``''pascal-triangle''``, ``''dag''``.
+         - Nouveaux graphes : ``''pascal-triangle''``, ``''dag''``,
+           ``''cuniv''``.
          - Le manuel distingue maintenant entre les graphes composés non
            orientés et les graphes composés orientés.
          - Le quatrième argument de ``''ringarytree''`` devient une

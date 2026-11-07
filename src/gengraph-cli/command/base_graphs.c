@@ -845,6 +845,12 @@ command_config const BASE_GRAPHS[] = {
     CP_STRING("u", "i"),
     CP_STRING("v", "i + 1"),
   ),
+  QUERY_CONFIG(
+    ("cuniv"),
+    cuniv,
+    CP_STRING("P", "011"),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 0, 7)),
+  ),
 
   // Graphes orientés
   QUERY_CONFIG(

@@ -5014,13 +5014,18 @@ GRAPHES
          négative est complètement ignorée. L'arête est également
          ignorée si l'une des gardes n'est pas satisfaite.
 
-         Ex : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] ''-op union-d'' \
-                ''for-graph'' i 0 $k 1 j i $k 1 . . "(i*$k)+j" "((j+1)*$k)+i" \
-                ''-op union'' [[-fast]] [[-label]] -1 [[-visu]]
+         Ex1 : gengraph ''for-graph'' i 0 $k 1 j i+1 $k 1 . . i j [[-fast]] [[-visu]]
+
+         Cet exemple permet d'obtenir une clique de taille ``$k``, ``k``
+         étant une variable du shell.
+
+         Ex2 : gengraph [[\[]] [[{]] ''clique'' $k [[}times]] $((k+1)) [[\]]] ''-op union-d'' \
+                 ''for-graph'' i 0 $k 1 j i $k 1 . . "(i*$k)+j" "((j+1)*$k)+i" \
+                 ''-op union'' -fast [[-label]] -1 -visu
 
          Cet exemple permet d'obtenir ``$k``+1 cliques de taille ``$k``,
          dont chaque sommet est adjacent à un seul sommet d'une des
-         autres cliques. ``k`` ci-dessus est une variable du shell.
+         autres cliques.
 
          L'analyseur d'expressions et de gardes est le même que pour
          ``''calls-tree''`` et a donc les mêmes fonctionnalités et
@@ -5033,6 +5038,20 @@ GRAPHES
 
          Ce graphe passe en état stocké à partir du moment où on tente
          de le lire autrement qu'arête par arête.
+
+....  ``''cuniv'' P k``
+
+         Motif de cycles de longueur 6 où chaque cycle partage deux
+         arêtes avec le précédent et où les sommets sont automatiquement
+         positionnés en briques. ``P`` est un mot binaire, et le nombre
+         de cycles est |``P``|×``k``, c'est-à-dire qu'il y a une lettre
+         du mot pour chaque cycle et que le motif est répété ``k`` fois.
+         Si la lettre d'un cycle est 1 plutôt que 0, une corde avec un
+         sommet central est ajoutée au cycle, allant de son sommet en
+         haut à gauche à celui en bas à droite, formant ainsi deux
+         cycles de taille 5.
+
+         Ex : ''cuniv'' 011 2 [[-visu]]
 
    GRAPHES DE BASE ORIENTÉS
 

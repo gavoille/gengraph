@@ -106,7 +106,8 @@ query_methods
   rlt,
   mikado,
   caterpillar,
-  for_graph;
+  for_graph,
+  cuniv;
 
 
 // Graphes orientés

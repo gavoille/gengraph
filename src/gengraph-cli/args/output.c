@@ -121,6 +121,8 @@ bool ParseOutputSettingsOptions(void)
       VIEW.zero = enable;
     } else if (ARG_EQ("border")) {
       VIEW.border = enable;
+    } else {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
     }
 
   } else if (ARG_EQ("-format")) {
