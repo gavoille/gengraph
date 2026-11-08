@@ -3676,7 +3676,7 @@ GRAPHES
          comme dans l'exemple ci-après.
 
          Ex : gengraph ''polygon'' 20 [[-dot filter]] circo [[-visu]]
-              gengraph ''td-delaunay'' 20 -xy convex2 -visu
+              gengraph ''td-delaunay'' 20 [[-xy convex2]] -visu
 
 ....  ``''planar'' n f d``
 
@@ -4730,6 +4730,29 @@ GRAPHES
          fait, ce n'est pas tout à fait le graphe Yao_k, pour cela il
          faudrait que u soit le centre du polygone (c'est-à-dire du
          cercle).
+
+....  ``''td-delaunay'' n``
+
+         Triangulation de Delaunay de ``n`` points aléatoires, utilisant
+         la distance triangulaire. C'est un graphe géométrique.
+         L’algorithme utilisé est celui de Bowyer‑Watson ; sa complexité
+         moyenne est O(n log n) et sa complexité mémoire O(n²) (matrice
+         d'adjacence).
+
+         Le résultat est une triangulation planaire, connexe, qui
+         vérifie la propriété du **cercle vide** : pour tout triangle,
+         aucun autre point ne se trouve à l’intérieur du cercle
+         circonscrit. Les sommets du bord ont un degré au moins égal à 3
+         (sauf pour les très petites valeurs de ``n``).
+
+         Remarque : si tous les points sont exactement sur un même
+         cercle (du fait de [[``-xy circle``]] ou [[``-xy cycle``]]),
+         l’algorithme ne produit pas une triangulation correcte (des
+         arêtes peuvent se croiser). Pour obtenir un résultat valide,
+         ajoutez une très faible perturbation aléatoire avec l’option
+         [[``-xy noise``]].
+
+         Ex : gengraph ''td-delaunay'' 30 -xy circle -xy noise 0.001 0.5 [[-visu]]
 
 ....  ``''pat'' p q r``
 
@@ -5854,7 +5877,7 @@ GRAPHES
          [[``-norm``]]). Ce graphe est une forêt couvrante du graphe
          ``''rng''`` de degré au plus 6 (si la norme est ``L2``).
 
-....  ``''td-delaunay'' n`` ((= ``''thetagone'' n 3 3 1``))
+....  ``''td-delaunay-theta'' n`` ((= ``''thetagone'' n 3 3 1``))
 
          Triangulation de Delaunay utilisant la distance triangulaire
          (TD=Triangular Distance). Ce n'est malheureusement pas toujours
@@ -5864,7 +5887,7 @@ GRAPHES
          par défaut). Ce graphe a un étirement de 2 par rapport à la
          distance euclidienne entre deux sommets du graphe. Ce graphe,
          introduit par Chew en 1986, est le même que le graphe
-         « demi-theta_6 », qui est un « theta-graph » utilisant 3 des 6
+         « demi-theta_6 », qui est un « theta-graph » utilisant 3 des 6
          cônes. La dissymétrie qui peut apparaître entre les bords droit
          et gauche du dessin est liée au fait que chaque sommet n'a
          qu'une seule bissectrice de cône dirigée vers la droite, alors

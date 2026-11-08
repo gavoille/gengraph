@@ -975,6 +975,9 @@ HISTORIQUE
          Graphes :
          - Nouveaux graphes : ``''pascal-triangle''``, ``''dag''``,
            ``''cuniv''``.
+         - Un nouveau graphe ``''td-delaunay''`` vient offrir une vraie
+           triangulation de Delaunay, l'ancienne étant renommée en
+           ``''td-delaunay-theta''``.
          - Le manuel distingue maintenant entre les graphes composés non
            orientés et les graphes composés orientés.
          - Le quatrième argument de ``''ringarytree''`` devient une

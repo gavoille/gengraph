@@ -82,6 +82,7 @@ query_methods
   linial, linialc,
   gpstar, pstar, pancake, bpancake,
   gabriel, sgabriel,
+  td_delaunay,
   mst,
   pat,
   linegraph,

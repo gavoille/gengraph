@@ -669,6 +669,12 @@ command_config const BASE_GRAPHS[] = {
     CP_XY_DFL(),
   ),
   QUERY_CONFIG(
+    ("td-delaunay"),
+    td_delaunay,
+    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
+    CP_XY_DFL(),
+  ),
+  QUERY_CONFIG(
     ("pat"),
     pat,
     CP_INT("p", CC_INT_BOUNDS(0, INT_MAX, 0, 11)),

@@ -814,7 +814,7 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_XY_DFL(),
   ),
   QUERY_CONFIG(
-    ("td-delaunay"),
+    ("td-delaunay-theta"),
     thetagone,
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
     CP_CONST_INTS(3, 3),
