@@ -70,13 +70,14 @@ query_methods
 
 // Graphes non orientés
 query_methods
-  prime, paley, mycielski, ring, cage, gear, crown,
-  halfgraph, sumgraph, parachute, chess, klein, rplg, butterfly,
-  barbell, shuffle, thetagone, udg, hanoi, banana, flower_snark, biggs,
-  permutation, sat, gpetersen, antiprism, deltohedron, helm, haar,
-  turan, kneser, rig, kout, expander, margulis,
+  prime, paley, mycielski, ring, crown, halfgraph, sumgraph, parachute,
+  chess, klein, rplg, butterfly, barbell, shuffle, thetagone, udg,
+  hanoi, banana, flower_snark, biggs, permutation, sat, gpetersen,
+  antiprism, deltohedron, helm, haar, turan, kneser, rig, kout,
+  expander, margulis,
   alkane,
   grid, clebsch,
+  cage, gear,
   ggosset, schlafli,
   linial, linialc,
   gpstar, pstar, pancake, bpancake,
