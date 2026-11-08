@@ -220,8 +220,8 @@ static void XY_Perm(query * Q, query_xy_command * xyCmd)
 
 static void XY_Mesh(query * Q, query_xy_command * xyCmd)
 /*
-  On construit le point en remplissant les bords successifs, donc selon
-  un L à partir du point (0,0).
+  Disposition sur un filet en remplissant les bords successifs, donc
+  selon un L à partir du point (0,0).
 */
 {
   (void)xyCmd;
@@ -240,7 +240,7 @@ static void XY_Mesh(query * Q, query_xy_command * xyCmd)
 
 static void XY_MeshX(query * Q, query_xy_command * xyCmd)
 /*
-  Disposition sur une grille de largeur width (et de hauteur
+  Disposition sur un filet de largeur width (et de hauteur
   indéterminée).
 */
 {
@@ -254,7 +254,7 @@ static void XY_MeshX(query * Q, query_xy_command * xyCmd)
 
 static void XY_MeshY(query * Q, query_xy_command * xyCmd)
 /*
-  Disposition sur une grille de hauteur width (et de largeur
+  Disposition sur un filet de hauteur width (et de largeur
   indéterminée).
 */
 {
@@ -263,6 +263,49 @@ static void XY_MeshY(query * Q, query_xy_command * xyCmd)
   for (int i = 0; i < Q->n; ++i) {
     Q->xy->pos[i].x = (int)(i / width); // conversion sans effet pour éviter un avertissement
     Q->xy->pos[i].y = i % width;
+  }
+}
+
+
+static void XY_Grid(query * Q, query_xy_command * xyCmd)
+/* Disposition sur une grille multidimensionnelle. */
+{
+  int const nDims = xyCmd->param.i[0];
+  int const * dims = xyCmd->param.i + 1;
+
+  // vecteurs de décalage pour les dimensions supplémentaires (k >= 3),
+  // choisis pour être linéairement indépendants et éviter toute superposition
+  double const shifts[][3] = {
+    {  .3,  .1,  .0 },  // k = 3
+    { -.1,  .3,  .1 },  // k = 4
+    {  .2, -.2,  .3 },  // k = 5
+    { -.3, -.1,  .2 },  // k = 6
+    {  .1, -.3, -.1 },  // k = 7
+    { -.2,  .2, -.3 },  // k = 8
+    // … à compléter jusqu'à DIMAX si nécessaire
+  };
+
+  for (int i = 0; i < Q->n; ++i) {
+    int remaining = i;
+    point p = {};
+    for (int k = 0; k < nDims; ++k) {
+      int b = dims[k];
+      int coord = remaining % b;
+      remaining /= b;
+      if (k < Q->xy->dim) {
+        p.pos[k] = coord;
+      } else if (k - Q->xy->dim < (int)array_len(shifts)) {
+        // ajoute un décalage proportionnel à la coordonnée
+        for (int d = 0; d < Q->xy->dim; ++d) {
+          p.pos[d] += coord * shifts[k - Q->xy->dim][d];
+        }
+      } else {
+        // on ignore les dimensions supplémentaires (elles seront
+        // projetées orthogonalement, avec superpositions éventuelles)
+        break;
+      }
+    }
+    Q->xy->pos[i] = p;
   }
 }
 
@@ -915,6 +958,7 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_MESH] = XY_Mesh,
   [XY_MESH_X] = XY_MeshX,
   [XY_MESH_Y] = XY_MeshY,
+  [XY_GRID] = XY_Grid,
   [XY_HEXA_X] = XY_HexaX,
   [XY_HEXA_Y] = XY_HexaY,
   [XY_BRICKS_X] = XY_BricksX,

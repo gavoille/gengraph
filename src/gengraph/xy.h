@@ -86,12 +86,13 @@ enum {
   XY_SEED,     // points selon une loi en puissance
   XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
   XY_MESH,     // points sur une grille carrée au maximum
-  XY_MESH_X,   // points sur une grille avec xy->width colonnes
-  XY_MESH_Y,   // points sur une grille avec xy->width lignes
-  XY_HEXA_X,   // points sur une grille d'hexagones, xy->width par ligne
-  XY_HEXA_Y,   // points sur une grille d'hexagones, xy->width par colonne
-  XY_BRICKS_X, // points sur un mur de briques avec xy->width colonnes
-  XY_BRICKS_Y, // points sur un mur de briques avec xy->width lignes
+  XY_MESH_X,   // points sur une grille avec nombre de colonnes donné
+  XY_MESH_Y,   // points sur une grille avec nombre de lignes donné
+  XY_GRID,     // points sur une grille multidimensionnelle
+  XY_HEXA_X,   // points sur une grille d'hexagones, nombre de colonnes donné
+  XY_HEXA_Y,   // points sur une grille d'hexagones, nombre de lignes donné
+  XY_BRICKS_X, // points sur un mur de briques avec nombre de colonnes donné
+  XY_BRICKS_Y, // points sur un mur de briques avec nombre de lignes donné
   XY_CYCLE,    // points réguliers sur un cercle de rayon 1
   XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
   XY_DISK,     // points dans le disque unité triés selon l'angle
@@ -100,7 +101,7 @@ enum {
   XY_SURFACE,  // comme XY_POLYGON mais avec une signature de surface
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
-  XY_BALL,   // points aléatoires uniformément dans la boule unité
+  XY_BALL,     // points aléatoires uniformément dans la boule unité
   XY_TREE,     // points organisés pour afficher agréablement un arbre
   XY_FUNC,     // coordonnées données par deux fonctions
   XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)

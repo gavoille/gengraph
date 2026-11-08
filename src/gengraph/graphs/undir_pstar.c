@@ -9,25 +9,18 @@ int gpstar(query* Q)
 */
 {
   int const n=Q->param.i[0];
-  int k,u;
 
   switch(Q->code){
 
-  case QUERY_NAME:{
-    int (*rep)[n]=Q->data;
-    if(n<10) name_vector(Q->name,rep[Q->i],n,"","",1,"%d");
-    else name_vector(Q->name,rep[Q->i],n,",","()",1,"%d");
-    return 0;
-  }
-
   case QUERY_INIT:{
     if(n<=0) RET_n(0);
-    for(Q->n=1,k=2;k<=n;k++) Q->n *= k;
+    Q->n=1;
+    for(int k=2;k<=n;k++) Q->n *= k;
     NALLOC2B(int,rep,Q->n,n); // ici Q->n>0
     NALLOCZ(int,P,n,_i); // initialise P
     // génère toutes les permutations
-    for(u=0;u<Q->n;u++){
-      for(k=0;k<n;k++) rep[u][k]=P[k]+1; // copie P dans rep
+    for(int u=0;u<Q->n;u++){
+      for(int k=0;k<n;k++) rep[u][k]=P[k]+1; // copie P dans rep
       NextPermutation(P,n,NULL);
     }
     free(P);
@@ -39,8 +32,16 @@ int gpstar(query* Q)
     int (*rep)[n]=Q->data;
     /* distance de Hamming: on compte les différences entre les
        tableaux rep[i] et rep[j] */
-    for(k=u=0;k<n;k++) u += (rep[Q->i][k]!=rep[Q->j][k]);
+    int u=0;
+    for(int k=0;k<n;k++) u += (rep[Q->i][k]!=rep[Q->j][k])? 1:0;
     RET_a(u==Q->param.i[1]? 1:0);
+  }
+
+  case QUERY_NAME:{
+    int (*rep)[n]=Q->data;
+    if(n<10) name_vector(Q->name,rep[Q->i],n,"","",1,"%d");
+    else name_vector(Q->name,rep[Q->i],n,",","()",1,"%d");
+    return 0;
   }
   }
 
@@ -80,10 +81,6 @@ int pancake(query* Q)
 
   switch(Q->code){
 
-  case QUERY_NAME:
-    name_vector(Q->name,rep[Q->i],Q->param.i[0]," ","",1,(Q->param.i[1]<0)?"%+d":"%d");
-    return 0;
-
   case QUERY_INIT:
     gpstar(Q); // génère les n! permutations
     return 0;
@@ -97,6 +94,10 @@ int pancake(query* Q)
     while((k>=0)&&(rep[Q->i][k]==s*rep[Q->j][z])) k--,z++; // teste le "reversal" signé
     RET_a((k<0)? 1:0); // adjacent si préfixe=reversal
   }
+
+  case QUERY_NAME:
+    name_vector(Q->name,rep[Q->i],Q->param.i[0]," ","",1,(Q->param.i[1]<0)?"%+d":"%d");
+    return 0;
   }
 
   return 1;

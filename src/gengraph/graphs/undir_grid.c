@@ -2,13 +2,10 @@
 #include "../comput/query.h"
 
 
-#define DIMAX 64 // dimension maximum pour un graphe (hypercube, pancake...)
+#define DIMAX 64 // nombre maximum de dimensions d'une grille
 
 
-int grid(query* Q)
-/*
-  Modifie Q->i et Q->j.
-*/
+int grid(query * Q)
 {
   switch (Q->code) {
   case QUERY_INIT: {
@@ -64,7 +61,7 @@ int grid(query* Q)
 }
 
 
-int clebsch(query* Q)
+int clebsch(query * Q)
 {
   struct optim {
     struct rep_optim * rep;

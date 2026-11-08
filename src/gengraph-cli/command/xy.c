@@ -80,6 +80,15 @@ command_config const XY_CONFS[] = {
     CP_INT("y", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
   ),
   XY_CONFIG(
+    ("grid"),
+    XY_GRID,
+    CP_LIST(
+      ("k", CC_INT_BOUNDS_GEN(0, 7)),
+      (CP_INT("n_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 7))),
+      ListValueNameFrom1,
+    ),
+  ),
+  XY_CONFIG(
     ("hexa-x"),
     XY_HEXA_X,
     CP_INT("x", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),

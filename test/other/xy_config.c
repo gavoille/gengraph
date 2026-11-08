@@ -37,7 +37,7 @@ int main(void)
     Q->xy = new_query_xy();
     Q->xy->xyMain = xyCmd;
 
-    int nbBefore = RANDbit(),
+    int nbBefore = randomu(3),
       nbAfter = randomu(4);
     for (int j = 0; j < nbBefore; ++j) {
       command_config const * adjConf = &XY_ADJ_BEFORE[randomu(NB_XY_ADJ_BEFORE)];

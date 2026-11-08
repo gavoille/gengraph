@@ -657,6 +657,17 @@ OPTIONS
             Place les sommets sur une grille de ``x`` colonnes ou ``y``
             lignes.
 
+....     ``-xy grid <n_1> … <n_k> .``
+
+            Place les sommets sur une grille multidimensionnelle. Si le
+            nombre de dimensions dépasse 2 ou la valeur configurée avec
+            [[``-xy-adj dim``]], les autres dimensions sont ajoutées
+            avec un léger décalage, ce qui permet de voir tous les
+            sommets.
+
+            Ex : gengraph ''grid'' 4 5 6 . **-xy grid 4 5 6 .** [[-visu]]
+                 gengraph ''hypercube'' 4 -xy-adj dim 3 **-xy grid 2 2 2 2 .** -visu-as g.wrl
+
 ....     ``-xy hexa-x <x>``
 ....     ``-xy hexa-y <y>``
 
@@ -916,10 +927,10 @@ OPTIONS
             ``d``=3, une troisième coordonnée z est utilisée pour tous
             les sommets. Cette coordonnée vaut zéro avec la plupart des
             options [[``-xy``]], mais prend une autre valeur avec
-            [[``-xy unif``]], [[``-xy load``]] et [[``-xy ball``]].
+            [[``-xy unif``]], [[``-xy load``]], [[``-xy grid``]] et
+            [[``-xy ball``]].
 
             Ex : gengraph ''gabriel'' 30 **-xy-adj dim 3** [[-visu-as]] g.wrl
-                 gengraph ''hypercube'' 4 **-xy-adj dim 3** -visu-as g.wrl
 
             La troisième dimension peut être visionnée avec le format
             VRML, voir [[``-format``]].
