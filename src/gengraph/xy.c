@@ -50,22 +50,17 @@ void free_query_xy(query_xy * xy)
 
 static rectangle BoundingBox(int n, point const pos[n], int dim)
 {
-  if (n <= 0) return (rectangle){0};
-  rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y,
-                     0.0, 0.0 };  // initialise zMin/zMax à 0
-  if (dim >= 3) {
-    bbox.zMin = pos[0].z;
-    bbox.zMax = pos[0].z;
+  rectangle bbox = {};
+  if (n <= 0) {
+    return bbox;
+  }
+  for (int d = 0; d < dim; ++d) {
+    bbox.posMin[d] = bbox.posMax[d] = pos[0].pos[d];
   }
   for (int i = 1; i < n; ++i) {
-    // x...
-    bbox.xMin = min(bbox.xMin, pos[i].x);
-    bbox.xMax = max(bbox.xMax, pos[i].x);
-    bbox.yMin = min(bbox.yMin, pos[i].y);
-    bbox.yMax = max(bbox.yMax, pos[i].y);
-    if (dim >= 3) {
-      bbox.zMin = min(bbox.zMin, pos[i].z);
-      bbox.zMax = max(bbox.zMax, pos[i].z);
+    for (int d = 0; d < dim; ++d) {
+      bbox.posMin[d] = min(bbox.posMin[d], pos[i].pos[d]);
+      bbox.posMax[d] = max(bbox.posMax[d], pos[i].pos[d]);
     }
   }
   return bbox;
@@ -99,7 +94,7 @@ int LoadXY(query_xy* xy, int n)
     }
   }
   for (int i2 = i; i2 < n; ++i2) {
-    xy->pos[i2] = (point){ -1., -1., 0.0 };
+    xy->pos[i2] = make_point(-1., -1., -1.);
   }
   if (f != stdin) fclose(f);
   return i; // i=le nb de valeurs lues
@@ -128,8 +123,8 @@ double TreeXY(query_xy * xy, int vertex, bits_t marks[], double startPos, int de
   }
   if (endPos < startPos) endPos = startPos;
   xy->pos[vertex] = xy->direction == 0 ?
-      (point){ (startPos + endPos) / 2., depth, 0. } :
-      (point){ depth, (startPos + endPos) / 2., 0. };
+      make_point((startPos + endPos) / 2., depth) :
+      make_point(depth, (startPos + endPos) / 2.);
   return endPos;
 }
 
@@ -163,7 +158,9 @@ void InitXY(query* Q)
   *************************************/
 
   REALLOC(xy->pos, Q->n);
-  for (int i = 0; i < Q->n; ++i) xy->pos[i].z = 0.0;
+  for (int i = 0; i < Q->n; ++i) {
+    xy->pos[i].z = 0.;
+  }
 
   switch(xy->type){ // type de génération des points
 
@@ -533,10 +530,10 @@ void InitXY(query* Q)
   }
 
   case XY_SPHERE: {
-    for(i=0;i<Q->n;++i){
+    for (int i = 0; i < Q->n; ++i) {
       double theta = M_2xPI * RAND01_r(rng);
-      double phi = acos(2 * RAND01_r(rng) - 1);
-      double r = pow(RAND01_r(rng), 1./3); // pour uniforme dans la boule
+      double phi = acos(2. * RAND01_r(rng) - 1.);
+      double r = pow(RAND01_r(rng), 1. / 3.); // pour uniforme dans la boule
       xy->pos[i].x = r * sin(phi) * cos(theta);
       xy->pos[i].y = r * sin(phi) * sin(theta);
       xy->pos[i].z = r * cos(phi);
@@ -567,23 +564,16 @@ void InitXY(query* Q)
 
 if(xy->customBox){
   rectangle bbox = BoundingBox(Q->n, xy->pos, xy->dim);
-  double sx = 1.0, sy = 1.0, sz = 1.0;
-  if(Q->n >= 2){
-    sx = (xy->bbox.xMax - xy->bbox.xMin) / (bbox.xMax - bbox.xMin);
-    sy = (xy->bbox.yMax - xy->bbox.yMin) / (bbox.yMax - bbox.yMin);
-    if (xy->dim >= 3) {
-      double denom_z = bbox.zMax - bbox.zMin;
-      if (denom_z != 0.0)
-        sz = (xy->bbox.zMax - xy->bbox.zMin) / denom_z;
-      else
-        sz = 1.0;
+  double scale[XY_DIM_MAX];
+  if (Q->n >= 2) {
+    for (int d = 0; d < xy->dim; ++d) {
+      scale[d] = (xy->bbox.posMax[d] - xy->bbox.posMin[d]) / (bbox.posMax[d] - bbox.posMin[d]);
     }
   }
   for(i=0; i<Q->n; ++i){
-    xy->pos[i].x = sx * (xy->pos[i].x - bbox.xMin) + xy->bbox.xMin;
-    xy->pos[i].y = sy * (xy->pos[i].y - bbox.yMin) + xy->bbox.yMin;
-    if (xy->dim >= 3)
-      xy->pos[i].z = sz * (xy->pos[i].z - bbox.zMin) + xy->bbox.zMin;
+    for (int d = 0; d < xy->dim; ++d) {
+      xy->pos[i].pos[d] = scale[d] * (xy->pos[i].pos[d] - bbox.posMin[d]) + xy->bbox.posMin[d];
+    }
   }
 }
 

@@ -114,7 +114,7 @@ int pancake(query* Q)
             }
             for (int i = 0; i < 6; ++i) {
                 double angle = i * 2.0 * M_PI / 6.0;
-                Q->xy->pos[order[i]] = (point){ cos(angle), sin(angle), 0.0 };
+                Q->xy->pos[order[i]] = make_point(cos(angle), sin(angle));
             }
         } else {
             // n >= 4 : projection sur les trois premiers éléments normalisés
@@ -122,7 +122,7 @@ int pancake(query* Q)
                 double x = (n > 0) ? (double)rep[i][0] / n : 0.5;
                 double y = (n > 1) ? (double)rep[i][1] / n : 0.5;
                 double z = (n > 2) ? (double)rep[i][2] / n : 0.5;
-                Q->xy->pos[i] = (point){ x, y, z };
+                Q->xy->pos[i] = make_point(x, y, z);
             }
         }
         Q->xy->type = XY_USER;   // empêche InitXY de régénérer les positions

@@ -26,16 +26,16 @@ void QueryRandomChangePos(query * Q, int i, int j, long * lastEdge, int nPerEdge
 }
 
 
-double Norme_dxy(query_xy const* xy, double dx, double dy, double dz)
+double NormDxy(query_xy const* xy, double dx, double dy, double dz)
 /*
   Calcule la distance définie par xy->norm entre (0,0) et le point
-  (dx,dy). Attention! fabs() n'est pas appliquée à dx et dy. Donc,
+  (dx,dy). Attention ! fabs() n'est pas appliquée à dx et dy. Donc,
   dans le cas d'une norme (et pas d'une distance générale), il faut
-  plutôt appeler Norme_dxy(xy,fabs(dx),fabs(dy)) pour obtenir la
+  plutôt appeler NormDxy(xy,fabs(dx),fabs(dy)) pour obtenir la
   norme. Renvoie NORM_FAIL si aucune norme n'a été trouvée (ce qui en
   principe ne devrait jamais arriver).
 
-  Principe pour le calcul de NORM_POLY: On considère un polygone
+  Principe pour le calcul de NORM_POLY : On considère un polygone
   convexe régulier centré sur l'origine de cercle inscrit de rayon
   unité et orienté de sorte que son côté le plus à droit soit
   vertical. Ce côté est numéroté 0, les autres successivement en
@@ -60,28 +60,20 @@ double Norme_dxy(query_xy const* xy, double dx, double dy, double dz)
   hyperbolique entre deux point quelconques, il faut passer par les
   fonctions dist_ij() ou dist_pq() qui dépendent alors des points et
   pas seulement de la norme du vecteur différence.
+
+  Si xy->dim>=3, la 3D est prise en charge (sauf pour NORM_HYPER et
+  NORM_POLY qui restent en 2D). Sinon, dz est ignoré.
 */
-
-
-
-/*
-  Calcule la distance définie par xy->norm entre l’origine et le point
-  (dx, dy, dz). Les paramètres dx, dy, dz sont supposés être les valeurs
-  absolues des différences de coordonnées (sauf pour NORM_HYPER et
-  NORM_POLY qui restent en 2D). Si xy->dim < 3, dz est ignoré.
-*/
-
-
 {
   switch (xy->norm) {
   case NORM_L1:
-    return dx + dy + (xy->dim >= 3 ? dz : 0.0);
+    return dx + dy + (xy->dim >= 3 ? dz : 0.);
 
-  case NORM_L2: {
-    double d2 = dx*dx + dy*dy;
-    if (xy->dim >= 3) d2 += dz*dz;
-    return sqrt(d2);
-  }
+  case NORM_L2:
+    if (xy->dim >= 3) {
+      return sqrt(dx*dx + dy*dy + dz*dz);
+    }
+    return hypot(dx, dy);
 
   case NORM_LP: {
     double sum = pow(dx, xy->normLp) + pow(dy, xy->normLp);
@@ -90,28 +82,27 @@ double Norme_dxy(query_xy const* xy, double dx, double dy, double dz)
   }
 
   case NORM_LMAX:
-    if (xy->dim >= 3)
+    if (xy->dim >= 3) {
       return max(max(dx, dy), dz);
-    else
-      return max(dx, dy);
+    }
+    return max(dx, dy);
 
   case NORM_LMIN:
-    if (xy->dim >= 3)
+    if (xy->dim >= 3) {
       return min(min(dx, dy), dz);
-    else
-      return min(dx, dy);
-
-  case NORM_POLY:
-    // Norme polygonale 2D uniquement
-    {
-      double const p0 = M_2xPI / xy->normPoly;
-      double const a  = atan2(dy, dx);
-      return hypot(dx, dy) * cos(a - p0 * floor(a / p0 + 0.5));
     }
+    return min(dx, dy);
+
+  case NORM_POLY: {
+    // Norme polygonale 2D uniquement
+    double const p0 = M_2xPI / xy->normPoly;
+    double const a  = atan2(dy, dx);
+    return hypot(dx, dy) * cos(a - p0 * floor(a / p0 + 0.5));
+  }
 
   case NORM_HYPER:
     // Distance hyperbolique depuis l’origine (2D)
-    return 2.0 * atanh(hypot(dx, dy));
+    return 2. * atanh(hypot(dx, dy));
 
   default:
     return NORM_FAIL; // norme indéterminée
@@ -127,7 +118,7 @@ double dist_pq(query_xy const* xy, point p, point q)
   pas toujours symétrique en i et j, comme pour NORM_POLY de paramètre
   (xy->normPoly) impair.
 
-  Pour la distance hyperbolique, on ne fait pas appel à Norme_dxy()
+  Pour la distance hyperbolique, on ne fait pas appel à NormDxy()
   qui n'est définie que pour un vecteur depuis l'origine, pas pour
   deux points quelconques. Aussi les points doivent être situés à
   l'intérieur du disque unité centré sur l'origine, sinon il peut y
@@ -145,12 +136,12 @@ double dist_pq(query_xy const* xy, point p, point q)
     double const u = p.x*p.x + p.y*p.y;
     double const v = q.x*q.x + q.y*q.y;
     double const r = dx*dx + dy*dy;
-    if (r < 1.0) return acosh(1.0 + 2.0 * r / ((1.0 - u) * (1.0 - v)));
+    if (r < 1.) return acosh(1. + 2. * r / ((1. - u) * (1. - v)));
     return INFINITY;
   }
 
   // Pour toutes les autres normes, on passe les valeurs absolues
-  return Norme_dxy(xy, fabs(dx), fabs(dy), fabs(dz));
+  return NormDxy(xy, fabs(dx), fabs(dy), fabs(dz));
 }
 
 

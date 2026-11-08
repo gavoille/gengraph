@@ -42,16 +42,15 @@ point GetLinesIntersection(point p1, point q1, point p2, point q2)
   ne sont pas parallèles.
 */
 {
-  point p2p1 = { p1.x - p2.x, p1.y - p2.y, 0.0 }, // vecteurs pour calculer les produits vectoriels
-    p2q1 = { q1.x - p2.x, q1.y - p2.y, 0.0 },
-    p2q2 = { q2.x - p2.x, q2.y - p2.y, 0.0  };
+  point p2p1 = make_point(p1.x - p2.x, p1.y - p2.y), // vecteurs pour calculer les produits vectoriels
+    p2q1 = make_point(q1.x - p2.x, q1.y - p2.y),
+    p2q2 = make_point(q2.x - p2.x, q2.y - p2.y);
   double prod1 = p2p1.x * p2q2.y - p2p1.y * p2q2.x, // produits vectoriels par le troisième vecteur
     prod2 = p2q1.x * p2q2.y - p2q1.y * p2q2.x;
-  return (point){
+  return make_point(
     q1.x + (q1.x - p1.x) / (prod1 / prod2 - 1.),
     q1.y + (q1.y - p1.y) / (prod1 / prod2 - 1.),
-    0.0
-  };
+  );
 }
 
 

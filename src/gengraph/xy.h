@@ -6,23 +6,34 @@
 
 
 #define SURFACEMAX 256 // nombre maximum de coutures d'une surface
-#define POS(i) (Q->xy->pos[i])
+#define XY_DIM_MAX 3 // nombre maximum de dimensions d'un point
 
 typedef struct graph graph;
 typedef struct query query;
 
-typedef struct point { // Coordonnées 3D
-  double x, y, z;
+typedef union point { // Coordonnées 2D ou 3D (z pas toujours utilisé)
+  struct {
+    double x, y, z;
+  };
+  double pos[XY_DIM_MAX]; // on peut utiliser indifféremment x, y et z ou bien pos
 } point;
 
-typedef struct {
-  double xMin, yMin, zMin;
-  double xMax, yMax, zMax;
+#define make_point(...) ((point){ { __VA_ARGS__ } }) // pour construire un point sans doubles accolades
+
+typedef union {
+  struct {
+    double xMin, yMin, zMin;
+    double xMax, yMax, zMax;
+  };
+  struct {
+    double posMin[XY_DIM_MAX];
+    double posMax[XY_DIM_MAX];
+  };
 } rectangle;
 
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 typedef struct query_xy {
-  int dim;
+  int dim; // nombre de dimensions utilisées (toujours 2 ou 3)
   point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie soit par -xy box soit lors du calcul des coordonnées)
 

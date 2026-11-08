@@ -117,17 +117,6 @@ int ring(query* Q)
 
   case QUERY_INIT:
     for(int u=0;u<t;u++) chords[u]=(chords[u]%n+n)%n; // première valeur positive
-    // Placement automatique sur un cercle si -xy dim >=2
-    if (Q->xy != NULL && Q->xy->dim >= 2) {
-        free(Q->xy->pos);
-        Q->xy->pos = malloc(n * sizeof(point)); // n est le nombre de sommets
-        double const r = 1.0;  // rayon du cercle
-        for (int i = 0; i < n; ++i) {
-            double const angle = i * M_2xPI / n;
-            Q->xy->pos[i] = (point){ r * cos(angle), r * sin(angle), 0.0 };
-        }
-        Q->xy->type = XY_USER;   // empêche InitXY de régénérer les positions
-    }
     RET_n(n);
 
   case QUERY_ADJ:{
@@ -382,7 +371,7 @@ int klein(query* Q)
     if(p==0 || q==0) FatalError(GGERR_INT_IS_ZERO, p == 0 ? "p" : "q", Q->gType, Q->gName);
     SET_n(p*q);
     free(Q->xy->pos);
-    ALLOCZ(Q->xy->pos,Q->n,((point){_i%q, _i/q, 0.0})); // fixe les coordonnées X et Y
+    ALLOCZ(Q->xy->pos,Q->n,make_point(_i%q,_i/q)); // fixe les coordonnées X et Y
     Q->xy->type=XY_USER; // coordonnées fixées par l'utilisateur
     InitXY(Q); // pour les options -xy noise/scale ...
     return 0;

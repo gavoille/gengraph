@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-typedef struct point point;
+typedef union point point;
 typedef struct { int u, v; double w; } edge; // une arête avec un poids
 typedef struct { int i, j; } couple; // un couple d'indices
 typedef struct { int x, y; long z; } triplet; // un triplet d'entiers (avec un long)

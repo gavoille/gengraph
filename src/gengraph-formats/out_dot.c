@@ -157,7 +157,7 @@ FILE * OutDotInit(FILE * file, query * Q, int d[Q->n])
       fprintf(file, "\n\tsubgraph {\n");
       fprintf(file, "\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
       fprintf(file, "\t\tedge [color=gray, penwidth=0.6];");
-      point const r={(bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1), 0.0};// pas de la grille
+      point const r=make_point((bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1)); // pas de la grille
       for(int y=0;y<VIEW.grid;y++){
         for(int x=0;x<VIEW.grid;x++){
           /* affiche le sommet courant (x,y) ainsi que deux
