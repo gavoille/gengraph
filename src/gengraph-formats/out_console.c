@@ -82,8 +82,8 @@ void OutConsole(HM_OStream * stream, query * Q)
   char eChars[nbCols][nbRows];
   memset(eChars, ' ', sizeof(eChars));
   if (Q->fast) {
-    query_edge_data qe_data = {};
-    while (QueryEdge(Q, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(Q, &qeData)) {
       AddConsoleEdge(nbCols, nbRows, eChars, Q->xy->bbox, Q->xy->pos[Q->i], Q->xy->pos[Q->j]);
     }
   } else {

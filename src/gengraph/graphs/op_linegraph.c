@@ -33,8 +33,8 @@ int op_linegraph(query * Q)
     Q->n = 0;
     DynArr(couple) lineNodes = {};
     NALLOC0(DynArr(int), incident, subQ->n);
-    query_edge_data qe_data = {};
-    while (QueryEdge(subQ, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(subQ, &qeData)) {
       // on rajoute le nœud-ligne dans la liste des incidents à subQ->i
       dynarr_push(&incident[subQ->i], Q->n);
       if (!Q->directed && subQ->i != subQ->j) {

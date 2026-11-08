@@ -14,16 +14,16 @@ int main(void)
   QueryInit(Q);
   assert(Q->n == 40);
 
-  query_edge_data qe_data = {};
+  query_edge_data qeData = {};
   for (int i = 0; i < 40; i += 3) {
     for (int j = i + 7; j < 40; j += 7) {
-      bool hasEdge = QueryEdge(Q, &qe_data);
+      bool hasEdge = QueryEdge(Q, &qeData);
       assert(hasEdge);
       assert(Q->i == i);
       assert(Q->j == j);
     }
   }
-  assert(!QueryEdge(Q, &qe_data));
+  assert(!QueryEdge(Q, &qeData));
 
   ClearStacks();
 
@@ -35,8 +35,8 @@ int main(void)
   QueryInit(Q);
 
   bool edges[] = { [0] = true, [1] = true, [4] = true, [6] = true, [7] = true };
-  QueryReinit(NULL, &qe_data);
-  while (QueryEdge(Q, &qe_data)) {
+  QueryReinit(NULL, &qeData);
+  while (QueryEdge(Q, &qeData)) {
     assert (Q->i + 1 == Q->j);
     assert((size_t)Q->i < array_len(edges));
     assert(edges[Q->i]);

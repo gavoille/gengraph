@@ -38,8 +38,8 @@ int op_transpose(query * Q)
 
   switch (Q->code) {
   case QUERY_INIT: {
-    NALLOCO(query_edge_data, qe_data, {});
-    Q->data = qe_data;
+    NALLOCO(query_edge_data, qeData, {});
+    Q->data = qeData;
     break;
   }
 

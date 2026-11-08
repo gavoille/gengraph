@@ -399,7 +399,7 @@ int op_subdiv(query * Q)
     int s; // nombre d'arêtes déjà transmises pour e
     int u; // numéro du prochain sommet à créer
     int * distrib; // pour chaque arête de subQ, nombre de subdivisions
-    query_edge_data qe_data; // pour parcourir subQ
+    query_edge_data qeData; // pour parcourir subQ
   };
 
   query * subQ = Q->param.Q[0];
@@ -423,7 +423,7 @@ int op_subdiv(query * Q)
     struct optim * optim = Q->data;
     optim->e = -1;
     optim->u = subQ->n;
-    QueryReinit(subQ, &optim->qe_data);
+    QueryReinit(subQ, &optim->qeData);
     return 0;
   }
 
@@ -433,7 +433,7 @@ int op_subdiv(query * Q)
   case QUERY_EDGE: {
     struct optim * optim = Q->data;
     if (optim->e < 0 || optim->s >= optim->distrib[optim->e]) {
-      if (!QueryEdge(subQ, &optim->qe_data)) {
+      if (!QueryEdge(subQ, &optim->qeData)) {
         Q->i = Q->j = -1;
         return 0;
       }
@@ -459,7 +459,7 @@ int op_subdiv(query * Q)
 
   case QUERY_END: {
     struct optim * optim = Q->data;
-    QueryReinit(subQ, &optim->qe_data);
+    QueryReinit(subQ, &optim->qeData);
     free(optim->distrib);
     return opaux(Q);
   }

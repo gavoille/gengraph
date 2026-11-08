@@ -56,12 +56,12 @@ int * CountDegs(query * Q)
   QueryInit(Q);
   NALLOC0(int, d, Q->n);
   if (Q->fast) { // mode -fast
-    query_edge_data qe_data = {};
-    while (QueryEdge(Q, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(Q, &qeData)) {
       ++d[Q->i];
       ++d[Q->j];
     }
-    QueryReinit(Q, &qe_data);
+    QueryReinit(Q, &qeData);
 
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
@@ -88,11 +88,11 @@ int * CountOutDegs(query * Q)
   QueryInit(Q);
   NALLOC0(int, d, Q->n);
   if (Q->fast) { // mode -fast
-    query_edge_data qe_data = {};
-    while (QueryEdge(Q, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(Q, &qeData)) {
       ++d[Q->i];
     }
-    QueryReinit(Q, &qe_data);
+    QueryReinit(Q, &qeData);
 
   } else { // mode normal
     for (int i = 0; i < Q->n; ++i) {
@@ -130,11 +130,11 @@ long CountQueryEdges(query * Q)
   QueryInit(Q);
   long m = 0;
   if (Q->fast) {
-    query_edge_data qe_data = {};
-    while (QueryEdge(Q, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(Q, &qeData)) {
       ++m;
     }
-    QueryReinit(Q, &qe_data);
+    QueryReinit(Q, &qeData);
   } else {
     for (int i = 0; i < Q->n; ++i) {
       for (int j = Q->directed ? 0 : i; j < Q->n; ++j) {

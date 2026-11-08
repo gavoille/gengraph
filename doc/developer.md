@@ -13,14 +13,14 @@ The preferred way is to avoid storing graphs in memory and use the
 following functions:
 - `QueryInit(Q)`, must be called first to initialize the query (if the
   query is already initialized, it calls `QueryReinit(Q, NULL)`);
-- `QueryReinit(Q, &qe_data)` can be used to restart edge browsing or
-  free the memory used within `qe_data` (either argument may be `NULL`);
+- `QueryReinit(Q, &qeData)` can be used to restart edge browsing or
+  free the memory used within `qeData` (either argument may be `NULL`);
 - `QueryAdjOrdered(Q, i, j)` gives the number of edges from `i` to `j`;
 - if `Q->directed` is `true` or you know that `i < j`, then you can use
   `QueryAdj(Q, i, j)` directly for better performance;
 - `QueryList(Q, i)` fills `Q->d` and `Q->L` with the degree and the list
   of neighbors of `i` (must be followed by `free(Q->L)`);
-- `QueryEdge(Q, &qe_data)` assigns the next edge to `Q->i` and `Q->j`,
+- `QueryEdge(Q, &qeData)` assigns the next edge to `Q->i` and `Q->j`,
   and returns `false` when all edges were passed;
 - `QueryName(Q, i)` gives the name of a vertex (stored in `Q->name`).
 
@@ -31,11 +31,11 @@ directed or not.
 
 Browsing the edges must be done like this:
 ```c
-query_edge_data qe_data = {};
-while (QueryEdge(Q, &qe_data)) {
+query_edge_data qeData = {};
+while (QueryEdge(Q, &qeData)) {
   // Use Q->i and Q->j
 }
-QueryReinit(Q, &qe_data); // Not necessary if you reached the end of the list of edges
+QueryReinit(Q, &qeData); // Not necessary if you reached the end of the list of edges
 ```
 
 `Q->fast` gives a hint about how the user wants you to browse the

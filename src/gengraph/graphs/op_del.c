@@ -61,11 +61,11 @@ int op_del_e_neg(query * Q)
   case QUERY_INIT:
     opaux_unary_samev(Q);
     DynArr(couple) subEdges = {};
-    query_edge_data qe_data = {};
-    while (QueryEdge(subQ, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(subQ, &qeData)) {
       dynarr_push(&subEdges, (couple){ subQ->i, subQ->j });
     }
-    QueryReinit(subQ, &qe_data);
+    QueryReinit(subQ, &qeData);
     long m = round((Q->param.d[0] + 1.) * subEdges.len);
     graph * G = new_graph(Q->n);
     Q->G = G;
@@ -176,8 +176,8 @@ int op_filter_deg(query * Q)
     query * subQ = Q->param.Q[0];
     NALLOC0(int, d, subQ->n);
     NALLOC(int, vAssoc, subQ->n); // numéro du sommet associé dans le graphe absorbé
-    query_edge_data qe_data = {};
-    while (QueryEdge(subQ, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(subQ, &qeData)) {
       ++d[subQ->i];
       ++d[subQ->j];
     }
@@ -278,8 +278,8 @@ int op_redirect(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     opaux_unary_samev(Q);
-    NALLOCO(query_edge_data, qe_data, {});
-    Q->data = qe_data;
+    NALLOCO(query_edge_data, qeData, {});
+    Q->data = qeData;
     return 0;
   }
 

@@ -32,8 +32,8 @@ int op_apply_giso(query * Q)
     int n = variant == 1 ? permQ->n : max(permQ->n, subQ->n);
     NALLOC0(List(int), vAssoc, n);
     NALLOC0(List(int), vAssocInv, subQ->n);
-    query_edge_data qe_data = {};
-    while (QueryEdge(permQ, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(permQ, &qeData)) {
       int subI = permQ->i, i = permQ->j;
       if (subI >= subQ->n || (!permQ->directed && i >= subQ->n)) {
         FatalError(GGERR_INVALID_PARAMETER);
@@ -45,7 +45,7 @@ int op_apply_giso(query * Q)
         list_cons(subI, &vAssocInv[i]);
       }
     }
-    QueryReinit(subQ, &qe_data);
+    QueryReinit(subQ, &qeData);
 
     // gestion des sommets isolés sans boucle
     int newI = 0;

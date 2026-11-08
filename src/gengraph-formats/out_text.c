@@ -116,8 +116,8 @@ void OutEdgesFast(HM_OStream * stream, query * Q)
   int cpt = 0, lastV = -1; // compteur d'arêtes par ligne, numéro du dernier sommet affiché
   NALLOC0(bits_t, found, bitnslots(Q->n)); // marque les sommets non isolés
 
-  query_edge_data qe_data = {};
-  while (QueryEdge(Q, &qe_data)) {
+  query_edge_data qeData = {};
+  while (QueryEdge(Q, &qeData)) {
     int i = Q->i, j = Q->j; // car modifiés pour l'obtention du nom des sommets
     bit_on(found, i);
     bit_on(found, j);

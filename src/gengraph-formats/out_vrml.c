@@ -66,9 +66,9 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
 
 void OutVrmlEdges(HM_OStream * stream, query * Q)
 {
-  query_edge_data qe_data = {};
-  QueryReinit(Q, &qe_data);
-  while (QueryEdge(Q, &qe_data)) {
+  query_edge_data qeData = {};
+  QueryReinit(Q, &qeData);
+  while (QueryEdge(Q, &qeData)) {
     hm_printf(stream, "          %d, %d, -1,\n", Q->i, Q->j);
   }
 }

@@ -14,8 +14,8 @@ static void GetCCGroups(query * Q, int ufParent[Q->n], int ufHeight[Q->n])
   for (int u = 0; u < Q->n; ++u) {
     ufParent[u] = u;
   }
-  query_edge_data qe_data = {};
-  while (QueryEdge(Q, &qe_data)) {
+  query_edge_data qeData = {};
+  while (QueryEdge(Q, &qeData)) {
     int pi = UF_Find(Q->i, ufParent),
       pj = UF_Find(Q->j, ufParent);
     if (pi != pj) {

@@ -16,8 +16,8 @@ int main(void)
   assert(Q->n == 9);
 
   bits_t found = 0;
-  query_edge_data qe_data = {};
-  while (QueryEdge(Q, &qe_data)) {
+  query_edge_data qeData = {};
+  while (QueryEdge(Q, &qeData)) {
     assert(Q->j + 1 < Q->n);
     assert(!bit(&found, Q->j));
     assert(Q->i == Q->j + 1);

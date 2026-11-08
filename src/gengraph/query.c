@@ -301,12 +301,12 @@ graph * GenQueryGraph(query * Q)
     hm_memset(G->L, 0, G->n); // pour le bon fonctionnement de REALLOC()
     NALLOC0(int, dAlloc, G->n); // espace alloué pour chaque sommet
 
-    query_edge_data qe_data = {};
-    while (QueryEdge(Q, &qe_data)) {
+    query_edge_data qeData = {};
+    while (QueryEdge(Q, &qeData)) {
       CheckAlloc(&dAlloc[Q->i], G->d[Q->i], &G->L[Q->i]);
       AddArc(G, Q->i, Q->j);
     }
-    QueryReinit(Q, &qe_data);
+    QueryReinit(Q, &qeData);
 
     free(dAlloc);
     for (int i = 0; i < G->n; ++i) {
