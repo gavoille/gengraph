@@ -960,12 +960,13 @@ HISTORIQUE
          - Nouvelle option : [[``-print-stack[-tree]``]].
 
 ....  v6.5, novembre 2026 :
-         Cette version connaît un doublement du nombre de tests de
-         l'application et un début de mise en place de l'intégration
-         continue, effectués dans le cadre du projet de fin d'études
-         d'un groupe d'étudiants. Parallèlement, une importante
-         refactorisation dans GenGraph CLI permet d'assurer un
-         fonctionnement minimal pour tous les graphes, tests et
+         Un groupe d'étudiants a participé au développement de cette
+         version dans le cadre de leur projet de fin d’études : ils ont
+         notamment doublé le nombre de tests de l'application, et ajouté
+         quelques fonctionnalités de graphes en 3D ainsi qu'un nouvel
+         algorithme de triangulation de Delaunay. Parallèlement, une
+         importante refactorisation dans GenGraph CLI permet d'assurer
+         un fonctionnement minimal pour tous les graphes, tests et
          positionnements et a permis la création d'une petite interface
          graphique pour GenGraph. De plus, les nouvelles options
          [[``-shell``]] et [[``-script``]] permettent de lancer un mode
@@ -995,9 +996,12 @@ HISTORIQUE
            sont renommées en [[``-xy-adj``]] (pour //adjust//) et leur
            ordre d'exécution devient celui dans lequel les options sont
            données.
+         - Il y a des fonctionnalités pour une troisième dimension,
+           activables avec la nouvelle option [[``-xy-adj dim``]].
          - Nouveaux positionnements : [[``-xy hexa-[x|y]``]],
            [[``-xy bricks-[x|y]``]], [[``-xy func``]], [[``-xy
-           inherit``]], [[``-xy-adj apply-f``]].
+           inherit``]], [[``-xy ball``]], [[``-xy-adj box3``]],
+           [[``-xy-adj apply-f``]].
          - [[``-xy-adj unique``]], au lieu de supprimer des sommets,
            relance maintenant la génération des points jusqu'à un nombre
            d'essais donné. Son ancien algorithme, qui pouvait produire
@@ -1024,7 +1028,8 @@ HISTORIQUE
          - L'ancien ``-op names`` est renommé en [[``-op
            concat-names``]].
          - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
-           [[``-script``]], [[``{stop}``]] et ``[[-format]] console``.
+           [[``-script``]], [[``{stop}``]], ``[[-format]] vrml`` et
+           ``[[-format]] console``.
          - ``-print`` est renommé en [[``-print-fmt``]], laissant place
            à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 
@@ -1038,8 +1043,6 @@ HISTORIQUE
            positionnements grâce à la génération avec des paramètres
            aléatoires, pour vérifier qu'ils ne plantent pas et que le
            même graphe est généré en mode [[``-fast``]].
-         - Mise en place de l'intégration continue automatisant
-           l'exécution des tests sur la forge logicielle.
          - Doublement du nombre de fichiers de tests, mais GenGraph en
            compte encore moins de 40 et est donc très pauvre en tests.
 

@@ -120,6 +120,7 @@ command_config const XY_CONFS[] = {
   ),
   XY_CONFIG(("convex"), XY_CONVEX),
   XY_CONFIG(("convex2"), XY_CONVEX2),
+  XY_CONFIG(("ball"), XY_BALL),
   XY_CONFIG(
     ("tree"),
     XY_TREE,
@@ -146,6 +147,11 @@ command_config const XY_ADJ_BEFORE[] = {
     XY_ADJ_B_RATIO,
     CP_FLOAT("r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=)),
   ),
+  XY_CONFIG(
+    ("dim"),
+    XY_ADJ_B_DIM,
+    CP_INT("d", CC_INT_BOUNDS(2, 3, 2, 3)),
+  ),
 };
 
 command_config const XY_ADJ_AFTER[] = {
@@ -154,6 +160,13 @@ command_config const XY_ADJ_AFTER[] = {
     XY_ADJ_A_BOX,
     CP_FLOAT("w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
     CP_FLOAT("h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
+  ),
+  XY_CONFIG(
+    ("box3"),
+    XY_ADJ_A_BOX3,
+    CP_FLOAT("w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
+    CP_FLOAT("h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
+    CP_FLOAT("d", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
   ),
   XY_CONFIG(
     ("round"),

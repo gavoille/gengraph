@@ -792,6 +792,14 @@ OPTIONS
             L'ordre des sommets peut être modifié par certaines options
             (voir la remarque à propos de [[``-xy disk``]]).
 
+....     ``-xy ball``
+
+            Génère les points aléatoirement uniformément dans la boule
+            unité de centre (0,0,0) pour un graphe en 3D, ou dans le
+            disque unité si le graphe est en 2D.
+
+            Ex : gengraph ''mycielski'' 4 [[-xy-adj dim]] 3 **-xy ball** [[-visu-as]] g.wrl
+
 ....     ``-xy tree <r> <d>``
 
             Place les sommets sur un arbre déterminé par le parcours en
@@ -869,12 +877,13 @@ OPTIONS
 ....  ``-xy-adj <option> [<paramètre>]...``
 
          Cette option permet d'ajuster les positions des sommets, avant
-         (cas de [[``-xy-adj ratio``]]) ou après leur génération,
-         qu'elle ait été faite par l'algorithme d'un graphe géométrique
-         ou par un algorithme choisi avec l'option [[``-xy``]]. Deux
-         listes sont maintenues : les ajustements à effectuer avant et
-         après la génération des positions, dans l'ordre où ces
-         ajustements ont été demandés sur la ligne de commande.
+         (cas de [[``-xy-adj ratio``]] et [[``-xy-adj dim``]]) ou après
+         leur génération, qu'elle ait été faite par l'algorithme d'un
+         graphe géométrique ou par un algorithme choisi avec l'option
+         [[``-xy``]]. Deux listes sont maintenues : les ajustements à
+         effectuer avant et après la génération des positions, dans
+         l'ordre où ces ajustements ont été demandés sur la ligne de
+         commande.
 
          Avant GenGraph [[v6.5]], les options ``-xy-adj`` étaient des
          options [[``-xy``]]. Elles ont été séparées en raison de leur
@@ -897,12 +906,33 @@ OPTIONS
             r]. ``r`` peut être une fraction de nombres décimaux, par
             exemple ``2.5/4``.
 
+....     ``-xy-adj dim <d>``
+
+            Fixe le nombre de dimensions des points à ``d`` qui ne peut
+            valoir que 2 ou 3. Par défaut, les graphes sont en 2D. Si
+            ``d``=3, une troisième coordonnée z est utilisée pour tous
+            les sommets. Cette coordonnée vaut zéro avec la plupart des
+            options [[``-xy``]], mais prend une autre valeur avec
+            [[``-xy unif``]], [[``-xy load``]] et [[``-xy ball``]].
+
+            Ex : gengraph ''gabriel'' 30 **-xy-adj dim 3** [[-visu-as]] g.wrl
+                 gengraph ''hypercube'' 4 **-xy-adj dim 3** -visu-as g.wrl
+
+            La troisième dimension peut être visionnée avec le format
+            VRML, voir [[``-format``]].
+
 ....     ``-xy-adj box <w> <h>``
 
             Effectue un redimensionnement des positions de sorte
             qu'elles se situent dans le rectangle [0, w] × [0, h]. En
             prenant w=h=1, les coordonnées seront renormalisées dans le
             carré [0, 1]².
+
+....     ``-xy-adj box3 <w> <h> <d>``
+
+            Comme [[``-xy-adj box``]] mais pour un graphe en 3D.
+
+            Ex : gengraph ''point'' 10 [[-xy-adj dim]] 3 **-xy-adj box3 2 2 .5** [[-visu-as]] g.wrl
 
 ....     ``-xy-adj round <p>``
 
@@ -2912,7 +2942,7 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format [auto|standard|default|edges|list|vertex <i>|matrix|smatrix|xy|console <w> <h>|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|tikz|none] ....
+....  -format [auto|standard|default|edges|list|vertex <i>|matrix|smatrix|xy|console <w> <h>|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|vrml|tikz|none] ....
 
          Spécifie le format de sortie. Les valeurs possibles pour
          ``type`` sont :
@@ -2934,6 +2964,9 @@ OPTIONS
            puis conversion avec le programme ``dot`` de Graphviz ;
          - ``html`` : document HTML dynamique utilisant vis.js
            (cf. [[[https://visjs.org/]]]) ;
+         - ``vrml`` : Virtual Reality Modeling Language (requiert un
+            graphe géométrique en trois dimensions, voir [[``-xy-adj
+            dim``]]) ;
          - ``tikz`` : document LaTeX utilisant le paquetage TikZ
            (requiert un graphe géométrique, voir [[``-xy``]]) ;
          - ``gml`` : Graph Modelling Language, un format textuel ;
@@ -2958,6 +2991,7 @@ OPTIONS
          - ``.gml`` : format ``gml`` ;
          - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
          - ``.tgf`` : format ``tgf`` ;
+         - ``.wrl`` : format ``vrml`` ;
          - autre : format ``dot-<type>``.
 
          Le format HTML s'appuie sur le fichier ``vis-network.min.js``.
@@ -2967,6 +3001,10 @@ OPTIONS
          DOT. Sinon, les positions sont générées par la bibliothèque, et
          l'initialisation du document dans le navigateur peut commencer
          à devenir longue dès qu'il y a plus d'une centaine de sommets.
+
+         Le format VRML produit un fichier ``.wrl`` visualisable en 3D
+         avec des outils comme FreeWRL, view3dscene ou Castle Model
+         Viewer.
 
          Le format GraphML utilise la norme du logiciel yEd pour les
          positions de ses sommets.

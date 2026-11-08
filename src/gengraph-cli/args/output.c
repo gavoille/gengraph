@@ -132,7 +132,7 @@ bool ParseOutputSettingsOptions(void)
         [GG_F_STANDARD] = "standard", [GG_F_LIST] = "list", [GG_F_MATRIX] = "matrix",
         [GG_F_SMATRIX] = "smatrix", [GG_F_XY] = "xy", [GG_F_CONSOLE] = "console",
         [GG_F_DOT] = "dot", [GG_F_HTML] = "html", [GG_F_TIKZ] = "tikz",
-        [GG_F_GML] = "gml", [GG_F_GRAPHML] = "graphml", [GG_F_TGF] = "tgf",
+        [GG_F_GML] = "gml", [GG_F_GRAPHML] = "graphml", [GG_F_TGF] = "tgf", [GG_F_VRML] = "vrml",
       });
     FORMAT.vertex0 = -1;
     free(SETT.dot.format);

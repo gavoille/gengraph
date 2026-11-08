@@ -40,7 +40,7 @@ int cuniv(query * Q)
     }
     for (int i = 0; i < nbDiags; ++i) {
       for (int j = 0; j < k; ++j) {
-        Q->xy->pos[rowLen * 3 + nbDiags * j + i] = (point){ diagsPos[i] + len * j + .5, .5 };
+        Q->xy->pos[rowLen * 3 + nbDiags * j + i] = make_point(diagsPos[i] + len * j + .5, .5);
       }
     }
     return 0;

@@ -16,6 +16,7 @@ query_xy * new_query_xy(void)
     .norm = NORM_L2, .normLp = 2., .normPoly = 3,
     .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
     .ratio = 1.,
+    .dim = 2.,
   });
   return xy;
 }
@@ -93,31 +94,39 @@ void free_query_xy_command(query_xy_command * xyCmd)
 }
 
 
-static rectangle BoundingBox(int n, point const pos[n])
-/* Renvoie la boîte englobante correspondant aux points donnés. */
+static rectangle BoundingBox(int n, point const pos[n], int dim)
 {
+  rectangle bbox = {};
   if (n <= 0) {
-    return (rectangle){};
+    return bbox;
   }
-  rectangle bbox = { pos[0].x, pos[0].y, pos[0].x, pos[0].y };
+  for (int d = 0; d < dim; ++d) {
+    bbox.posMin[d] = bbox.posMax[d] = pos[0].pos[d];
+  }
   for (int i = 1; i < n; ++i) {
-    bbox.xMin = min(bbox.xMin, pos[i].x);
-    bbox.yMin = min(bbox.yMin, pos[i].y);
-    bbox.xMax = max(bbox.xMax, pos[i].x);
-    bbox.yMax = max(bbox.yMax, pos[i].y);
+    for (int d = 0; d < dim; ++d) {
+      bbox.posMin[d] = min(bbox.posMin[d], pos[i].pos[d]);
+      bbox.posMax[d] = max(bbox.posMax[d], pos[i].pos[d]);
+    }
   }
   return bbox;
 }
 
 
 static void XY_Unif(query * Q, query_xy_command * xyCmd)
-/* Disposition uniforme dans [0,1[ x [0,Q->xy->ratio[. */
+/*
+  Disposition uniforme dans [0,1[ × [0,Q->xy->ratio[. Éventuellement, il
+  y a une troisième dimension dans [0,1[.
+*/
 {
   (void)xyCmd;
   pcg32_random_t * rng = &Q->auxRng; // générateur de nombres aléatoires pour xy
   for (int i = 0; i < Q->n; ++i) {
     Q->xy->pos[i].x = RAND01_r(rng);
     Q->xy->pos[i].y = Q->xy->ratio * RAND01_r(rng);
+    if (Q->xy->dim >= 3) {
+      Q->xy->pos[i].z = RAND01_r(rng);
+    }
   }
 }
 
@@ -138,12 +147,18 @@ static void XY_Load(query * Q, query_xy_command * xyCmd)
   }
   for (i = 0; i < n && !hm_eof(is); ++i) {
     while (hm_scanf(is, " //%*[^\n]%c", &c) > 0);
-    if (hm_scanf(is, "%lf %lf", &Q->xy->pos[i].x, &Q->xy->pos[i].y) < 2) {
-      break;
+    if (Q->xy->dim == 3) {
+      if (hm_scanf(is, "%lf %lf %lf", &Q->xy->pos[i].x, &Q->xy->pos[i].y, &Q->xy->pos[i].z) < 3) {
+        break;
+      }
+    } else {
+      if (hm_scanf(is, "%lf %lf", &Q->xy->pos[i].x, &Q->xy->pos[i].y) < 2) {
+        break;
+      }
     }
   }
   for (; i < Q->n; ++i) {
-    Q->xy->pos[i] = (point){ -1., -1. };
+    Q->xy->pos[i] = make_point(-1., -1., -1.);
   }
   hm_i_close(is);
 }
@@ -159,15 +174,15 @@ static void XY_Seed(query * Q, query_xy_command * xyCmd)
   int const nbSeeds = xyCmd->param.i[0];
   double const power = xyCmd->param.d[0];
   NALLOC(point, pos, nbSeeds);
-  double sx = 0, sy = 0; // calcule (sx,sy), le barycentre des nbSeeds graines
+  double sx = 0., sy = 0.; // calcule (sx,sy), le barycentre des nbSeeds graines
   for (int i = 0; i < nbSeeds; ++i) {
     pos[i].x = RAND01_r(rng);
     pos[i].y = RAND01_r(rng) * Q->xy->ratio;
     sx += pos[i].x;
     sy += pos[i].y;
   }
-  sx /= nbSeeds; sy /= nbSeeds;
-  sx -= 0.5; sy -= Q->xy->ratio / 2.;
+  sx = sx / nbSeeds - .5;
+  sy = sy / nbSeeds - Q->xy->ratio / 2.;
   for (int i = 0; i < nbSeeds; ++i){ // centre par rapport au barycentre
     pos[i].x -= sx; // enlève le barycentre puis décale de 0.5
     pos[i].y -= sy;
@@ -617,6 +632,22 @@ static void XY_Convex2(query * Q, query_xy_command * xyCmd)
 }
 
 
+static void XY_Ball(query * Q, query_xy_command * xyCmd)
+/* Disposition aléatoire dans la boule unité. */
+{
+  (void)xyCmd;
+  pcg32_random_t * rng = &Q->auxRng;
+  for (int i = 0; i < Q->n; ++i) {
+    double theta = GG_2xPI * RAND01_r(rng);
+    double phi = acos(2. * RAND01_r(rng) - 1.);
+    double r = pow(RAND01_r(rng), 1. / 3.); // pour uniforme dans la boule
+    Q->xy->pos[i].x = r * sin(phi) * cos(theta);
+    Q->xy->pos[i].y = r * sin(phi) * sin(theta);
+    Q->xy->pos[i].z = r * cos(phi);
+  }
+}
+
+
 static double XY_Tree_rec(point * pos, graph const * G, int vertex, int direction, bits_t marks[], double startPos, int depth)
 /*
   Parcourt en profondeur le graphe G, en partant du sommet vertex et en
@@ -639,8 +670,8 @@ static double XY_Tree_rec(point * pos, graph const * G, int vertex, int directio
   }
   if (endPos < startPos) endPos = startPos;
   pos[vertex] = direction == 0 ?
-      (point){ (startPos + endPos) / 2., depth } :
-      (point){ depth, (startPos + endPos) / 2. };
+      make_point((startPos + endPos) / 2., depth) :
+      make_point(depth, (startPos + endPos) / 2.);
   return endPos;
 }
 
@@ -719,24 +750,45 @@ static void XYAdj_Ratio(query * Q, query_xy_command * xyCmd)
 { Q->xy->ratio = xyCmd->param.d[0]; }
 
 
-static void XYAdj_Box(query * Q, query_xy_command * xyCmd)
-/* Décale les points dans la boîte englobante [0,w]×[0,h]. */
+static void XYAdj_Dim(query * Q, query_xy_command * xyCmd)
+/* Modifie le nombre de dimensions. */
+{ Q->xy->dim = xyCmd->param.i[0]; }
+
+
+static void XYAdj_Box_generic(query * Q, query_xy_command * xyCmd, int nDims)
+/*
+  Décale les points dans une boîte englobante sur 2 ou 3 dimensions
+  (selon nDims).
+*/
 {
   Q->xy->customBox = true;
-  double const w = xyCmd->param.d[0],
-    h = xyCmd->param.d[1];
-  if (Q->n <= 1) {
-    Q->xy->pos[0] = (point){ w / 2., h / 2. };
+  double const * dims = xyCmd->param.d;
+  if (Q->n <= 0) {
+    return;
+  } else if (Q->n == 1) {
+    Q->xy->pos[0] = nDims == 2 ? make_point(dims[0] / 2., dims[1] / 2.) :
+      make_point(dims[0] / 2., dims[1] / 2., dims[2] / 2.);
     return;
   }
-  rectangle bbox = BoundingBox(Q->n, Q->xy->pos); // calcule la boîte englobante initiale
-  double sx = w / (bbox.xMax - bbox.xMin),
-    sy = h / (bbox.yMax - bbox.yMin);
+  rectangle bbox = BoundingBox(Q->n, Q->xy->pos, nDims); // calcule la boîte englobante initiale
+  double scale[XY_DIM_MAX];
+  for (int d = 0; d < nDims; ++d) {
+    scale[d] = dims[d] / (bbox.posMax[d] - bbox.posMin[d]);
+  }
   for (int i = 0; i < Q->n; ++i) {
-    Q->xy->pos[i].x = sx * (Q->xy->pos[i].x - bbox.xMin);
-    Q->xy->pos[i].y = sy * (Q->xy->pos[i].y - bbox.yMin);
+    for (int d = 0; d < nDims; ++d) {
+      Q->xy->pos[i].pos[d] = scale[d] * (Q->xy->pos[i].pos[d] - bbox.posMin[d]) + Q->xy->bbox.posMin[d];
+    }
   }
 }
+
+static void XYAdj_Box(query * Q, query_xy_command * xyCmd)
+/* Décale les points dans une boîte englobante sur 2 dimensions. */
+{ XYAdj_Box_generic(Q, xyCmd, 2); }
+
+static void XYAdj_Box3(query * Q, query_xy_command * xyCmd)
+/* Décale les points dans une boîte englobante sur 3 dimensions. */
+{ XYAdj_Box_generic(Q, xyCmd, 3); }
 
 
 static void XYAdj_Round(query * Q, query_xy_command * xyCmd)
@@ -833,7 +885,7 @@ static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
   }
 
   // applique la fonction
-  rectangle bbox = BoundingBox(Q->n, Q->xy->pos);
+  rectangle bbox = BoundingBox(Q->n, Q->xy->pos, 2);
   Slice(FDVarAssign) vars = slice_on_values(FDVarAssign,
     { "x" }, { "y" },
     { "bx", .value.f = bbox.xMin }, { "by", .value.f = bbox.yMin },
@@ -875,6 +927,7 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_SURFACE] = XY_Surface,
   [XY_CONVEX] = XY_Convex,
   [XY_CONVEX2] = XY_Convex2,
+  [XY_BALL] = XY_Ball,
   [XY_TREE] = XY_Tree,
   [XY_FUNC] = XY_Func,
   [XY_INHERIT] = XY_Inherit,
@@ -882,10 +935,12 @@ cmd_func_t XY_CMD_FUNCS[] = {
 
 cmd_func_t XY_ADJ_B_CMD_FUNCS[] = {
   [XY_ADJ_B_RATIO] = XYAdj_Ratio,
+  [XY_ADJ_B_DIM] = XYAdj_Dim,
 };
 
 cmd_func_t XY_ADJ_A_CMD_FUNCS[] = {
   [XY_ADJ_A_BOX] = XYAdj_Box,
+  [XY_ADJ_A_BOX3] = XYAdj_Box3,
   [XY_ADJ_A_ROUND] = XYAdj_Round,
   [XY_ADJ_A_NOISE] = XYAdj_Noise,
   [XY_ADJ_A_UNIQUE] = XYAdj_Unique,
@@ -917,6 +972,7 @@ void InitXY(query* Q)
     }
 
     REALLOC(Q->xy->pos, Q->n); // réallocation car il se peut que InitXY(Q) soit appelée plusieurs fois
+    hm_memset(Q->xy->pos, 0, Q->n); // mise à zéro (surtout pour la coordonnée z)
     XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
   }
 
@@ -925,7 +981,7 @@ void InitXY(query* Q)
   }
 
   // on (re)calcule la boîte englobante
-  Q->xy->bbox = BoundingBox(Q->n, Q->xy->pos);
+  Q->xy->bbox = BoundingBox(Q->n, Q->xy->pos, Q->xy->dim);
 }
 
 
@@ -937,7 +993,7 @@ void UserXY(query * Q)
     free_query_xy_command(&Q->xy->xyMain);
     Q->xy->xyMain = (query_xy_command){};
   }
-  ALLOC(Q->xy->pos, Q->n);
+  ALLOC0(Q->xy->pos, Q->n);
   Q->xy->xyMain.type = XY_USER;
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
     XY_ADJ_B_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points

@@ -45,6 +45,7 @@ static void GuessFormat(char const * filename)
       [GG_F_GML] = { "gml" },
       [GG_F_GRAPHML] = { "graphml" },
       [GG_F_TGF] = { "tgf" },
+      [GG_F_VRML] = { "wrl" },
     };
   for (size_t i = 0; i < array_len(allExts); ++i) {
     for (size_t j = 0; allExts[i][j] != NULL; ++j) {
@@ -209,6 +210,13 @@ void OutputToStream(HM_OStream * stream, query * Q, bool freeQ)
     OutTgfInit(stream, Q);
     edgesFct(stream, Q);
     break;
+
+  case GG_F_VRML:
+    OutVrmlInit(stream, Q, d);
+    OutVrmlEdges(stream, Q);
+    OutVrmlEnd(stream, Q, d);
+    break;
+
   }
 
   if (Q->methods != stored) {

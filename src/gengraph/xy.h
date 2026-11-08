@@ -6,17 +6,30 @@
 
 
 #define SURFACE_MAX 256 // nombre maximum de coutures d'une surface
+#define XY_DIM_MAX 3 // nombre maximum de dimensions d'un point
 
 
 typedef struct graph graph;
 typedef struct query query;
 
-typedef struct point { // Coordonnées 2D
-  double x, y;
+typedef union point { // Coordonnées 2D ou 3D (z pas toujours utilisé)
+  struct {
+    double x, y, z;
+  };
+  double pos[XY_DIM_MAX]; // on peut utiliser indifféremment x, y et z ou bien pos
 } point;
 
-typedef struct { // Boîte
-  double xMin, yMin, xMax, yMax;
+#define make_point(...) ((point){ { __VA_ARGS__ } }) // pour construire un point sans doubles accolades
+
+typedef union {
+  struct {
+    double xMin, yMin, zMin;
+    double xMax, yMax, zMax;
+  };
+  struct {
+    double posMin[XY_DIM_MAX];
+    double posMax[XY_DIM_MAX];
+  };
 } rectangle;
 
 // Données d'une commande de positionnement
@@ -34,6 +47,7 @@ DeclareDynArr(query_xy_command);
 
 // Paramètres et données spécifiques aux requêtes de graphes géométriques (champ de query)
 typedef struct query_xy {
+  int dim; // nombre de dimensions utilisées (toujours 2 ou 3)
   point * pos; // coordonnées des points (tableau)
   rectangle bbox; // boîte englobante (définie lors du calcul des coordonnées, éventuellement par -xy-adj box)
 
@@ -86,6 +100,7 @@ enum {
   XY_SURFACE,  // comme XY_POLYGON mais avec une signature de surface
   XY_CONVEX,   // points dans le disque en position convexe
   XY_CONVEX2,  // variante de XY_CONVEX
+  XY_BALL,   // points aléatoires uniformément dans la boule unité
   XY_TREE,     // points organisés pour afficher agréablement un arbre
   XY_FUNC,     // coordonnées données par deux fonctions
   XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)
@@ -94,11 +109,13 @@ enum {
 // Codes pour le champ type des xyBefore indiquant le type d'ajustement
 enum {
   XY_ADJ_B_RATIO,   // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+  XY_ADJ_B_DIM,     // changer le nombre de dimensions
 };
 
 // Codes pour le champ type des xyAfter indiquant le type d'ajustement
 enum {
   XY_ADJ_A_BOX,     // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_ADJ_A_BOX3,    // changer l'échelle 3D, mettre dans une boîte englobante [0, w] × [0, h] × [0, d]
   XY_ADJ_A_ROUND,   // fixer une précision à laquelle arrondir
   XY_ADJ_A_NOISE,   // ajouter du bruit
   XY_ADJ_A_UNIQUE,  // tant qu'il y a deux sommets à la même position, recommencer la génération

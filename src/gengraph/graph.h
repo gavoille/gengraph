@@ -5,7 +5,7 @@
 #include "common.h"
 
 
-typedef struct point point;
+typedef union point point;
 typedef struct { int i, j; } couple; // un couple d'indices
 
 

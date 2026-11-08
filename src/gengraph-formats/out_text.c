@@ -215,24 +215,24 @@ void OutXY(HM_OStream * stream, query * Q)
   if (Q->xy == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format xy");
   }
-  char fmt[32] = "%lf %lf\n"; // format d'affichage Q->xy->pos par défaut, soit 6 chiffres après le point
   hm_printf(stream, "%d\n", Q->n); // nombre de sommets final
   point const * pos = Q->xy->pos;
   if (Q->xy->round >= DBL_DIG) { // par défaut vérifie si que coordonnées entières
-    int x = 0;
-    while (x < Q->n && pos[x].x == floor(pos[x].x) && pos[x].y == floor(pos[x].y)) {
-      x++;
+    int i = 0;
+    while (i < Q->n && pos[i].x == floor(pos[i].x) && pos[i].y == floor(pos[i].y)) {
+      i++;
     }
-    if (x == Q->n) {
+    if (i == Q->n) {
       Q->xy->round = 0; // si que des coordonnées entières, on fait comme si Q->xy->round=0
     }
   }
-  if (Q->xy->round < DBL_DIG) { // construit le nouveau format
-    int r = max(Q->xy->round, 0); // si Q->xy->round<0 -> 0
-    sprintf(fmt, "%%.%dlf %%.%dlf\n", r, r);
-  }
-  for (int x = 0; x < Q->n; ++x) { // affiche les coordonnées au format fmt
-    hm_printf(stream, fmt, pos[x].x, pos[x].y);
+  int r = Q->xy->round < DBL_DIG ? max(Q->xy->round, 0) : 6;
+  for (int i = 0; i < Q->n; ++i) { // affiche les coordonnées avec r chiffres après la virgule
+    hm_printf(stream, "%.*lf", r, pos[i].pos[0]);
+    for (int d = 1; d < Q->xy->dim; ++d) {
+      hm_printf(stream, " %.*lf", r, pos[i].pos[d]);
+    }
+    hm_printf(stream, "\n");
   }
 }
 

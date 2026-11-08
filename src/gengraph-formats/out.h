@@ -64,5 +64,9 @@ void OutGmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 void OutGraphmlInit(HM_OStream * stream, query * Q, int d[Q->n]);
 void OutGraphmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
 
+void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n]);
+void OutVrmlEdges(HM_OStream * stream, query * Q);
+void OutVrmlEnd(HM_OStream * stream, query * Q, int d[Q->n]);
+
 
 #endif

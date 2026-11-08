@@ -251,7 +251,7 @@ HM_OStream * OutDotInit(HM_OStream * stream, query * Q, int d[Q->n])
       hm_printf(stream, "\n\tsubgraph {\n");
       hm_printf(stream, "\t\tnode [label=\"\", height=0, width=0, shape=point, style=invis];\n");
       hm_printf(stream, "\t\tedge [color=gray, penwidth=0.6];");
-      point const r={(bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1)}; // pas de la grille
+      point const r=make_point((bbox.xMax-bbox.xMin)/(VIEW.grid-1), (bbox.yMax-bbox.yMin)/(VIEW.grid-1)); // pas de la grille
       for(int y=0;y<VIEW.grid;y++){
         for(int x=0;x<VIEW.grid;x++){
           /* affiche le sommet courant (x,y) ainsi que deux

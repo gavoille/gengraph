@@ -401,7 +401,7 @@ int klein(query* Q)
     SET_n(p*q);
     UserXY(Q);
     for(int i=0;i<Q->n;++i){
-      Q->xy->pos[i]=(point){i%q,(int)(i/q)}; // fixe les coordonnées X et Y
+      Q->xy->pos[i]=make_point(i%q,(int)(i/q)); // fixe les coordonnées X et Y
     }
     return 0;
 

@@ -617,7 +617,7 @@ int wpsl(query* Q)
       SET_n(tn); // = nombre de sommets dans ce cas
       UserXY(Q);
       for(int i=0;i<Q->n;++i){
-        Q->xy->pos[i]=(point){T[i].C[0]->d[0]+T[i].C[2]->d[0],T[i].C[0]->d[1]+T[i].C[2]->d[1]};
+        Q->xy->pos[i]=make_point(T[i].C[0]->d[0]+T[i].C[2]->d[0],T[i].C[0]->d[1]+T[i].C[2]->d[1]);
       }
       NEW_REP(Q,4,rep);
       int fourMinusOne[] = { -1, -1, -1, -1 };
@@ -658,7 +658,7 @@ int wpsl(query* Q)
       */
 
       SET_n(zn); // = nombre de sommets dans ce cas
-      ALLOCZ(Q->xy->pos,Q->n,((point){Z[_i].d[0],Z[_i].d[1]}));
+      ALLOCZ(Q->xy->pos,Q->n,make_point(Z[_i].d[0],Z[_i].d[1]));
       NEW_REP(Q,2,rep);
       for (int i=0; i<Q->n; i++)
         rep[i][0]=rep[i][1]=-1;
