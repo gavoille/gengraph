@@ -84,7 +84,7 @@ command_config const XY_CONFS[] = {
     XY_GRID,
     CP_LIST(
       ("k", CC_INT_BOUNDS_GEN(0, 7)),
-      (CP_INT("n_%d", CC_INT_BOUNDS(0, INT_MAX, 0, 7))),
+      (CP_INT("n_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 7))),
       ListValueNameFrom1,
     ),
   ),

@@ -252,6 +252,41 @@ int gear(query * Q)
   case QUERY_ADJ:
     if (Q->j < Q->param.i[0]) return cage(Q);
     RET_a((Q->i & 1) == 0 ? 1 : 0);
+
+  case QUERY_LIST: {
+    int const n = Q->param.i[0],
+      i = Q->i;
+    Q->d = 0;
+    Q->L = NULL;
+    if (i == n) {
+      if (!Q->directed) {
+        ALLOC(Q->L, (n + 1) / 2);
+        for (int j = 0; j < n; j += 2) {
+          Q->L[Q->d] = j;
+          ++Q->d;
+        }
+      }
+      return 0;
+    }
+    ALLOC(Q->L, Q->directed ? 1 : 2);
+    Q->L[Q->d] = (i + 1) % n;
+    ++Q->d;
+    if (!Q->directed) {
+      Q->L[Q->d] = (i + n - 1) % n;
+      ++Q->d;
+    }
+    if ((i & 1) == 0) {
+      REALLOC(Q->L, Q->directed ? 3 : 5);
+      Q->L[Q->d] = (i + 2) % n;
+      Q->L[Q->d + 1] = n;
+      Q->d += 2;
+      if (!Q->directed) {
+        Q->L[Q->d] = (i + n - 2) % n;
+        ++Q->d;
+      }
+    }
+    return 0;
+  }
   }
 
   return 1;

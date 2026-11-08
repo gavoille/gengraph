@@ -983,8 +983,8 @@ HISTORIQUE
            catégorie des graphes orientés.
          - Ajout d'étiquettes (``[[-label]] 1``) à ``''debruijn''``,
            ``''kautz''`` et ``''rpartite''``.
-         - Ajout de variantes [[``-fast``]] à ``''banana''`` et
-           ``''helm''``.
+         - Ajout de variantes [[``-fast``]] à ``''banana''``,
+           ``''helm''`` et ``''gear''``.
          - Correction de divers graphes, notamment dans des cas limites,
            grâce aux nouveaux tests.
          - Le mot clef ``autogen`` permet de générer aléatoirement les
