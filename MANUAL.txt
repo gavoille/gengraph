@@ -621,6 +621,9 @@ OPTIONS
 
             Ex : gengraph ''empty'' 10 **-xy load g.pos** [[-xy-adj box]] 1 1 -format xy
 
+            Avec ``[[-xy-adj dim]] 3``, une troisième coordonnée est
+            attendue pour chaque point dans le fichier.
+
 ....     ``-xy seed <k> <p>``
 
             Génère les points à partir (ou autour) de ``k``>0 graines.
@@ -3003,8 +3006,7 @@ OPTIONS
          à devenir longue dès qu'il y a plus d'une centaine de sommets.
 
          Le format VRML produit un fichier ``.wrl`` visualisable en 3D
-         avec des outils comme FreeWRL, view3dscene ou Castle Model
-         Viewer.
+         avec des outils comme FreeWRL ou Castle Model Viewer.
 
          Le format GraphML utilise la norme du logiciel yEd pour les
          positions de ses sommets.

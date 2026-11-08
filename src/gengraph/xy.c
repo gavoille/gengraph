@@ -12,11 +12,11 @@ typedef void (* const cmd_func_t)(query * Q, query_xy_command * xyCmd);
 query_xy * new_query_xy(void)
 {
   NALLOCO(query_xy, xy, {
+    .dim = 2,
     .xyMain.type = XY_UNIF,
     .norm = NORM_L2, .normLp = 2., .normPoly = 3,
     .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
     .ratio = 1.,
-    .dim = 2.,
   });
   return xy;
 }

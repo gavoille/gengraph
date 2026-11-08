@@ -124,5 +124,10 @@ un des contributeurs.
 
 - Cyril Gavoille : créateur du projet, Professeur au LaBRI, Université
   de Bordeaux
-- Sylvain Chiron : étudiant à l’Université de Bordeaux, a fait un stage
-  sous la tutelle de Cyril au printemps 2023
+- Sylvain Chiron : ancien étudiant à l’Université de Bordeaux, a fait un
+  stage sous la tutelle de Cyril au printemps 2023
+
+#### Contributeurs passés
+
+- Raphaël Bourgouin, Adam Dammou, Arno Donias, Yahya Bel Hajjam, Sohayb
+  El Yaktini : projet de fin d’études à l’ENSEIRB

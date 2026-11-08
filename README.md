@@ -116,5 +116,10 @@ contact directly one of the contributors.
 
 - Cyril Gavoille: creator of the project, Professor at LaBRI, University
   of Bordeaux
-- Sylvain Chiron: as a student at the University of Bordeaux, did an
-  internship with Cyril in spring 2023
+- Sylvain Chiron: formerly a student at the University of Bordeaux, did
+  an internship with Cyril in spring 2023
+
+#### Former contributors
+
+- Raphaël Bourgouin, Adam Dammou, Arno Donias, Yahya Bel Hajjam, Sohayb
+  El Yaktini : end-of-studies project at ENSEIRB
