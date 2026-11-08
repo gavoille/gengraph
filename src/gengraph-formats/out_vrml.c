@@ -10,12 +10,23 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format vrml");
   }
 
+  OUT.vSize = .02 * VIEW.vSize;
+
   hm_printf(stream, "#VRML V2.0 utf8\n");
+
+  if (FORMAT.header) {
+    Header(stream, Q, "#", d);
+  }
+
   hm_printf(stream, "Transform {\n");
   hm_printf(stream, "  children [\n");
 
-  // Couleurs des sommets
-  color_data colData = {}; // initialisation sécurisée
+  struct vsize_deg_info sizeInfo;
+  if (FORMAT.vSize == 1 && Q->n > 0) { // taille en fonction du degré
+    sizeInfo = GetInfoForDegVSize(Q->n, d);
+  }
+
+  color_data colData = {};
   if (d != NULL) {
     colData = GetColorData(Q, d);
   }
@@ -35,10 +46,14 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     hm_printf(stream, "      translation %lf %lf %lf\n", x, y, z);
     hm_printf(stream, "      children [\n");
     hm_printf(stream, "        Shape {\n");
-    hm_printf(stream, "          geometry Sphere { radius 0.02 }\n");
+    if (FORMAT.vSize == 1) {
+      double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
+      hm_printf(stream, "          geometry Sphere { radius %lf }\n", sz);
+    } else {
+      hm_printf(stream, "          geometry Sphere { radius .02 }\n");
+    }
     hm_printf(stream, "          appearance Appearance {\n");
-    hm_printf(stream, "            material Material { diffuseColor %.3f %.3f %.3f }\n",
-      c.r / 255., c.g / 255., c.b / 255.);
+    hm_printf(stream, "            material Material { diffuseColor %.3f %.3f %.3f }\n", c.r / 255., c.g / 255., c.b / 255.);
     hm_printf(stream, "          }\n");
     hm_printf(stream, "        }\n");
     if (FORMAT.label.type != 0) {

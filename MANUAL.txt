@@ -2900,6 +2900,9 @@ OPTIONS
          - le nombre de sommets, d'arêtes, les degrés maximum et
            minimum.
 
+         L'option ``-header`` affecte les formats de sortie permettant
+         les commentaires.
+
          Pour n'avoir que le préambule, utiliser ``-header`` avec
          l'option ``[[-format]] none``. Voir aussi [[``-check info``]].
 
@@ -3049,7 +3052,7 @@ OPTIONS
 
          Ces options permettent de modifier la couleur des sommets.
          Elles n'ont d'effet qu'avec les formats graphiques : DOT et ses
-         dérivés, HTML et TikZ (voir [[``-format``]]).
+         dérivés, HTML, TikZ et VRML (voir [[``-format``]]).
 
          Les attributs par défaut des sommets (couleurs, formes, etc.)
          peuvent également être modifiés en fournissant des options à
@@ -3164,8 +3167,8 @@ OPTIONS
          Cette option permet d'individualiser la taille des sommets
          selon un paramètre, alors que par défaut, tous les sommets ont
          la même taille. Cela n'a d'effet qu'avec les formats
-         graphiques : DOT et ses dérivés, HTML, TikZ et GML. ``-vsize``
-         peut bien entendu être combiné avec [[``-vcolor``]].
+         graphiques : DOT et ses dérivés, HTML, TikZ, VRML et GML.
+         ``-vsize`` peut bien entendu être combiné avec [[``-vcolor``]].
 
          Aux formats DOT et TikZ, lorsqu'il y a une étiquette dans le
          sommet (mise en place par [[``-label``]]), elle impose à

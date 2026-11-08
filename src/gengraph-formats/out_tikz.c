@@ -118,7 +118,7 @@ void OutTikzInit(HM_OStream * stream, query * Q, int d[Q->n])
       hm_printf(stream, "  \\node");
       if (FORMAT.vSize == 1) {
         double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[i] - sizeInfo.minDeg);
-        hm_printf(stream, " [minimum size=%lfpt]", sz + NODE_PADDING);
+        hm_printf(stream, " [minimum size=%.3lfpt]", sz + NODE_PADDING);
       }
       fixed_str name = LatexEscape(QueryName(Q, i));
       hm_printf(stream, " at (%d) [above left] {$%s$};\n", i, name.s);
