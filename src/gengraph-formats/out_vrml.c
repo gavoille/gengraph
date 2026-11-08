@@ -1,4 +1,5 @@
 #include "out.h"
+#include "format.h"
 #include "color.h"
 #include <gengraph/xy.h>
 
@@ -18,7 +19,7 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
   if (d != NULL) {
     colData = GetColorData(Q, d);
   }
-  color defaultColor = {255, 255, 255};
+  color defaultColor = { 255, 255, 255 };
 
   for (int i = 0; i < Q->n; ++i) {
     double x = Q->xy->pos[i].x;
@@ -31,15 +32,20 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     }
 
     hm_printf(stream, "    Transform {\n");
-    hm_printf(stream, "      translation %.6f %.6f %.6f\n", x, y, z);
+    hm_printf(stream, "      translation %lf %lf %lf\n", x, y, z);
     hm_printf(stream, "      children [\n");
     hm_printf(stream, "        Shape {\n");
     hm_printf(stream, "          geometry Sphere { radius 0.02 }\n");
     hm_printf(stream, "          appearance Appearance {\n");
     hm_printf(stream, "            material Material { diffuseColor %.3f %.3f %.3f }\n",
-      c.r / 255.0, c.g / 255.0, c.b / 255.0);
+      c.r / 255., c.g / 255., c.b / 255.);
     hm_printf(stream, "          }\n");
     hm_printf(stream, "        }\n");
+    if (FORMAT.label.type != 0) {
+      hm_printf(stream, "        Shape {\n");
+      hm_printf(stream, "          geometry Text { string \"%s\", fontStyle FontStyle { size .1 } }\n", QueryName(Q, i));
+      hm_printf(stream, "        }\n");
+    }
     hm_printf(stream, "      ]\n");
     hm_printf(stream, "    }\n");
   }
