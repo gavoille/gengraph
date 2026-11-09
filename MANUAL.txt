@@ -658,6 +658,7 @@ OPTIONS
             lignes.
 
 ....     ``-xy grid <n_1> … <n_k> .``
+....     ``-xy hypercube <d>``
 
             Place les sommets sur une grille multidimensionnelle. Si le
             nombre de dimensions dépasse 2 ou la valeur configurée avec
@@ -666,7 +667,7 @@ OPTIONS
             sommets.
 
             Ex : gengraph ''grid'' 4 5 6 . **-xy grid 4 5 6 .** [[-visu]]
-                 gengraph ''hypercube'' 4 -xy-adj dim 3 **-xy grid 2 2 2 2 .** -visu-as g.wrl
+                 gengraph ''hypercube'' 4 -xy-adj dim 3 **-xy hypercube 4** -visu-as g.wrl
 
 ....     ``-xy hexa-x <x>``
 ....     ``-xy hexa-y <y>``
@@ -848,10 +849,12 @@ OPTIONS
                  gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
 ....     ``-xy func <f_x> <f_y>``
+....     ``-xy func3 <f_x> <f_y> <f_z>``
 
             Calcule les coordonnées à partir de deux fonctions :
-            l'abscisse avec ``f_x`` et l'ordonnée avec ``f_y``. Les
-            variables disponibles sont :
+            l'abscisse avec ``f_x`` et l'ordonnée avec ``f_y``. ``-xy
+            func3`` permet de rajouter une troisième fonction ``f_z``
+            pour les graphes en 3D. Les variables disponibles sont :
 
             - ``v``, le numéro du sommet en cours ;
             - ``r1`` et ``r2``, deux variables aléatoires uniformes
@@ -862,9 +865,9 @@ OPTIONS
             ``''calls-tree''`` et a donc les mêmes fonctionnalités et
             contraintes, avec quelques possibilités supplémentaires :
             les calculs en virgule flottante, et l'utilisation des
-            fonctions ``cos``, ``sin``, ``tan``, ``floor``,
-            ``ceil``, ``round`` et ``fabs``, ainsi que des constantes
-            ``pi`` et ``e``.
+            fonctions ``cos``, ``sin``, ``tan``, ``floor``, ``ceil``,
+            ``round`` et ``fabs``, ainsi que des constantes ``pi`` et
+            ``e``.
 
             Ex : gengraph ''gabriel'' 1000 **-xy func "r1 * cos(r2 * 2 * pi)" "r1 * sin(r2 * 2 * pi)"** [[-visu]]
 
@@ -936,21 +939,21 @@ OPTIONS
             VRML, voir [[``-format``]].
 
 ....     ``-xy-adj box <w> <h>``
+....     ``-xy-adj box3 <w> <h> <d>``
 
             Effectue un redimensionnement des positions de sorte
             qu'elles se situent dans le rectangle [0, w] × [0, h]. En
             prenant w=h=1, les coordonnées seront renormalisées dans le
             carré [0, 1]².
 
-....     ``-xy-adj box3 <w> <h> <d>``
-
-            Comme [[``-xy-adj box``]] mais pour un graphe en 3D.
+            ``-xy-adj box3`` fonctionne comme ``-xy-adj box`` mais
+            ajoute la profondeur pour un graphe en 3D.
 
             Ex : gengraph ''point'' 10 [[-xy-adj dim]] 3 **-xy-adj box3 2 2 .5** [[-visu-as]] g.wrl
 
 ....     ``-xy-adj round <p>``
 
-            Arrondit les coordonnées à 10^-p près. Il faut que ``p``
+            Arrondit les coordonnées à $'10^-p'$ près. Il faut que ``p``
             soit un entier < ``DBL_DIG`` (la précision du type
             ``double`` en C), soit p<15 en général. Donc p=0 arrondit à
             l'entier le plus proche. Cet opérateur sert aussi à préciser
@@ -992,13 +995,15 @@ OPTIONS
             Voir aussi [[``-op unique-xy``]].
 
 ....     ``-xy-adj apply-f <f_x> <f_y>``
+....     ``-xy-adj apply-f3 <f_x> <f_y> <f_z>``
 
             Applique une fonction aux coordonnées : ``f_x`` aux
-            abscisses et ``f_y`` aux ordonnées. Les variables ``x`` et
-            ``y`` peuvent (et doivent surement) être utilisées dans les
-            expressions, ainsi que les coordonnées de la boîte
-            englobante (avant la première application des fonctions)
-            avec ``bx``, ``by``, ``bx2``, ``by2``, ``bw`` et ``bh``. Le
+            abscisses, ``f_y`` aux ordonnées et ``f_z`` aux profondeurs.
+            Les variables ``x``, ``y`` et ``z`` peuvent (et doivent
+            sûrement) être utilisées dans les expressions, ainsi que les
+            coordonnées de la boîte englobante (avant la première
+            application des fonctions) avec ``bx``, ``by``, ``bz``,
+            ``bx2``, ``by2``, ``bz2``, ``bw``, ``bh`` et ``bd``. Le
             nombre de sommets ``n`` peut également être utilisé. Cela
             peut servir par exemple à effectuer une translation,
             échanger les coordonnées, retourner les points ou les mettre
@@ -4875,7 +4880,7 @@ GRAPHES
          Ex : gengraph ''wpsl'' 100 500 400 [[-seed]] 0 [[-view scale]] auto [[-visu]]
               gengraph ''wpsld'' 100 500 400 -seed 0 -view scale auto -visu
               gengraph ''wpsl'' 2500 70000 70000 -view scale auto -visu
-              gengraph ''wpsl'' 2 10 10 -view scale auto [[-xy grid]] 10 -visu
+              gengraph ''wpsl'' 2 10 10 -view scale auto [[-view grid]] 10 -visu
 
          Le graphe est construit en n étapes. Au départ il y a un seul
          bloc contenant toutes les cases d'une grille p×q. Le bord de ce

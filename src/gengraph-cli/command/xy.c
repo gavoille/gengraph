@@ -89,6 +89,11 @@ command_config const XY_CONFS[] = {
     ),
   ),
   XY_CONFIG(
+    ("hypercube"),
+    XY_HYPERCUBE,
+    CP_HYPERCUBE("d", 0, INT_MAX, 0, 5),
+  ),
+  XY_CONFIG(
     ("hexa-x"),
     XY_HEXA_X,
     CP_INT("x", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
@@ -142,6 +147,13 @@ command_config const XY_CONFS[] = {
     XY_FUNC,
     CP_STRING("f_x", "v"),
     CP_STRING("f_y", "v"),
+  ),
+  XY_CONFIG(
+    ("func3"),
+    XY_FUNC3,
+    CP_STRING("f_x", "v"),
+    CP_STRING("f_y", "v"),
+    CP_STRING("f_z", "v"),
   ),
   XY_CONFIG(
     ("inherit"),
@@ -198,6 +210,13 @@ command_config const XY_ADJ_AFTER[] = {
     XY_ADJ_A_APPLY_F,
     CP_STRING("f_x", "y + 1"),
     CP_STRING("f_y", "x - 1"),
+  ),
+  XY_CONFIG(
+    ("apply-f3"),
+    XY_ADJ_A_APPLY_F3,
+    CP_STRING("f_x", "y + 1"),
+    CP_STRING("f_y", "x - 1"),
+    CP_STRING("f_z", "z * -2"),
   ),
 };
 

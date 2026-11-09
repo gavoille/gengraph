@@ -80,47 +80,50 @@ enum {
 // Codes pour le champ xyMain.type indiquant le type de distribution/génération des points (pos)
 enum {
   XY_NONE,
-  XY_USER,     // points définis par la fonction d'adjacence
-  XY_UNIF,     // points selon une loi uniforme (par défaut)
-  XY_LOAD,     // points lus à partir d'un fichier
-  XY_SEED,     // points selon une loi en puissance
-  XY_PERM,     // points selon une permutation 𝜋, (i,𝜋(i))
-  XY_MESH,     // points sur une grille carrée au maximum
-  XY_MESH_X,   // points sur une grille avec nombre de colonnes donné
-  XY_MESH_Y,   // points sur une grille avec nombre de lignes donné
-  XY_GRID,     // points sur une grille multidimensionnelle
-  XY_HEXA_X,   // points sur une grille d'hexagones, nombre de colonnes donné
-  XY_HEXA_Y,   // points sur une grille d'hexagones, nombre de lignes donné
-  XY_BRICKS_X, // points sur un mur de briques avec nombre de colonnes donné
-  XY_BRICKS_Y, // points sur un mur de briques avec nombre de lignes donné
-  XY_CYCLE,    // points réguliers sur un cercle de rayon 1
-  XY_CIRCLE,   // points aléatoires sur un cercle de rayon 1
-  XY_DISK,     // points dans le disque unité triés selon l'angle
-  XY_HYPER,    // points selon une loi en puissance dans le disque unité
-  XY_POLYGON,  // points aléatoire dans un polygone convexe régulier
-  XY_SURFACE,  // comme XY_POLYGON mais avec une signature de surface
-  XY_CONVEX,   // points dans le disque en position convexe
-  XY_CONVEX2,  // variante de XY_CONVEX
-  XY_BALL,     // points aléatoires uniformément dans la boule unité
-  XY_TREE,     // points organisés pour afficher agréablement un arbre
-  XY_FUNC,     // coordonnées données par deux fonctions
-  XY_INHERIT,  // points hérités d'une sous-requête (pour une opération)
+  XY_USER,      // points définis par la méthode INIT de la requête
+  XY_UNIF,      // points selon une loi uniforme (par défaut)
+  XY_LOAD,      // points lus à partir d'un fichier
+  XY_SEED,      // points selon une loi en puissance
+  XY_PERM,      // points selon une permutation 𝜋, (i,𝜋(i))
+  XY_MESH,      // points sur une grille carrée au maximum
+  XY_MESH_X,    // points sur une grille avec nombre de colonnes donné
+  XY_MESH_Y,    // points sur une grille avec nombre de lignes donné
+  XY_GRID,      // points sur une grille multidimensionnelle
+  XY_HYPERCUBE, // comme XY_GRID mais avec le paramètre d'hypercube
+  XY_HEXA_X,    // points sur une grille d'hexagones, nombre de colonnes donné
+  XY_HEXA_Y,    // points sur une grille d'hexagones, nombre de lignes donné
+  XY_BRICKS_X,  // points sur un mur de briques avec nombre de colonnes donné
+  XY_BRICKS_Y,  // points sur un mur de briques avec nombre de lignes donné
+  XY_CYCLE,     // points réguliers sur un cercle de rayon 1
+  XY_CIRCLE,    // points aléatoires sur un cercle de rayon 1
+  XY_DISK,      // points dans le disque unité triés selon l'angle
+  XY_HYPER,     // points selon une loi en puissance dans le disque unité
+  XY_POLYGON,   // points aléatoire dans un polygone convexe régulier
+  XY_SURFACE,   // comme XY_POLYGON mais avec une signature de surface
+  XY_CONVEX,    // points dans le disque en position convexe
+  XY_CONVEX2,   // variante de XY_CONVEX
+  XY_BALL,      // points aléatoires uniformément dans la boule unité
+  XY_TREE,      // points organisés pour afficher agréablement un arbre
+  XY_FUNC,      // coordonnées données par deux fonctions
+  XY_FUNC3,     // coordonnées données par trois fonctions
+  XY_INHERIT,   // points hérités d'une sous-requête (pour une opération)
 };
 
 // Codes pour le champ type des xyBefore indiquant le type d'ajustement
 enum {
-  XY_ADJ_B_RATIO,   // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
-  XY_ADJ_B_DIM,     // changer le nombre de dimensions
+  XY_ADJ_B_RATIO, // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+  XY_ADJ_B_DIM,   // changer le nombre de dimensions
 };
 
 // Codes pour le champ type des xyAfter indiquant le type d'ajustement
 enum {
-  XY_ADJ_A_BOX,     // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
-  XY_ADJ_A_BOX3,    // changer l'échelle 3D, mettre dans une boîte englobante [0, w] × [0, h] × [0, d]
-  XY_ADJ_A_ROUND,   // fixer une précision à laquelle arrondir
-  XY_ADJ_A_NOISE,   // ajouter du bruit
-  XY_ADJ_A_UNIQUE,  // tant qu'il y a deux sommets à la même position, recommencer la génération
-  XY_ADJ_A_APPLY_F, // appliquer une fonction aux coordonnées
+  XY_ADJ_A_BOX,      // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_ADJ_A_BOX3,     // changer l'échelle 3D, mettre dans une boîte englobante [0, w] × [0, h] × [0, d]
+  XY_ADJ_A_ROUND,    // fixer une précision à laquelle arrondir
+  XY_ADJ_A_NOISE,    // ajouter du bruit
+  XY_ADJ_A_UNIQUE,   // tant qu'il y a deux sommets à la même position, recommencer la génération
+  XY_ADJ_A_APPLY_F,  // appliquer deux fonction aux coordonnées
+  XY_ADJ_A_APPLY_F3, // appliquer trois fonctions aux coordonnées
 };
 
 

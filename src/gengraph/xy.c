@@ -541,8 +541,6 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
     // peuvent maintenant être en dehors du cercle de rayon 1.
     if(i<3) tx=(2*i+b)*GG_2xPI/6 + fmod(tx,GG_2xPI/6);
 
-    //DEBUG(printf("tx=%.02lf %03.0lf\n",tx,360*tx/GG_2xPI););
-
     // cherche k dans [0,i] tq P(k-1) < Q < P(k). Si Q est le plus
     // grand des points, alors k=i. Si c'est le plus petit, k=0.
     // On fait une recherche linéaire, bien qu'on pourrait la
@@ -553,7 +551,6 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
       if(ty==tx) tx=nextafter(tx,7); // évite les angles égaux. NB: tx < 2𝜋 < 7
       if(tx<ty) break;
     }
-    //DEBUG(PRINT(k););
 
     // S=[sx,sy[ segment d'angle tx où l'on cherche Q
     // D1=droite contenant Q passant par (0,0) contenant S
@@ -570,7 +567,6 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
     // et e=1-(b/a)^2. Si xy->ratio=1, alors r(t)=1.
 
     d=ratio/sqrt(1-(1-ratio*ratio)*b1*b1); // d=r(tx)
-    //DEBUG(PRINT(d););
     mx=d*b1;
     my=d*a1;
 
@@ -612,15 +608,12 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
         // que les vecteurs (b1,a1) et (x,y) sont dans le même
         // sens ou opposé ?  même sens <=> (b1*x>0)&&(a1*y>0)
         if((b1*x>0)&&(a1*y>0)){ // si même sens, on modifie sx ou sy
-          //DEBUG(printf("sx=%lf sy=%lf -> ",sx,sy););
           h=hypot(x,y);
           if(t) sy=min(sy,h); // t=-1 ou +1
           else sx=max(sx,h);  // t=0
-          //DEBUG(printf("sx=%lf sy=%lf h=%lf t=%d\n",sx,sy,h,t););
         }
       }
       // ici sx<sy sinon les points ne sont pas en position convexe
-      //DEBUG(if(sx>sy) printf("problème: sx>sy\n"););
     }
 
     // insère le point Q entre P(k-1) et P(k) en décalant
@@ -635,14 +628,6 @@ static void XY_Convex(query * Q, query_xy_command * xyCmd)
     if(sx==0) sx=nextafter(0,1); // on force sx!=0 pour avoir P(k)≠(0,0)
     pos[k].x=sx*cos(tx);
     pos[k].y=sx*sin(tx);
-
-    /*DEBUG(
-      PRINT(i);
-      for(t=0;t<=i;t++)
-        printf("point %d: %+.02lf %+.02lf \t%+.02lf %03.lf\n",
-                t,pos[t].x,pos[t].y,angle(pos[t].x,pos[t].y),
-                360*angle(pos[t].x,pos[t].y)/GG_2xPI);printf("\n");
-    );*/
   }
 }
 
@@ -741,12 +726,12 @@ static void XY_Tree(query * Q, query_xy_command * xyCmd)
 }
 
 
-static void XY_Func(query * Q, query_xy_command * xyCmd)
-/* Calcule les coordonnées selon deux fonctions. */
+static void XY_Func_generic(query * Q, query_xy_command * xyCmd, int nDims)
+/* Calcule les coordonnées selon 2 ou 3 fonctions (selon nDims). */
 {
   // récupère les arbres syntaxiques
-  FDExpression fExprs[2];
-  for (size_t i = 0; i < array_len(fExprs); ++i) {
+  FDExpression fExprs[nDims];
+  for (int i = 0; i < nDims; ++i) {
     char const * fStr = xyCmd->param.s[i];
     Slice(FDLexUnit) fxUnits = FDLexify(fStr);
     FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy func" };
@@ -756,22 +741,31 @@ static void XY_Func(query * Q, query_xy_command * xyCmd)
     free(fxUnits.data);
   }
 
-  // applique la fonction
+  // exécute les fonctions
   pcg32_random_t * rng = &Q->auxRng;
   Slice(FDVarAssign) vars = slice_on_values(FDVarAssign, { "v" }, { "r1" }, { "r2" }, { "n", .value = MakeFDNumberFromInt(Q->n) });
   for (int i = 0; i < Q->n; ++i) {
     vars.data[0].value = MakeFDNumberFromInt(i);
     vars.data[1].value.f = RAND01_r(rng);
     vars.data[2].value.f = RAND01_r(rng);
-    FDFuncEval evalX = { xyCmd->param.s[0], .vars = vars, .graphClass = "-xy func" };
-    Q->xy->pos[i].x = FDEvalExpression(evalX, fExprs[0], 0, 0).value.f;
-    FDFuncEval evalY = { xyCmd->param.s[1], .vars = vars, .graphClass = "-xy func" };
-    Q->xy->pos[i].y = FDEvalExpression(evalY, fExprs[1], 0, 0).value.f;
+    for (int j = 0; j < nDims; ++j) {
+      FDFuncEval eval = { xyCmd->param.s[j], .vars = vars, .graphClass = "-xy func" };
+      Q->xy->pos[i].pos[j] = FDEvalExpression(eval, fExprs[j], 0, 0).value.f;
+    }
   }
 
-  FreeFDExpression(fExprs[0]);
-  FreeFDExpression(fExprs[1]);
+  for_array (FDExpression, expr, fExprs) {
+    FreeFDExpression(expr);
+  }
 }
+
+static void XY_Func(query * Q, query_xy_command * xyCmd)
+/* Calcule les coordonnées selon 2 fonctions. */
+{ XY_Func_generic(Q, xyCmd, 2); }
+
+static void XY_Func3(query * Q, query_xy_command * xyCmd)
+/* Calcule les coordonnées selon 2 fonctions. */
+{ XY_Func_generic(Q, xyCmd, 3); }
 
 
 static void XY_Inherit(query * Q, query_xy_command * xyCmd)
@@ -912,12 +906,12 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
 }
 
 
-static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
-/* Applique une fonction aux coordonnées. */
+static void XYAdj_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
+/* Applique 2 ou 3 (selon nDims) fonctions aux coordonnées. */
 {
   // récupère les arbres syntaxiques
-  FDExpression fExprs[2];
-  for (size_t i = 0; i < array_len(fExprs); ++i) {
+  FDExpression fExprs[nDims];
+  for (int i = 0; i < nDims; ++i) {
     char const * fStr = xyCmd->param.s[i];
     Slice(FDLexUnit) fxUnits = FDLexify(fStr);
     FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy-adj apply-f" };
@@ -927,27 +921,39 @@ static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
     free(fxUnits.data);
   }
 
-  // applique la fonction
-  rectangle bbox = BoundingBox(Q->n, Q->xy->pos, 2);
+  // applique les fonctions
+  rectangle bbox = BoundingBox(Q->n, Q->xy->pos, XY_DIM_MAX);
   Slice(FDVarAssign) vars = slice_on_values(FDVarAssign,
-    { "x" }, { "y" },
-    { "bx", .value.f = bbox.xMin }, { "by", .value.f = bbox.yMin },
-    { "bx2", .value.f = bbox.xMax }, { "by2", .value.f = bbox.yMax },
-    { "bw", .value.f = bbox.xMax - bbox.xMin }, { "bh", .value.f = bbox.yMax - bbox.yMin },
+    { "x" }, { "y" }, { "z" },
+    { "bx", .value.f = bbox.xMin }, { "by", .value.f = bbox.yMin }, { "bz", .value.f = bbox.zMin },
+    { "bx2", .value.f = bbox.xMax }, { "by2", .value.f = bbox.yMax }, { "bz2", .value.f = bbox.zMax },
+    { "bw", .value.f = bbox.xMax - bbox.xMin },
+    { "bh", .value.f = bbox.yMax - bbox.yMin },
+    { "bd", .value.f = bbox.zMax - bbox.yMax },
     { "n", .value = MakeFDNumberFromInt(Q->n) },
   );
   for (int i = 0; i < Q->n; ++i) {
-    vars.data[0].value.f = Q->xy->pos[i].x;
-    vars.data[1].value.f = Q->xy->pos[i].y;
-    FDFuncEval evalX = { xyCmd->param.s[0], .vars = vars, .graphClass = "-xy-adj apply-f" };
-    Q->xy->pos[i].x = FDEvalExpression(evalX, fExprs[0], 0, 0).value.f;
-    FDFuncEval evalY = { xyCmd->param.s[1], .vars = vars, .graphClass = "-xy-adj apply-f" };
-    Q->xy->pos[i].y = FDEvalExpression(evalY, fExprs[1], 0, 0).value.f;
+    for (int j = 0; j < XY_DIM_MAX; ++j) {
+      vars.data[j].value.f = Q->xy->pos[i].pos[j];
+    }
+    for (int j = 0; j < nDims; ++j) {
+      FDFuncEval eval = { xyCmd->param.s[j], .vars = vars, .graphClass = "-xy-adj apply-f" };
+      Q->xy->pos[i].pos[j] = FDEvalExpression(eval, fExprs[j], 0, 0).value.f;
+    }
   }
 
-  FreeFDExpression(fExprs[0]);
-  FreeFDExpression(fExprs[1]);
+  for_array (FDExpression, expr, fExprs) {
+    FreeFDExpression(expr);
+  }
 }
+
+static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
+/* Applique une fonction aux coordonnées. */
+{ XYAdj_ApplyF_generic(Q, xyCmd, 2); }
+
+static void XYAdj_ApplyF3(query * Q, query_xy_command * xyCmd)
+/* Applique une fonction aux coordonnées. */
+{ XYAdj_ApplyF_generic(Q, xyCmd, 3); }
 
 
 cmd_func_t XY_CMD_FUNCS[] = {
@@ -959,6 +965,7 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_MESH_X] = XY_MeshX,
   [XY_MESH_Y] = XY_MeshY,
   [XY_GRID] = XY_Grid,
+  [XY_HYPERCUBE] = XY_Grid,
   [XY_HEXA_X] = XY_HexaX,
   [XY_HEXA_Y] = XY_HexaY,
   [XY_BRICKS_X] = XY_BricksX,
@@ -974,6 +981,7 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_BALL] = XY_Ball,
   [XY_TREE] = XY_Tree,
   [XY_FUNC] = XY_Func,
+  [XY_FUNC3] = XY_Func3,
   [XY_INHERIT] = XY_Inherit,
 };
 
@@ -989,6 +997,7 @@ cmd_func_t XY_ADJ_A_CMD_FUNCS[] = {
   [XY_ADJ_A_NOISE] = XYAdj_Noise,
   [XY_ADJ_A_UNIQUE] = XYAdj_Unique,
   [XY_ADJ_A_APPLY_F] = XYAdj_ApplyF,
+  [XY_ADJ_A_APPLY_F3] = XYAdj_ApplyF3,
 };
 
 

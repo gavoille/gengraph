@@ -133,9 +133,9 @@ static void BowyerWatson(int n, point const pos[n], int mat[n][n])
       if (slot == nt) nt++;
 
       double cx, cy, r2;
-      if (!CircumCircle(pts, p, poly[i].u, poly[i].v, &cx, &cy, &r2))
-        continue;
-      T[slot] = (BW_Triangle){ p, poly[i].u, poly[i].v, cx, cy, r2, 0 };
+      if (CircumCircle(pts, p, poly[i].u, poly[i].v, &cx, &cy, &r2) && slot < tmax) {
+        T[slot] = (BW_Triangle){ p, poly[i].u, poly[i].v, cx, cy, r2, 0 };
+      }
     }
   }
 

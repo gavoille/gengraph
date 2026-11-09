@@ -1003,8 +1003,8 @@ HISTORIQUE
            activables avec la nouvelle option [[``-xy-adj dim``]].
          - Nouveaux positionnements : [[``-xy grid``]], [[``-xy
            hexa-[x|y]``]], [[``-xy bricks-[x|y]``]], [[``-xy ball``]],
-           [[``-xy func``]], [[``-xy inherit``]], [[``-xy-adj box3``]],
-           [[``-xy-adj apply-f``]].
+           [[``-xy func[3]``]], [[``-xy inherit``]], [[``-xy-adj
+           box3``]], [[``-xy-adj apply-f[3]``]].
          - [[``-xy-adj unique``]], au lieu de supprimer des sommets,
            relance maintenant la génération des points jusqu'à un nombre
            d'essais donné. Son ancien algorithme, qui pouvait produire
