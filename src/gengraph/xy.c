@@ -33,15 +33,15 @@ query_xy * clone_query_xy(query_xy const * xy, int n)
     hm_memcpy(xy2->pos, xy->pos, n);
   }
   xy2->xyMain = clone_query_xy_command(&xy->xyMain);
-  xy2->xyBefore = (DynArr(query_xy_command)){ .len = xy->xyBefore.len };
-  dynarr_grow(&xy2->xyBefore);
-  for (size_t i = 0; i < xy2->xyBefore.len; ++i) {
-    xy2->xyBefore.data[i] = clone_query_xy_command(&xy->xyBefore.data[i]);
+  xy2->xyPre = (DynArr(query_xy_command)){ .len = xy->xyPre.len };
+  dynarr_grow(&xy2->xyPre);
+  for (size_t i = 0; i < xy2->xyPre.len; ++i) {
+    xy2->xyPre.data[i] = clone_query_xy_command(&xy->xyPre.data[i]);
   }
-  xy2->xyAfter = (DynArr(query_xy_command)){ .len = xy->xyAfter.len };
-  dynarr_grow(&xy2->xyAfter);
-  for (size_t i = 0; i < xy2->xyAfter.len; ++i) {
-    xy2->xyAfter.data[i] = clone_query_xy_command(&xy->xyAfter.data[i]);
+  xy2->xyPost = (DynArr(query_xy_command)){ .len = xy->xyPost.len };
+  dynarr_grow(&xy2->xyPost);
+  for (size_t i = 0; i < xy2->xyPost.len; ++i) {
+    xy2->xyPost.data[i] = clone_query_xy_command(&xy->xyPost.data[i]);
   }
   return xy2;
 }
@@ -51,14 +51,14 @@ void free_query_xy(query_xy * xy)
   if (xy == NULL) return;
   free(xy->pos);
   free_query_xy_command(&xy->xyMain);
-  for_slice_ref (query_xy_command, cmd, xy->xyBefore) {
+  for_slice_ref (query_xy_command, cmd, xy->xyPre) {
     free_query_xy_command(cmd);
   }
-  free(xy->xyBefore.data);
-  for_slice_ref (query_xy_command, cmd, xy->xyAfter) {
+  free(xy->xyPre.data);
+  for_slice_ref (query_xy_command, cmd, xy->xyPost) {
     free_query_xy_command(cmd);
   }
-  free(xy->xyAfter.data);
+  free(xy->xyPost.data);
   free(xy);
 }
 
@@ -782,17 +782,17 @@ static void XY_Inherit(query * Q, query_xy_command * xyCmd)
 }
 
 
-static void XYAdj_Ratio(query * Q, query_xy_command * xyCmd)
+static void XYPre_Ratio(query * Q, query_xy_command * xyCmd)
 /* Modifie le ratio. */
 { Q->xy->ratio = xyCmd->param.d[0]; }
 
 
-static void XYAdj_Dim(query * Q, query_xy_command * xyCmd)
+static void XYPre_Dim(query * Q, query_xy_command * xyCmd)
 /* Modifie le nombre de dimensions. */
 { Q->xy->dim = xyCmd->param.i[0]; }
 
 
-static void XYAdj_Box_generic(query * Q, query_xy_command * xyCmd, int nDims)
+static void XYPost_Box_generic(query * Q, query_xy_command * xyCmd, int nDims)
 /*
   Décale les points dans une boîte englobante sur 2 ou 3 dimensions
   (selon nDims).
@@ -819,16 +819,16 @@ static void XYAdj_Box_generic(query * Q, query_xy_command * xyCmd, int nDims)
   }
 }
 
-static void XYAdj_Box(query * Q, query_xy_command * xyCmd)
+static void XYPost_Box(query * Q, query_xy_command * xyCmd)
 /* Décale les points dans une boîte englobante sur 2 dimensions. */
-{ XYAdj_Box_generic(Q, xyCmd, 2); }
+{ XYPost_Box_generic(Q, xyCmd, 2); }
 
-static void XYAdj_Box3(query * Q, query_xy_command * xyCmd)
+static void XYPost_Box3(query * Q, query_xy_command * xyCmd)
 /* Décale les points dans une boîte englobante sur 3 dimensions. */
-{ XYAdj_Box_generic(Q, xyCmd, 3); }
+{ XYPost_Box_generic(Q, xyCmd, 3); }
 
 
-static void XYAdj_Round(query * Q, query_xy_command * xyCmd)
+static void XYPost_Round(query * Q, query_xy_command * xyCmd)
 /*
   Affecte la précision round (pour déterminer plus tard le nombre de
   chiffres après la virgule à afficher), et arrondit les positions.
@@ -845,7 +845,7 @@ static void XYAdj_Round(query * Q, query_xy_command * xyCmd)
 }
 
 
-static void XYAdj_Noise(query * Q, query_xy_command * xyCmd)
+static void XYPost_Noise(query * Q, query_xy_command * xyCmd)
 /*
   Ajoute du bruit par décalage selon un angle et une longueur
   aléatoires.
@@ -855,10 +855,19 @@ static void XYAdj_Noise(query * Q, query_xy_command * xyCmd)
   double const r = xyCmd->param.d[0],
     p = xyCmd->param.d[1];
   for (int i = 0; i < Q->n; ++i) {
-    double sx = GG_2xPI * RAND01_r(rng), // angle aléatoire
-      sy = r * pow(RAND01_r(rng), p); // longueur aléatoire
-    Q->xy->pos[i].x += sy * cos(sx); // décale x
-    Q->xy->pos[i].y += sy * sin(sx); // décale y
+    if (Q->xy->dim >= 3) {
+      double theta = GG_2xPI * RAND01_r(rng);
+      double phi = acos(2. * RAND01_r(rng) - 1.);
+      double len = r * pow(RAND01_r(rng), p);
+      Q->xy->pos[i].x += len * sin(phi) * cos(theta);
+      Q->xy->pos[i].y += len * sin(phi) * sin(theta);
+      Q->xy->pos[i].z += len * cos(phi);
+    } else {
+      double angle = GG_2xPI * RAND01_r(rng), // angle aléatoire
+        len = r * pow(RAND01_r(rng), p); // longueur aléatoire
+      Q->xy->pos[i].x += len * cos(angle);
+      Q->xy->pos[i].y += len * sin(angle);
+    }
   }
 }
 
@@ -879,7 +888,7 @@ static bool HasDuplicatePoints(int n, point const pos[n], point buf[n])
   return false;
 }
 
-static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
+static void XYPost_Unique(query * Q, query_xy_command * xyCmd)
 /* Regénère les points tant qu'il y a des doublons. */
 {
   (void)xyCmd;
@@ -888,25 +897,25 @@ static void XYAdj_Unique(query * Q, query_xy_command * xyCmd)
   NALLOC(point, buf, Q->n);
   while (HasDuplicatePoints(Q->n, Q->xy->pos, buf)) {
     if (nbTries >= t) {
-      FatalError(GGERR_OPTION_APPLICATION_FAILED, "-xy-adj unique", t, Q->gName);
+      FatalError(GGERR_OPTION_APPLICATION_FAILED, "-xy-post unique", t, Q->gName);
     }
     ++nbTries;
 
-    // on ne réexécute pas before, mais on réexécute main et after jusqu'à la commande actuelle
-    extern cmd_func_t XY_CMD_FUNCS[], XY_ADJ_A_CMD_FUNCS[];
+    // on ne réexécute pas pre, mais on réexécute main et post jusqu'à la commande actuelle
+    extern cmd_func_t XY_CMD_FUNCS[], XY_POST_CMD_FUNCS[];
     XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
-    for_slice_ref (query_xy_command, xyCmd2, Q->xy->xyAfter) {
+    for_slice_ref (query_xy_command, xyCmd2, Q->xy->xyPost) {
       if (xyCmd2 == xyCmd) {
         break;
       }
-      XY_ADJ_A_CMD_FUNCS[xyCmd2->type](Q, xyCmd2);
+      XY_POST_CMD_FUNCS[xyCmd2->type](Q, xyCmd2);
     }
   }
   free(buf);
 }
 
 
-static void XYAdj_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
+static void XYPost_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
 /* Applique 2 ou 3 (selon nDims) fonctions aux coordonnées. */
 {
   // récupère les arbres syntaxiques
@@ -914,7 +923,7 @@ static void XYAdj_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
   for (int i = 0; i < nDims; ++i) {
     char const * fStr = xyCmd->param.s[i];
     Slice(FDLexUnit) fxUnits = FDLexify(fStr);
-    FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy-adj apply-f" };
+    FDLexReader reader = { .funcDef = fStr, .units = fxUnits, .graphClass = "-xy-post apply-f" };
     FDExpression * expr = SyntacticTreeOfExpression(&reader);
     fExprs[i] = *expr;
     free(expr);
@@ -937,7 +946,7 @@ static void XYAdj_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
       vars.data[j].value.f = Q->xy->pos[i].pos[j];
     }
     for (int j = 0; j < nDims; ++j) {
-      FDFuncEval eval = { xyCmd->param.s[j], .vars = vars, .graphClass = "-xy-adj apply-f" };
+      FDFuncEval eval = { xyCmd->param.s[j], .vars = vars, .graphClass = "-xy-post apply-f" };
       Q->xy->pos[i].pos[j] = FDEvalExpression(eval, fExprs[j], 0, 0).value.f;
     }
   }
@@ -947,13 +956,13 @@ static void XYAdj_ApplyF_generic(query * Q, query_xy_command * xyCmd, int nDims)
   }
 }
 
-static void XYAdj_ApplyF(query * Q, query_xy_command * xyCmd)
+static void XYPost_ApplyF(query * Q, query_xy_command * xyCmd)
 /* Applique une fonction aux coordonnées. */
-{ XYAdj_ApplyF_generic(Q, xyCmd, 2); }
+{ XYPost_ApplyF_generic(Q, xyCmd, 2); }
 
-static void XYAdj_ApplyF3(query * Q, query_xy_command * xyCmd)
+static void XYPost_ApplyF3(query * Q, query_xy_command * xyCmd)
 /* Applique une fonction aux coordonnées. */
-{ XYAdj_ApplyF_generic(Q, xyCmd, 3); }
+{ XYPost_ApplyF_generic(Q, xyCmd, 3); }
 
 
 cmd_func_t XY_CMD_FUNCS[] = {
@@ -985,19 +994,19 @@ cmd_func_t XY_CMD_FUNCS[] = {
   [XY_INHERIT] = XY_Inherit,
 };
 
-cmd_func_t XY_ADJ_B_CMD_FUNCS[] = {
-  [XY_ADJ_B_RATIO] = XYAdj_Ratio,
-  [XY_ADJ_B_DIM] = XYAdj_Dim,
+cmd_func_t XY_PRE_CMD_FUNCS[] = {
+  [XY_PRE_RATIO] = XYPre_Ratio,
+  [XY_PRE_DIM] = XYPre_Dim,
 };
 
-cmd_func_t XY_ADJ_A_CMD_FUNCS[] = {
-  [XY_ADJ_A_BOX] = XYAdj_Box,
-  [XY_ADJ_A_BOX3] = XYAdj_Box3,
-  [XY_ADJ_A_ROUND] = XYAdj_Round,
-  [XY_ADJ_A_NOISE] = XYAdj_Noise,
-  [XY_ADJ_A_UNIQUE] = XYAdj_Unique,
-  [XY_ADJ_A_APPLY_F] = XYAdj_ApplyF,
-  [XY_ADJ_A_APPLY_F3] = XYAdj_ApplyF3,
+cmd_func_t XY_POST_CMD_FUNCS[] = {
+  [XY_POST_BOX] = XYPost_Box,
+  [XY_POST_BOX3] = XYPost_Box3,
+  [XY_POST_ROUND] = XYPost_Round,
+  [XY_POST_NOISE] = XYPost_Noise,
+  [XY_POST_UNIQUE] = XYPost_Unique,
+  [XY_POST_APPLY_F] = XYPost_ApplyF,
+  [XY_POST_APPLY_F3] = XYPost_ApplyF3,
 };
 
 
@@ -1008,10 +1017,10 @@ void InitXY(query* Q)
   (BoundingBox).
 
   Il y a trois étapes :
-    1. Application des commandes de xy->xyBefore (xy->pos pas encore
+    1. Application des commandes de xy->xyPre (xy->pos pas encore
        initialisé)
     2. Génération des points dans xy->pos selon xy->xyMain
-    3. Application des commandes de xy->xyAfter (peuvent modifier les
+    3. Application des commandes de xy->xyPost (peuvent modifier les
        positions)
 */
 {
@@ -1020,8 +1029,8 @@ void InitXY(query* Q)
   }
 
   if (Q->xy->xyMain.type != XY_USER) {
-    for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-      XY_ADJ_B_CMD_FUNCS[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
+    for_slice_ref (query_xy_command, xyCmd, Q->xy->xyPre) {
+      XY_PRE_CMD_FUNCS[xyCmd->type](Q, xyCmd); // également effectué dans UserXY(Q)
     }
 
     REALLOC(Q->xy->pos, Q->n); // réallocation car il se peut que InitXY(Q) soit appelée plusieurs fois
@@ -1029,8 +1038,8 @@ void InitXY(query* Q)
     XY_CMD_FUNCS[Q->xy->xyMain.type](Q, &Q->xy->xyMain);
   }
 
-  for_slice_ref (query_xy_command, xyCmd, Q->xy->xyAfter) {
-    XY_ADJ_A_CMD_FUNCS[xyCmd->type](Q, xyCmd);
+  for_slice_ref (query_xy_command, xyCmd, Q->xy->xyPost) {
+    XY_POST_CMD_FUNCS[xyCmd->type](Q, xyCmd);
   }
 
   // on (re)calcule la boîte englobante
@@ -1048,7 +1057,7 @@ void UserXY(query * Q)
   }
   ALLOC0(Q->xy->pos, Q->n);
   Q->xy->xyMain.type = XY_USER;
-  for_slice_ref (query_xy_command, xyCmd, Q->xy->xyBefore) {
-    XY_ADJ_B_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
+  for_slice_ref (query_xy_command, xyCmd, Q->xy->xyPre) {
+    XY_PRE_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
   }
 }

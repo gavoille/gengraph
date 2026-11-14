@@ -37,19 +37,19 @@ int main(void)
     Q->xy = new_query_xy();
     Q->xy->xyMain = xyCmd;
 
-    int nbBefore = randomu(3),
-      nbAfter = randomu(4);
-    for (int j = 0; j < nbBefore; ++j) {
-      command_config const * adjConf = &XY_ADJ_BEFORE[randomu(NB_XY_ADJ_BEFORE)];
-      C = CommandParamsAutoGen(*adjConf);
+    int nbPre = randomu(3),
+      nbPost = randomu(4);
+    for (int j = 0; j < nbPre; ++j) {
+      command_config const * preConf = &XY_PRE[randomu(NB_XY_PRE)];
+      C = CommandParamsAutoGen(*preConf);
       CommandData2XY(&C, &xyCmd);
-      dynarr_push(&Q->xy->xyBefore, xyCmd);
+      dynarr_push(&Q->xy->xyPre, xyCmd);
     }
-    for (int j = 0; j < nbAfter; ++j) {
-      command_config const * adjConf = &XY_ADJ_AFTER[randomu(NB_XY_ADJ_AFTER)];
-      C = CommandParamsAutoGen(*adjConf);
+    for (int j = 0; j < nbPost; ++j) {
+      command_config const * postConf = &XY_POST[randomu(NB_XY_POST)];
+      C = CommandParamsAutoGen(*postConf);
       CommandData2XY(&C, &xyCmd);
-      dynarr_push(&Q->xy->xyAfter, xyCmd);
+      dynarr_push(&Q->xy->xyPost, xyCmd);
     }
 
     QueryInit(Q);

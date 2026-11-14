@@ -36,7 +36,7 @@ struct command_data {
   query_xy_command xyCmd;
   int norm;
 
-  // pour les algorithmes (-check) et le positionnement (-xy, -xy-adj)
+  // pour les algorithmes (-check) et le positionnement (-xy, -xy-pre, -xy-post)
   int mode;
 
   // pour les tests (-test, ...)

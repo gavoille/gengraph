@@ -996,16 +996,16 @@ HISTORIQUE
          Géométrie :
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
            l'algorithme principal de génération des sommets, les autres
-           sont renommées en [[``-xy-adj``]] (pour //adjust//) et leur
-           ordre d'exécution devient celui dans lequel les options sont
-           données.
+           sont renommées en [[``-xy-pre``]] et [[``-xy-post``]] (pour
+           pré- et post-traitement) et leur ordre d'exécution devient
+           celui dans lequel les options sont données.
          - Il y a des fonctionnalités pour une troisième dimension,
-           activables avec la nouvelle option [[``-xy-adj dim``]].
+           activables avec la nouvelle option [[``-xy-pre dim``]].
          - Nouveaux positionnements : [[``-xy grid``]], [[``-xy
            hexa-[x|y]``]], [[``-xy bricks-[x|y]``]], [[``-xy ball``]],
-           [[``-xy func[3]``]], [[``-xy inherit``]], [[``-xy-adj
-           box3``]], [[``-xy-adj apply-f[3]``]].
-         - [[``-xy-adj unique``]], au lieu de supprimer des sommets,
+           [[``-xy func[3]``]], [[``-xy inherit``]], [[``-xy-post
+           box3``]], [[``-xy-post apply-f[3]``]].
+         - [[``-xy-post unique``]], au lieu de supprimer des sommets,
            relance maintenant la génération des points jusqu'à un nombre
            d'essais donné. Son ancien algorithme, qui pouvait produire
            des incohérences voire des plantages, est laissé à [[``-op
@@ -1039,8 +1039,8 @@ HISTORIQUE
          Refactorisations et tests :
          - Réécriture de la lecture des paramètres des graphes,
            opérations, algorithmes ([[``-check``]] et [[``-test``]]) et
-           positionnements ([[``-xy``]] et [[``-xy-adj``]]) avec une API
-           unifiée de paradigme impératif permettant une certaine
+           positionnements ([[``-xy``]] et ``-xy-pre/post``) avec une
+           API unifiée de paradigme impératif permettant une certaine
            réflexivité et une génération avec des paramètres aléatoires.
          - Test automatique des graphes, des tests et des
            positionnements grâce à la génération avec des paramètres

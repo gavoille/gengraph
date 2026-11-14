@@ -162,58 +162,58 @@ command_config const XY_CONFS[] = {
   ),
 };
 
-command_config const XY_ADJ_BEFORE[] = {
+command_config const XY_PRE[] = {
   XY_CONFIG(
     ("ratio"),
-    XY_ADJ_B_RATIO,
+    XY_PRE_RATIO,
     CP_FLOAT("r", CC_FLOAT_BOUNDS_EXT(0., DBL_MAX, 0.1, 5., <, <=)),
   ),
   XY_CONFIG(
     ("dim"),
-    XY_ADJ_B_DIM,
+    XY_PRE_DIM,
     CP_INT("d", CC_INT_BOUNDS(2, 3, 2, 3)),
   ),
 };
 
-command_config const XY_ADJ_AFTER[] = {
+command_config const XY_POST[] = {
   XY_CONFIG(
     ("box"),
-    XY_ADJ_A_BOX,
+    XY_POST_BOX,
     CP_FLOAT("w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
     CP_FLOAT("h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
   ),
   XY_CONFIG(
     ("box3"),
-    XY_ADJ_A_BOX3,
+    XY_POST_BOX3,
     CP_FLOAT("w", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
     CP_FLOAT("h", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
     CP_FLOAT("d", CC_FLOAT_BOUNDS(0., DBL_MAX, .5, 10.)),
   ),
   XY_CONFIG(
     ("round"),
-    XY_ADJ_A_ROUND,
+    XY_POST_ROUND,
     CP_INT("p", .checker = RoundChecker, .generator = IntBoundsGenerator, .data = (int[]){ [2] = 1, DBL_DIG }),
   ),
   XY_CONFIG(
     ("noise"),
-    XY_ADJ_A_NOISE,
+    XY_POST_NOISE,
     CP_FLOAT("r", CC_FLOAT_BOUNDS_GEN(0.01, 2.)),
     CP_FLOAT("p", CC_FLOAT_BOUNDS_GEN(-3., 3.)),
   ),
   XY_CONFIG(
     ("unique"),
-    XY_ADJ_A_UNIQUE,
+    XY_POST_UNIQUE,
     CP_INT("t", CC_INT_BOUNDS(0, INT_MAX, 15, 20)),
   ),
   XY_CONFIG(
     ("apply-f"),
-    XY_ADJ_A_APPLY_F,
+    XY_POST_APPLY_F,
     CP_STRING("f_x", "y + 1"),
     CP_STRING("f_y", "x - 1"),
   ),
   XY_CONFIG(
     ("apply-f3"),
-    XY_ADJ_A_APPLY_F3,
+    XY_POST_APPLY_F3,
     CP_STRING("f_x", "y + 1"),
     CP_STRING("f_y", "x - 1"),
     CP_STRING("f_z", "z * -2"),
@@ -221,8 +221,8 @@ command_config const XY_ADJ_AFTER[] = {
 };
 
 size_t const NB_XY_CONFS = array_len(XY_CONFS),
-  NB_XY_ADJ_BEFORE = array_len(XY_ADJ_BEFORE),
-  NB_XY_ADJ_AFTER = array_len(XY_ADJ_AFTER);
+  NB_XY_PRE = array_len(XY_PRE),
+  NB_XY_POST = array_len(XY_POST);
 
 
 void CommandData2XY(command_data * C, query_xy_command * xyCmd)
@@ -300,27 +300,40 @@ void ParseXYArgs(void)
   }
 }
 
-void ParseXYAdjArgs(void)
+void ParseXYPreArgs(void)
 {
-  NextArg("option"); // va sur le paramètre juste après -xy
+  NextArg("option"); // va sur le paramètre juste après -xy-pre
   if (CheckHelp(1)) {
     return;
   }
 
   query_xy_command xyCmd;
-  if (GetXYFromArgs(NB_XY_ADJ_BEFORE, XY_ADJ_BEFORE, &xyCmd)) {
+  if (GetXYFromArgs(NB_XY_PRE, XY_PRE, &xyCmd)) {
     query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
-    dynarr_push(&Q->xy->xyBefore, xyCmd);
+    dynarr_push(&Q->xy->xyPre, xyCmd);
 
-  } else if (GetXYFromArgs(NB_XY_ADJ_AFTER, XY_ADJ_AFTER, &xyCmd)) {
+  } else { // aucune correspondance trouvée
+    FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+  }
+}
+
+void ParseXYPostArgs(void)
+{
+  NextArg("option"); // va sur le paramètre juste après -xy-pre
+  if (CheckHelp(1)) {
+    return;
+  }
+
+  query_xy_command xyCmd;
+  if (GetXYFromArgs(NB_XY_POST, XY_POST, &xyCmd)) {
     query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
       Q->xy = new_query_xy();
     }
-    dynarr_push(&Q->xy->xyAfter, xyCmd);
+    dynarr_push(&Q->xy->xyPost, xyCmd);
 
   } else { // aucune correspondance trouvée
     FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);

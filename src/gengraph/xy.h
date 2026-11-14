@@ -49,16 +49,16 @@ DeclareDynArr(query_xy_command);
 typedef struct query_xy {
   int dim; // nombre de dimensions utilisées (toujours 2 ou 3)
   point * pos; // coordonnées des points (tableau)
-  rectangle bbox; // boîte englobante (définie lors du calcul des coordonnées, éventuellement par -xy-adj box)
+  rectangle bbox; // boîte englobante (définie lors du calcul des coordonnées, éventuellement par -xy-post box)
 
   query_xy_command xyMain; // commande d'algorithme de positionnement
-  DynArr(query_xy_command) xyBefore, xyAfter; // commandes d'ajustement
+  DynArr(query_xy_command) xyPre, xyPost; // commandes de pré- et post-traitement
 
   int norm, normPoly; // type de norme (-norm), et nombre de côtés du polygone pour -norm poly
   double normLp; // paramètre réel p>0 pour -norm Lp
   double ratio; // ratio pour les options -xy unif, circle, convex...
   int round; // nombre de chiffres après la virgule à afficher, correspondant normalement à l'arrondi des positions (à 10^-round)
-  bool customBox; // si une boîte englobante personnalisée a été mise en place (avec -xy-adj box)
+  bool customBox; // si une boîte englobante personnalisée a été mise en place (avec -xy-post box)
   struct {
     int size; // nombre de coutures de la surface
     int sig[SURFACE_MAX]; // signature de la surface
@@ -109,21 +109,21 @@ enum {
   XY_INHERIT,   // points hérités d'une sous-requête (pour une opération)
 };
 
-// Codes pour le champ type des xyBefore indiquant le type d'ajustement
+// Codes pour le champ type des xyPre indiquant le type d'ajustement
 enum {
-  XY_ADJ_B_RATIO, // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
-  XY_ADJ_B_DIM,   // changer le nombre de dimensions
+  XY_PRE_RATIO, // fixer la hauteur de la forme de largeur 1 dans laquelle placer les sommets
+  XY_PRE_DIM,   // changer le nombre de dimensions
 };
 
-// Codes pour le champ type des xyAfter indiquant le type d'ajustement
+// Codes pour le champ type des xyPost indiquant le type d'ajustement
 enum {
-  XY_ADJ_A_BOX,      // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
-  XY_ADJ_A_BOX3,     // changer l'échelle 3D, mettre dans une boîte englobante [0, w] × [0, h] × [0, d]
-  XY_ADJ_A_ROUND,    // fixer une précision à laquelle arrondir
-  XY_ADJ_A_NOISE,    // ajouter du bruit
-  XY_ADJ_A_UNIQUE,   // tant qu'il y a deux sommets à la même position, recommencer la génération
-  XY_ADJ_A_APPLY_F,  // appliquer deux fonction aux coordonnées
-  XY_ADJ_A_APPLY_F3, // appliquer trois fonctions aux coordonnées
+  XY_POST_BOX,      // changer l'échelle, mettre dans une boîte englobante [0, w] × [0, h]
+  XY_POST_BOX3,     // changer l'échelle 3D, mettre dans une boîte englobante [0, w] × [0, h] × [0, d]
+  XY_POST_ROUND,    // fixer une précision à laquelle arrondir
+  XY_POST_NOISE,    // ajouter du bruit
+  XY_POST_UNIQUE,   // tant qu'il y a deux sommets à la même position, recommencer la génération
+  XY_POST_APPLY_F,  // appliquer deux fonction aux coordonnées
+  XY_POST_APPLY_F3, // appliquer trois fonctions aux coordonnées
 };
 
 

@@ -38,8 +38,8 @@ extern size_t const NB_TESTS;
 // xy.c
 void CommandData2XY(command_data * C, query_xy_command * xyCmd);
 
-extern command_config const XY_CONFS[], XY_ADJ_BEFORE[], XY_ADJ_AFTER[];
-extern size_t const NB_XY_CONFS, NB_XY_ADJ_BEFORE, NB_XY_ADJ_AFTER;
+extern command_config const XY_CONFS[], XY_PRE[], XY_POST[];
+extern size_t const NB_XY_CONFS, NB_XY_PRE, NB_XY_POST;
 
 
 #endif

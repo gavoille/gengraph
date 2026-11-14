@@ -43,8 +43,10 @@ static void ParseOptionArgs(void)
   } else if (ParseQueryOptions() || ParseAlgoOptions()) {
   } else if (ARG_EQ("-xy")) {
     ParseXYArgs();
-  } else if (ARG_EQ("-xy-adj")) {
-    ParseXYAdjArgs();
+  } else if (ARG_EQ("-xy-pre")) {
+    ParseXYPreArgs();
+  } else if (ARG_EQ("-xy-post")) {
+    ParseXYPostArgs();
   } else if (ARG_EQ("-check")) {
     ParseCheckArgs();
   } else if (ParseStackOptions() || ParseOutputOptions()) {
