@@ -427,7 +427,7 @@ struct command_param {
 // Un nombre fixe de requêtes prises sur la pile
 #define CP_QUERIES(nb) { CPARAM_QUERIES, .nbQueries = nb }
 
-// Un nombre fixe de requêtes prises sur la pile, en différé (pour le bon fonctionnement de l'aide)
+// Un nombre fixe de requêtes prises sur la pile, en différé pour le bon fonctionnement de l'aide (à n'utiliser qu'avec -check)
 #define CP_QUERIES_DEFERRED(nb) { CPARAM_QUERIES, .nbQueries = nb, .deferred = true }
 
 // Un groupe de requêtes, ou jusqu'à deux requêtes précédentes en l'absence de groupe

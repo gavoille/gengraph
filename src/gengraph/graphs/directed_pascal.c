@@ -14,6 +14,10 @@ int pascal_triangle(query * Q)
   switch (Q->code) {
   case QUERY_INIT: {
     Q->n = ((r + k) * (r + k - 1) - k * (k - 1)) / 2;
+    if (Q->n == 0) { // si r=0
+      INIT_OPTIM();
+      return 0;
+    }
     NALLOC(long, values, Q->n);
     for (int i = 0; i < k; ++i) {
       values[i] = Q->param.i[1 + i];

@@ -84,18 +84,28 @@ int NotZeroGenerator(void * data, command_data * C)
   return result >= 0 ? result + 1 : result;
 }
 
+static query * GetSubQ(command_data * C, int queryIndex)
+{
+  if ((size_t)queryIndex < C->param.Q.len) {
+    return C->param.Q.data[queryIndex];
+  } else if ((size_t)queryIndex < C->param.Q.len + C->param.nDeferredQ && QSTACK.cur >= queryIndex - (int)C->param.Q.len) {
+    return QSTACK.stack[queryIndex - (int)C->param.Q.len];
+  }
+  return NULL;
+}
+
 bool VertexNumChecker(int * val, void * data, command_data * C)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = C->param.Q.data[info->queryIndex];
-  return 0 <= *val && (!subQ->initialized || *val <= subQ->n + info->shift);
+  query * subQ = GetSubQ(C, info->queryIndex);
+  return 0 <= *val && (subQ == NULL || !subQ->initialized || *val <= subQ->n + info->shift);
 }
 
 int VertexNumGenerator(void * data, command_data * C)
 {
   struct { int queryIndex, shift; } * info = data;
-  query * subQ = C->param.Q.data[info->queryIndex];
-  return randomu(subQ->initialized ? subQ->n + 1 + info->shift : 16);
+  query * subQ = GetSubQ(C, info->queryIndex);
+  return randomu(subQ != NULL && subQ->initialized ? subQ->n + 1 + info->shift : 16);
 }
 
 bool VertexNumGroupChecker(int * val, void * data, command_data * C)

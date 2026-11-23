@@ -25,6 +25,7 @@ void TestQueryConfigs(char const * title, command_config const confs[], size_t c
       command_data C = CommandParamsAutoGen(confs[i]);
       query * Q = CommandData2Query(&C, false);
       #if VERBOSE >= 2
+        printf("\n");
         PrintQueryParam(Q, 6);
       #endif
       {
