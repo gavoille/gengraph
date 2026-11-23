@@ -97,13 +97,13 @@ command_config const CHECKS[] = {
     CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 1, 2)),
   ),
   CHECK_CONFIG(
-    ("kcolorsat"),
-    CHECK_KCOLORSAT,
+    ("kcolor-sat"),
+    CHECK_KCOLOR_SAT,
     CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 2, 5)),
   ),
   CHECK_CONFIG(
-    ("kindepsat"),
-    CHECK_KINDEPSAT,
+    ("kindep-sat"),
+    CHECK_KINDEP_SAT,
     CP_INT("k", CC_VERTEX_NUM(0, 0)),
   ),
   CHECK_CONFIG(("ps1"), CHECK_PS1),

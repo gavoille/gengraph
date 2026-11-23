@@ -71,7 +71,7 @@ DESCRIPTION
 
       Ex : gengraph ''cycle'' 3 -directed [[-check bfs]] 0 .
            gengraph ''tutte'' [[-prop diameter]]
-           gengraph ''linial'' 7 3 [[-check kcolorsat]] 3 | glucose -model
+           gengraph ''linial'' 7 3 [[-check kcolor-sat]] 3 | glucose -model
 
       Application d'opérations en notation polonaise inversée.
 
@@ -1963,7 +1963,7 @@ OPTIONS
             exhaustive de toutes les ``k``-colorations est effectuée. Le
             temps est raisonnable si ``k``=3 et n<20.
 
-....     ``-check kcolorsat <k>``
+....     ``-check kcolor-sat <k>``
 
             Donne une formulation SAT de la ``k``-coloration du graphe.
             Il s'agit de la formulation multi-valuée classique, un
@@ -1972,9 +1972,9 @@ OPTIONS
             format Dimacs CNF. On peut alors envoyer le résultat à un
             solveur SAT comme MiniSat ou Glucose.
 
-            Ex : gengraph ''linial'' 6 3 **-check kcolorsat 3** | glucose -model
+            Ex : gengraph ''linial'' 6 3 **-check kcolor-sat 3** | glucose -model
 
-....     ``-check kindepsat <k>``
+....     ``-check kindep-sat <k>``
 
             Donne une formulation SAT d'un ensemble indépendant de
             taille ``k`` du graphe. Les variables i=1 à n indiquent si
@@ -4796,7 +4796,7 @@ GRAPHES
          géométrique : un dessin de ce graphe (sous forme de grilles)
          est proposé.
 
-         Ex : gengraph ''pat'' 4 4 4 [[-check kindepsat]] 8 | glucose -model
+         Ex : gengraph ''pat'' 4 4 4 [[-check kindep-sat]] 8 | glucose -model
 
 ....  ``''line-graph'' [|undir|dir] n k``
 

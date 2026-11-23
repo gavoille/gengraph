@@ -15,22 +15,22 @@ int main(int argc, char * argv[])
     fprintf(stderr, "Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n");
   }
 
-#if defined __GLIBC__ && (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36))
-  if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY ");
-  if (libs) printf("-lbsd ");
-#endif
+  #if defined __GLIBC__ && (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36))
+    if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY ");
+    if (libs) printf("-lbsd ");
+  #endif
 
-#if defined __GNUC__ && __GNUC__ >= 8
-  if (cflags) printf("-Wcast-function-type ");
-  #if __GNUC__ > 8 || (__GNUC__ == 8 && __GNUC_MINOR__ >= 2)
-    if (cflags) printf("-Wno-alloc-size-larger-than -Wno-format-truncation -Wno-format-overflow ");
+  #if defined __GNUC__ && __GNUC__ >= 8
+    if (cflags) printf("-Wcast-function-type ");
+    #if __GNUC__ > 8 || (__GNUC__ == 8 && __GNUC_MINOR__ >= 2)
+      if (cflags) printf("-Wno-alloc-size-larger-than -Wno-format-truncation -Wno-format-overflow ");
+    #endif
+    #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
+      if (cflags) printf("-Wno-unused-result ");
+    #endif
+  #elif defined __clang__
+    if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option ");
   #endif
-  #if __GNUC__ > 13 || (__GNUC__ == 13 && __GNUC_MINOR__ >= 2)
-    if (cflags) printf("-Wno-unused-result ");
-  #endif
-#elif defined __clang__
-  if (cflags) printf("-Wcast-function-type -Wno-unknown-warning-option ");
-#endif
 
   printf("\n");
 }

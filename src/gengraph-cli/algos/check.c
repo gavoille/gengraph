@@ -317,11 +317,11 @@ void Check(void)
     }
   }break;
 
-  case CHECK_KCOLORSAT:
+  case CHECK_KCOLOR_SAT:
     kColorSat(Q->G,CHECK.param.i[0]);
     break;
 
-  case CHECK_KINDEPSAT:
+  case CHECK_KINDEP_SAT:
     kIndepSat(Q->G,CHECK.param.i[0]);
     break;
 

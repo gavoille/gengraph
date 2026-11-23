@@ -1021,6 +1021,8 @@ HISTORIQUE
            [[``-prop loop-v``]], [[``-prop multi-e``]].
          - Correction des algorithmes cherchant un sous-graphe ou un
            mineur, endommagés à la [[v6.4]].
+         - ``-check kcolorsat/kindepsat`` renommés en ``[[-check
+           kcolor-sat]]/kindep-sat``.
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
          - Nouvelle option : [[``-test-ret``]].
