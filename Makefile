@@ -19,7 +19,7 @@ DEPFLAGS = -MT '$$(OBJDIR)/$(1).o' -MMD -MP -MF '$(BUILD)/obj/deps/$(1).dep'
 LDLIBS := -L$(BUILD)/lib -lclihe -lpcg_random $(BUILD)/lib/handymacros.o -lm `$(DEPPROG) --libs`
 MAKEFLAGS += --no-print-directory
 
-ifneq (0,$(USE_READLINE))
+ifeq (1,$(USE_READLINE))
 	CFLAGS += -DUSE_READLINE
 	LDLIBS += -lreadline
 endif
