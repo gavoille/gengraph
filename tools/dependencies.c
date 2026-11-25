@@ -15,6 +15,10 @@ int main(void)
 #include <stdio.h>
 #include <string.h>
 
+#ifdef __unix__
+  #include <unistd.h>
+#endif
+
 int main(int argc, char * argv[])
 {
   bool cflags = false, libs = false;
@@ -27,7 +31,7 @@ int main(int argc, char * argv[])
     fprintf(stderr, "Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n");
   }
 
-  #ifdef USE_LIBBSD
+  #if defined _POSIX_VERSION && defined USE_LIBBSD
     if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY ");
     if (libs) printf("-lbsd ");
   #endif

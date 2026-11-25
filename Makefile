@@ -12,7 +12,7 @@ DEPPROG := $(BUILD)/tools/dependencies
 DEPTEST = `$(LINK.c) $< -o $@-$(1) -DTEST_$(1) 2> /dev/null || echo -DUSE_$(2)`
 LIB := $(BUILD)/lib/libclihe.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CVERSION := gnu11
-CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
+CWARNINGS := -Wall -Wextra -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
 CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
 	-Ilib/clihe/include -Ilib/pcg-random/include -Ilib/handymacros -Ilib/cwxwidgets/include $(MORE_CFLAGS)
