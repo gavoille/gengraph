@@ -9,6 +9,7 @@ MANUAL := MANUAL.txt CHANGELOG.txt
 DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 
 DEPPROG := $(BUILD)/tools/dependencies
+DEPTEST = `$(LINK.c) $< -o $@-$(1) -DTEST_$(1) 2> /dev/null || echo -DUSE_$(2)`
 LIB := $(BUILD)/lib/libclihe.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
 CVERSION := gnu11
 CWARNINGS := -Wall -Wextra -Werror -Wwrite-strings -Wcast-qual \
@@ -153,8 +154,8 @@ $(BUILD)/gengraph.pdf: $(BUILD)/gengraph_base.pdf
 
 $(DEPPROG): CFLAGS := -std=$(CVERSION) -O2 -Wall
 $(DEPPROG): tools/dependencies.c | $(BUILD)/tools/
-	echo 'Compiling $@... Command is: $(LINK.c) $< -o $@'
-	$(LINK.c) $< -o $@
+	echo 'Compiling $@... Command is: $(LINK.c) $(call DEPTEST,ARC4RANDOM,LIBBSD) $< -o $@'
+	$(LINK.c) $(call DEPTEST,ARC4RANDOM,LIBBSD) $< -o $@
 $(BUILD)/tools/gengraph_c-%: $(DEPPROG) $(LIB)
 $(BUILD)/tools/clihe/%: tools/clihe/%.c $(DEPPROG) $(LIB) | $(BUILD)/tools/clihe/
 	echo 'Compiling $@... Command is: $(LINK.c) $< $(LDLIBS) -o $@'

@@ -1,7 +1,19 @@
-#include <stdio.h>
-#include <stdbool.h>
-#include <string.h>
+#if defined TEST_ARC4RANDOM
 
+#include <stdint.h>
+#include <stdlib.h>
+
+int main(void)
+{
+  uint32_t randNb = arc4random();
+  (void)randNb;
+}
+
+#else
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
 int main(int argc, char * argv[])
 {
@@ -15,7 +27,7 @@ int main(int argc, char * argv[])
     fprintf(stderr, "Dependencies for GenGraph\n   Only --cflags and --libs options are recognized.\n");
   }
 
-  #if defined __GLIBC__ && (__GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 36))
+  #ifdef USE_LIBBSD
     if (cflags) printf("-isystem /usr/include/bsd -DLIBBSD_OVERLAY ");
     if (libs) printf("-lbsd ");
   #endif
@@ -34,3 +46,5 @@ int main(int argc, char * argv[])
 
   printf("\n");
 }
+
+#endif
