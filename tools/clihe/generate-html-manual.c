@@ -1,17 +1,19 @@
 #include <clihe.h>
 
-#include <stdlib.h>
+#include <handymacros.h>
 
 
-int main(int argc, char const * const argv[])
+int main(int argc, char * argv[])
 {
+  hm_init_std_streams();
+
   if (argc < 4) {
     printf("Usage: %s <template.html> <manual.txt> <changelog.txt>\n", argv[0]);
     exit(EXIT_FAILURE);
   }
-  FILE * template = fopen(argv[1], "rb"),
-    * manual = fopen(argv[2], "rb"),
-    * changelog = fopen(argv[3], "rb");
+  HM_IStream * template = hm_open_i_file(argv[1], false),
+    * manual = hm_open_i_file(argv[2], false),
+    * changelog = hm_open_i_file(argv[3], false);
   if (template == NULL || manual == NULL || changelog == NULL) {
     printf("Cannot read input files\n");
     exit(EXIT_FAILURE);
@@ -32,9 +34,9 @@ int main(int argc, char const * const argv[])
   Clihe_specialTexts[CLIHE_TEXT_NEXT_LINK_TOOLTIP] = "Repartir à la position suivante";
   Clihe_specialTexts[CLIHE_TEXT_FILTER_FIELD] = "Filtrer…";
 
-  Clihe_printHtmlManual(template, manual, changelog);
+  Clihe_printHtmlManual(hm_stdout, template, manual, changelog);
 
-  fclose(template);
-  fclose(manual);
-  fclose(changelog);
+  hm_i_close(template);
+  hm_i_close(manual);
+  hm_i_close(changelog);
 }

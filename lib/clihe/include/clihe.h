@@ -2,13 +2,16 @@
 #define CLIHE_H
 
 
-#include <stdio.h>
 #include <stdbool.h>
 
 
 #ifdef __cplusplus
    extern "C" {
 #endif
+
+
+typedef struct HM_IStream HM_IStream;
+typedef struct HM_OStream HM_OStream;
 
 
 #define CLIHE_BUF_LEN 4096
@@ -37,7 +40,7 @@ enum { // Codes for special texts stored in Clihe_specialTexts
    CLIHE_TEXT_PREVIOUS_LINK_TOOLTIP,
    CLIHE_TEXT_NEXT_LINK_TOOLTIP,
    CLIHE_TEXT_FILTER_FIELD,
-   CLIHE_TEXT_END,
+   CLIHE_TEXT_END
 };
 
 
@@ -46,18 +49,18 @@ void Clihe_updateWinSize(int fd);
 Clihe_ParserBuf Clihe_format(char const * text);
 Clihe_ParserBuf Clihe_formatAndWrap(char const * text);
 
-void Clihe_printManual(FILE * manual, FILE * changelog);
+void Clihe_printManual(HM_OStream * output, HM_IStream * manual, HM_IStream * changelog);
 
-bool Clihe_printSection(FILE * manual, char const * instr);
-bool Clihe_printSectionsAPropos(FILE * manual, char const * text);
-bool Clihe_printHeadings(FILE * manual, int accepted);
+bool Clihe_printSection(HM_OStream * output, HM_IStream * input, char const * instr);
+bool Clihe_printSectionsAPropos(HM_OStream * output, HM_IStream * input, char const * text);
+bool Clihe_printHeadings(HM_OStream * output, HM_IStream * input, int accepted);
 
-void Clihe_printHtmlManual(FILE * templat, FILE * manual, FILE * changelog);
+void Clihe_printHtmlManual(HM_OStream * output, HM_IStream * templat, HM_IStream * manual, HM_IStream * changelog);
 
-void Clihe_printCompletion(FILE * manual, char const * cmd);
-char * Clihe_completionGenerator(FILE * manual, char const * cmd); // Give NULL arguments after the first call for a completion
+void Clihe_printCompletion(HM_OStream * output, HM_IStream * input, char const * cmd);
+char * Clihe_completionGenerator(HM_IStream * input, char const * cmd); // Give NULL arguments after the first call for a completion
 
-void Clihe_instrCasesPrintAll(FILE * file, bool ids);
+void Clihe_instrCasesPrintAll(HM_OStream * output, HM_IStream * input, bool ids);
 
 
 extern Clihe_WinSize Clihe_winSize;

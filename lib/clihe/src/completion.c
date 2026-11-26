@@ -552,7 +552,7 @@ static Slice(string) getCompletions(Slice(InstrTree) instrTrees, Slice(string) a
 // End of possible completions list generation
 
 
-void Clihe_printCompletion(FILE * file, char const * cmd)
+void Clihe_printCompletion(HM_OStream * output, HM_IStream * input, char const * cmd)
 {
    Slice(ComplLexUnit) lexUnits = lexifyCmd(cmd, true);
    char * redirFilename = hasRedirAtEnd(lexUnits);
@@ -560,15 +560,15 @@ void Clihe_printCompletion(FILE * file, char const * cmd)
    if (redirFilename != NULL) {
       freeLexUnits(lexUnits);
       if (redirFilename[0] == '\0') {
-         printf("---\n");
+         hm_printf(output, "---\n");
       } else {
-         printf("--- %s\n", redirFilename);
+         hm_printf(output, "--- %s\n", redirFilename);
       }
       free(redirFilename);
       return;
    }
 
-   Slice(InstrTree) instrTrees = CliheP_getAllInstrTrees(file);
+   Slice(InstrTree) instrTrees = CliheP_getAllInstrTrees(input);
    Slice(string) args = getArgs(lexUnits);
    freeLexUnits(lexUnits);
    Slice(string) completions = getCompletions(instrTrees, args);
@@ -576,18 +576,18 @@ void Clihe_printCompletion(FILE * file, char const * cmd)
    freeStrings(args);
 
    for_slice (char *, compl, completions) {
-      printf("%s\n", compl);
+      hm_printf(output, "%s\n", compl);
       free(compl);
    }
    free(completions.data);
 }
 
-char * Clihe_completionGenerator(FILE * file, char const * cmd)
+char * Clihe_completionGenerator(HM_IStream * input, char const * cmd)
 {
    static Slice(string) completions = {};
    static size_t complIndex = 0;
 
-   if (file != NULL) {
+   if (input != NULL) {
       for (; complIndex < completions.len; ++complIndex) {
          free(completions.data[complIndex]);
       }
@@ -608,7 +608,7 @@ char * Clihe_completionGenerator(FILE * file, char const * cmd)
          completions = slice_on(string, dynCompl);
 
       } else {
-         Slice(InstrTree) instrTrees = CliheP_getAllInstrTrees(file);
+         Slice(InstrTree) instrTrees = CliheP_getAllInstrTrees(input);
          Slice(string) args = getArgs(lexUnits);
          freeLexUnits(lexUnits);
          completions = getCompletions(instrTrees, args);

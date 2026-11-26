@@ -108,8 +108,8 @@ Clihe_ParserBuf CliheP_replaceAll(char const * text, ReplacementData const * dat
 
 bool CliheP_trimLF(char * line);
 
-void CliheP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor);
-void CliheP_getIndented(FILE * inputFile, char * buf, int indent);
+void CliheP_printIndented(HM_OStream * output, HM_IStream * input, size_t indent, int indentToRemove, TextProcessor processor);
+void CliheP_getIndented(HM_IStream * input, char * buf, int indent);
 
 
 extern char const * CliheP_headingPrefixes[];

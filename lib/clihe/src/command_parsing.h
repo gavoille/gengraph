@@ -79,7 +79,7 @@ DeclareDynArr(InstrTree);
 InstrComponent CliheP_syntacticTreeOfInstr(InstrLexReader * reader);
 void CliheP_freeInstrComponent(InstrComponent comp);
 
-Slice(InstrTree) CliheP_getAllInstrTrees(FILE * file);
+Slice(InstrTree) CliheP_getAllInstrTrees(HM_IStream * input);
 
 
 #define CHOICES_MAX 32

@@ -49,13 +49,14 @@ static DelimsStack delimsStack = {};
 
 void Clihe_updateWinSize(int fd)
 {
-#ifdef _POSIX_VERSION
    char const * nbColsStr = getenv("COLUMNS"), * nbRowsStr = getenv("LINES");
    if (nbColsStr == NULL || nbRowsStr == NULL ||
          (Clihe_winSize.cols = atoi(nbColsStr)) <= 0 || (Clihe_winSize.rows = atoi(nbRowsStr)) <= 0) {
-      struct winsize winSize;
-      ioctl(fd, TIOCGWINSZ, &winSize);
-      Clihe_winSize = (Clihe_WinSize){ winSize.ws_row, winSize.ws_col };
+      #ifdef _POSIX_VERSION
+         struct winsize winSize;
+         ioctl(fd, TIOCGWINSZ, &winSize);
+         Clihe_winSize = (Clihe_WinSize){ winSize.ws_row, winSize.ws_col };
+      #endif
       if (Clihe_winSize.cols <= 0) {
          Clihe_winSize.cols = 120;
       }
@@ -63,7 +64,6 @@ void Clihe_updateWinSize(int fd)
          Clihe_winSize.rows = 40;
       }
    }
-#endif
 }
 
 
@@ -186,30 +186,30 @@ Clihe_ParserBuf Clihe_formatAndWrap(char const * text)
 }
 
 
-void CliheP_printHeading(FILE * inputFile, int level, char * line)
+void CliheP_printHeading(HM_OStream * output, HM_IStream * input, int level, char * line)
 {
    char const * prefix = CliheP_headingPrefixes[level];
    int prefixLen = CliheP_headingPrefixesLen[level];
-   long beforeLine = ftell(inputFile);
+   long beforeLine = hm_i_tell(input);
    delimsStackPush(level <= 1 ? "1;93" : level <= 2 ? "1;92" : "1");
    do {
       if (*CliheP_getHintSuffix(line) == '\0') {
          memset(line, ' ', prefixLen);
-         printf("%s\n", Clihe_formatAndWrap(line).s);
+         hm_printf(output, "%s\n", Clihe_formatAndWrap(line).s);
       }
-      beforeLine = ftell(inputFile);
-   } while (fgets(line, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line, prefix) && CliheP_isNonPrefix(line[prefixLen]));
+      beforeLine = hm_i_tell(input);
+   } while (hm_gets(input, CLIHE_BUF_LEN, line) && has_prefix(line, prefix) && CliheP_isNonPrefix(line[prefixLen]));
    delimsStackPop();
-   fseek(inputFile, beforeLine, SEEK_SET);
+   hm_i_seek(input, beforeLine, SEEK_SET);
 }
 
-static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
+static bool checkAndPrintPre(HM_OStream * output, HM_IStream * input, int indent, char const * line)
 {
    int pos, subIndent = indent + 1, indentToRemove = 0;
    if (CliheP_isExampleStart(indent, line, &pos)) {
-      printf("%.*s\33[36m%.*s ", indent, line, pos, line + indent);
+      hm_printf(output, "%.*s\33[36m%.*s ", indent, line, pos, line + indent);
    } else if (CliheP_isPreStart(indent, line, &pos)) {
-      printf("%.*s", indent, line);
+      hm_printf(output, "%.*s", indent, line);
       indentToRemove = pos + 1;
       subIndent += pos;
    } else {
@@ -218,8 +218,8 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char const * line)
    #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
       delimsStackPush("37");
    #endif
-   printf("%s", Clihe_format(line + indent + pos + 1).s);
-   CliheP_printIndented(inputFile, subIndent, indentToRemove, &Clihe_format);
+   hm_printf(output, "%s", Clihe_format(line + indent + pos + 1).s);
+   CliheP_printIndented(output, input, subIndent, indentToRemove, &Clihe_format);
    #if !(defined(__APPLE__) || defined(MACOSX) || defined(macintosh) || defined(Macintosh))
       delimsStackPop();
    #endif
@@ -245,25 +245,25 @@ static void checkAndFormatList(int indent, char * line, int * olCount)
 }
 
 
-void CliheP_printHeader(FILE * inputFile)
+void CliheP_printHeader(HM_OStream * output, HM_IStream * input)
 {
    Clihe_ParserBuf line = { "    " };
    int const indent = 3;
    delimsStackPush("3");
-   while (fgets(line.s + indent, CLIHE_BUF_LEN - indent, inputFile) != NULL && strcmp(line.s + indent, "\n") != 0) {
-      printf("%s\n", Clihe_formatAndWrap(line.s).s);
+   while (hm_gets(input, CLIHE_BUF_LEN - indent, line.s + indent) && strcmp(line.s + indent, "\n") != 0) {
+      hm_printf(output, "%s\n", Clihe_formatAndWrap(line.s).s);
    }
    delimsStackPop();
 }
 
 
-void CliheP_printManual(FILE * manual, bool singleSection)
+void CliheP_printManual(HM_OStream * output, HM_IStream * input, bool singleSection)
 {
    Clihe_ParserBuf line;
    int nbEmptyLines = 0, olCount = 0;
-   long endPos = ftell(manual);
+   long endPos = hm_i_tell(input);
    bool firstHeading = true;
-   while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL) {
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s)) {
       int indent = strspn(line.s, " "), headingLevel = CliheP_getHeadingLevel(line.s);
       if (singleSection && headingLevel > 0) {
          if (!firstHeading) {
@@ -275,31 +275,31 @@ void CliheP_printManual(FILE * manual, bool singleSection)
          ++nbEmptyLines;
       } else {
          while (nbEmptyLines > 0) {
-            printf("\n");
+            hm_printf(output, "\n");
             --nbEmptyLines;
          }
          if (headingLevel > 0) {
-            CliheP_printHeading(manual, headingLevel, line.s);
-         } else if (checkAndPrintPre(manual, indent, line.s)) {
+            CliheP_printHeading(output, input, headingLevel, line.s);
+         } else if (checkAndPrintPre(output, input, indent, line.s)) {
          } else {
             checkAndFormatList(indent, line.s, &olCount);
-            CliheP_getIndented(manual, line.s, indent);
-            printf("%s\n", Clihe_formatAndWrap(line.s).s);
+            CliheP_getIndented(input, line.s, indent);
+            hm_printf(output, "%s\n", Clihe_formatAndWrap(line.s).s);
          }
-         endPos = ftell(manual);
+         endPos = hm_i_tell(input);
       }
    }
-   fseek(manual, endPos, SEEK_SET);
+   hm_i_seek(input, endPos, SEEK_SET);
 }
 
 
-void Clihe_printManual(FILE * manual, FILE * changelog)
+void Clihe_printManual(HM_OStream * output, HM_IStream * manual, HM_IStream * changelog)
 {
-   CliheP_printHeader(manual);
-   printf("\n");
-   CliheP_printManual(manual, false);
+   CliheP_printHeader(output, manual);
+   hm_printf(output, "\n");
+   CliheP_printManual(output, manual, false);
    if (changelog != NULL) {
-      printf("\n\n");
-      CliheP_printManual(changelog, false);
+      hm_printf(output, "\n\n");
+      CliheP_printManual(output, changelog, false);
    }
 }

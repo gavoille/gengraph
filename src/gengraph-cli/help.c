@@ -110,10 +110,9 @@ fixed_str PathToUrl(char const * path)
 
 #ifdef _POSIX_VERSION
   static pid_t lessPid = -1;
-  static int stdoutCopy = -1;
 #endif
 
-static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
+static HM_OStream * _GetOutputToLess(int nbOpenFiles, HM_IStream * openFiles[nbOpenFiles])
 /*
   Essaie d'exécuter less pour afficher la sortie.
   Ferme les fichiers fournis dans le processus qui exécute less.
@@ -132,7 +131,7 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
       close(pipeFd[0]);
       close(pipeFd[1]);
       for (int fileNum = 0; fileNum < nbOpenFiles; ++fileNum) {
-        fclose(openFiles[fileNum]);
+        hm_i_close(openFiles[fileNum]);
       }
       execlp("less", "less", "-RS", NULL);
       execl("less", "less", "-RS", NULL);
@@ -143,25 +142,19 @@ static void _SetPrintToLess(int nbOpenFiles, FILE * openFiles[])
       }
       exit(EXIT_SUCCESS);
     }
-    if (lessPid > 0) { // redirection de la sortie si un processus a bien été créé
-      stdoutCopy = dup(STDOUT_FILENO);
-      dup2(pipeFd[1], STDOUT_FILENO);
-    }
     close(pipeFd[0]);
-    close(pipeFd[1]);
-  #endif
-}
-#define SetPrintToLess(...) _SetPrintToLess(lit_array_len(FILE *, { __VA_ARGS__ }), (FILE *[]){ __VA_ARGS__ })
-
-static void GetStdoutBack(void)
-{
-  fflush(stdout);
-  #ifdef _POSIX_VERSION
-    if (stdoutCopy >= 0) {
-      dup2(stdoutCopy, STDOUT_FILENO);
-      close(stdoutCopy);
-      stdoutCopy = -1;
+    if (lessPid > 0) { // redirection de la sortie si un processus a bien été créé
+      return hm_use_o_file(fdopen(pipeFd[1], "wb"));
     }
+  #endif
+  return hm_use_o_file(stdout);
+}
+#define GetOutputToLess(...) _GetOutputToLess(lit_array_len(HM_IStream *, __VA_ARGS__), (HM_IStream *[])__VA_ARGS__)
+
+static void WaitLessTermination(HM_OStream * lessStream)
+{
+  hm_o_close(lessStream);
+  #ifdef _POSIX_VERSION
     if (lessPid >= 0) {
       waitpid(lessPid, NULL, 0);
       lessPid = -1;
@@ -293,12 +286,12 @@ void HelpOnSection(char const * instr)
     return;
   }
   Clihe_updateWinSize(STDOUT_FILENO);
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
+  HM_IStream * manual = hm_open_i_file(GetFilePath("MANUAL.txt", APP_PATHS.data).s, false);
   if (manual == NULL) {
     FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   }
-  bool success = Clihe_printSection(manual, instr);
-  fclose(manual);
+  bool success = Clihe_printSection(hm_stdout, manual, instr);
+  hm_i_close(manual);
   if (!success) {
     FatalError(GGERR_HELP_SECTION_NOT_FOUND, instr);
   }
@@ -326,15 +319,15 @@ void Help(void)
     OpenHtmlHelp(NULL);
     return;
   }
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb"),
-    * changelog = fopen(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, "rb");
+  HM_IStream * manual = hm_open_i_file(GetFilePath("MANUAL.txt", APP_PATHS.data).s, false),
+    * changelog = hm_open_i_file(GetFilePath("CHANGELOG.txt", APP_PATHS.data).s, false);
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
   if (changelog == NULL) Warning(GGWARN_CHANGELOG_NOT_FOUND);
-  SetPrintToLess(manual, changelog);
-  Clihe_printManual(manual, changelog);
-  fclose(manual);
-  if (changelog != NULL) fclose(changelog);
-  GetStdoutBack();
+  HM_OStream * lessStream = GetOutputToLess({ manual, changelog });
+  Clihe_printManual(lessStream, manual, changelog);
+  hm_i_close(manual);
+  if (changelog != NULL) hm_i_close(changelog);
+  WaitLessTermination(lessStream);
 }
 
 void HelpAPropos(void)
@@ -347,17 +340,17 @@ void HelpAPropos(void)
     OpenHtmlHelp(htmlId);
     return;
   }
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
+  HM_IStream * manual = hm_open_i_file(GetFilePath("MANUAL.txt", APP_PATHS.data).s, false);
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  SetPrintToLess(manual);
-  bool success = Clihe_printSectionsAPropos(manual, ARGS.cur);
-  fclose(manual);
+  HM_OStream * lessStream = GetOutputToLess({ manual });
+  bool success = Clihe_printSectionsAPropos(lessStream, manual, ARGS.cur);
+  hm_i_close(manual);
   if (!success) {
     Clihe_ParserBuf error;
     sprintf(error.s, "(!)**Aucune entrée contenant le texte « %s » trouvée.**(!)", ARGS.cur);
     printf("   %s\n\n", Clihe_formatAndWrap(error.s).s);
   }
-  GetStdoutBack();
+  WaitLessTermination(lessStream);
 }
 
 
@@ -374,16 +367,16 @@ void ListCommands(int mode)
     OpenHtmlHelp(htmlId);
     return;
   }
-  FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
+  HM_IStream * manual = hm_open_i_file(GetFilePath("MANUAL.txt", APP_PATHS.data).s, false);
   if (manual == NULL) FatalError(GGERR_CANNOT_ACCESS_MANUAL);
-  SetPrintToLess(manual);
-  bool success =
-    Clihe_printHeadings(manual, mode == 1 ? CLIHE_INSTR_CODE : mode == 2 ? CLIHE_INSTR_MAIN : CLIHE_INSTR_CODE | CLIHE_INSTR_MAIN);
-  fclose(manual);
+  HM_OStream * lessStream = GetOutputToLess({ manual });
+  int accepted = mode == 1 ? CLIHE_INSTR_CODE : mode == 2 ? CLIHE_INSTR_MAIN : CLIHE_INSTR_CODE | CLIHE_INSTR_MAIN;
+  bool success = Clihe_printHeadings(lessStream, manual, accepted);
+  hm_i_close(manual);
   if (!success) {
     printf("   %s\n\n", Clihe_formatAndWrap("(!)**Aucune entrée trouvée ! Veuillez réinstaller l'application.**(!)").s);
   }
-  GetStdoutBack();
+  WaitLessTermination(lessStream);
 }
 
 

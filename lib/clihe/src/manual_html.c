@@ -122,22 +122,22 @@ static Clihe_ParserBuf genChangelogHtmlId(char const * text)
 static Clihe_ParserBuf htmlFormat(char const * text)
 { return CliheP_replaceAll(text, &delimiters); }
 
-static void printIndentation(int nb)
+static void printIndentation(HM_OStream * output, int nb)
 {
    for (int count = 0; count < nb; ++count) {
-      printf("%s", Clihe_htmlIndentation);
+      hm_printf(output, "%s", Clihe_htmlIndentation);
    }
 }
 
 
-static void printHeading(FILE * inputFile, int level, long posInFile, char const * baseId)
+static void printHeading(HM_OStream * output, HM_IStream * input, int level, long posInFile, char const * baseId)
 {
    char const * prefix = CliheP_headingPrefixes[level];
    int prefixLen = CliheP_headingPrefixesLen[level];
    bool firstCase = true;
    Clihe_ParserBuf line;
-   fseek(inputFile, posInFile, SEEK_SET);
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && CliheP_isNonPrefix(line.s[prefixLen]) &&
+   hm_i_seek(input, posInFile, SEEK_SET);
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && has_prefix(line.s, prefix) && CliheP_isNonPrefix(line.s[prefixLen]) &&
          (*CliheP_getHintSuffix(line.s) == '\0' || line.s[prefixLen] == '#')) {
       CliheP_trimLF(line.s);
       Clihe_ParserBuf id_inBuf = CliheP_replaceAll(line.s + prefixLen + (line.s[prefixLen] == '#' ? 1 : 0), &CliheP_rmDelimsData),
@@ -148,43 +148,43 @@ static void printHeading(FILE * inputFile, int level, long posInFile, char const
          if (firstCase) {
             firstCase = false; // The first case is for HTML ID, used below
          } else if (id.s[0] != '\0' && (baseId == NULL || strcmp(id.s, baseId) != 0)) {
-            printf("\n");
-            printIndentation(2);
-            printf("<div id=\"%s\"></div>", id.s);
+            hm_printf(output, "\n");
+            printIndentation(output, 2);
+            hm_printf(output, "<div id=\"%s\"></div>", id.s);
          }
       }
    }
-   fseek(inputFile, posInFile, SEEK_SET);
-   fgets(line.s, CLIHE_BUF_LEN, inputFile);
+   hm_i_seek(input, posInFile, SEEK_SET);
+   hm_gets(input, CLIHE_BUF_LEN, line.s);
    CliheP_trimLF(line.s);
-   printf("\n");
-   printIndentation(2);
-   printf("<h%d id=\"%s\">\n", level, genHtmlId(line.s + prefixLen).s);
-   printIndentation(3);
-   printf("%s", htmlFormat(line.s + prefixLen).s);
-   long beforeLine = ftell(inputFile);
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line.s, prefix) && CliheP_isNonPrefix(line.s[prefixLen])) {
+   hm_printf(output, "\n");
+   printIndentation(output, 2);
+   hm_printf(output, "<h%d id=\"%s\">\n", level, genHtmlId(line.s + prefixLen).s);
+   printIndentation(output, 3);
+   hm_printf(output, "%s", htmlFormat(line.s + prefixLen).s);
+   long beforeLine = hm_i_tell(input);
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && has_prefix(line.s, prefix) && CliheP_isNonPrefix(line.s[prefixLen])) {
       if (*CliheP_getHintSuffix(line.s) == '\0') {
          CliheP_trimLF(line.s);
-         printf("<br/>\n");
-         printIndentation(3);
-         printf("%s", htmlFormat(line.s + prefixLen).s);
+         hm_printf(output, "<br/>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "%s", htmlFormat(line.s + prefixLen).s);
       }
-      beforeLine = ftell(inputFile);
+      beforeLine = hm_i_tell(input);
    }
-   printf("\n");
-   printIndentation(2);
-   printf("</h%d>\n", level);
-   fseek(inputFile, beforeLine, SEEK_SET);
+   hm_printf(output, "\n");
+   printIndentation(output, 2);
+   hm_printf(output, "</h%d>\n", level);
+   hm_i_seek(input, beforeLine, SEEK_SET);
 }
 
-static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
+static bool checkAndPrintPre(HM_OStream * output, HM_IStream * input, int indent, char * line)
 {
    int pos, subIndent = indent + 1;
    bool surround = false;
    if (CliheP_isExampleStart(indent, line, &pos)) {
-      printIndentation(2);
-      printf("<div><span class=\"ex\">%.*s</span><pre>", pos, line + indent);
+      printIndentation(output, 2);
+      hm_printf(output, "<div><span class=\"ex\">%.*s</span><pre>", pos, line + indent);
       for (int pos2 = 0; pos2 < pos; ++pos2) {
          if ((line[indent + pos2] & 0xC0) != 0x80) {
             ++subIndent;
@@ -192,19 +192,19 @@ static bool checkAndPrintPre(FILE * inputFile, int indent, char * line)
       }
       surround = true;
    } else if (CliheP_isPreStart(indent, line, &pos)) {
-      printIndentation(2);
-      printf("<pre>");
+      printIndentation(output, 2);
+      hm_printf(output, "<pre>");
       subIndent += pos;
    } else {
       return false;
    }
-   printf("%s", htmlFormat(line + indent + pos + 1).s);
-   CliheP_printIndented(inputFile, subIndent, subIndent, &htmlFormat);
-   printf("</pre>%s\n", surround ? "</div>" : "");
+   hm_printf(output, "%s", htmlFormat(line + indent + pos + 1).s);
+   CliheP_printIndented(output, input, subIndent, subIndent, &htmlFormat);
+   hm_printf(output, "</pre>%s\n", surround ? "</div>" : "");
    return true;
 }
 
-static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
+static bool checkAndPrintList(HM_OStream * output, HM_IStream * input, int indent, char * line)
 {
    char const * tag, * prefix;
    if (CliheP_isUlStart(indent, line)) {
@@ -216,50 +216,50 @@ static bool checkAndPrintList(FILE * inputFile, int indent, char * line)
    } else {
       return false;
    }
-   printIndentation(2);
-   printf("<%s>\n", tag);
-   printIndentation(3);
-   printf("<li>\n");
+   printIndentation(output, 2);
+   hm_printf(output, "<%s>\n", tag);
+   printIndentation(output, 3);
+   hm_printf(output, "<li>\n");
    int textPos = indent + strlen(prefix);
    char indentAndPrefix[textPos + 1];
    sprintf(indentAndPrefix, "%*s%s", indent, "", prefix);
    long beforeLine;
    while (true) {
-      CliheP_getIndented(inputFile, line, indent);
+      CliheP_getIndented(input, line, indent);
       if (line[textPos] != '\0') {
-         printIndentation(4);
-         printf("%s\n", htmlFormat(line + textPos).s);
+         printIndentation(output, 4);
+         hm_printf(output, "%s\n", htmlFormat(line + textPos).s);
       }
-      beforeLine = ftell(inputFile);
-      if (fgets(line, CLIHE_BUF_LEN, inputFile) == NULL) {
+      beforeLine = hm_i_tell(input);
+      if (!hm_gets(input, CLIHE_BUF_LEN, line)) {
          break;
-      } else if (checkAndPrintPre(inputFile, strspn(line, " "), line)) {
+      } else if (checkAndPrintPre(output, input, strspn(line, " "), line)) {
          line[textPos] = '\0';
       } else if (line[0] == '\n') {
-         beforeLine = ftell(inputFile);
-         if (fgets(line, CLIHE_BUF_LEN, inputFile) == NULL || !has_prefix(line, indentAndPrefix)) {
+         beforeLine = hm_i_tell(input);
+         if (!hm_gets(input, CLIHE_BUF_LEN, line) || !has_prefix(line, indentAndPrefix)) {
             break;
          }
-         printIndentation(4);
-         printf("<div class=\"space\"></div>\n");
-         printIndentation(3);
-         printf("</li>\n");
-         printIndentation(3);
-         printf("<li>\n");
+         printIndentation(output, 4);
+         hm_printf(output, "<div class=\"space\"></div>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "</li>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "<li>\n");
       } else if (has_prefix(line, indentAndPrefix)) {
-         printIndentation(3);
-         printf("</li>\n");
-         printIndentation(3);
-         printf("<li>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "</li>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "<li>\n");
       } else {
          break;
       }
    }
-   printIndentation(3);
-   printf("</li>\n");
-   printIndentation(2);
-   printf("</%s>\n", tag);
-   fseek(inputFile, beforeLine, SEEK_SET);
+   printIndentation(output, 3);
+   hm_printf(output, "</li>\n");
+   printIndentation(output, 2);
+   hm_printf(output, "</%s>\n", tag);
+   hm_i_seek(input, beforeLine, SEEK_SET);
    return true;
 }
 
@@ -275,76 +275,76 @@ static int findTag(char const * text, char const * * strPtr)
    return CLIHE_TEXT_END;
 }
 
-static void printTemplatePart(FILE * inputFile)
+static void printTemplatePart(HM_OStream * output, HM_IStream * input)
 {
    Clihe_ParserBuf line;
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && strcmp(line.s, "....\n") != 0) {
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && strcmp(line.s, "....\n") != 0) {
       char const * start = line.s, * end;
       int tagNum;
       while ((tagNum = findTag(start, &end)) != CLIHE_TEXT_END) {
-         printf("%.*s%s", (int)(end - start), start, Clihe_specialTexts[tagNum]);
+         hm_printf(output, "%.*s%s", (int)(end - start), start, Clihe_specialTexts[tagNum]);
          start = end + strlen(tags[tagNum]);
       }
-      printf("%s", start);
+      hm_printf(output, "%s", start);
    }
 }
 
 
-static void printMetadata(FILE * inputFile)
+static void printMetadata(HM_OStream * output, HM_IStream * input)
 {
    Clihe_ParserBuf line;
-   if (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL) {
+   if (hm_gets(input, CLIHE_BUF_LEN, line.s)) {
       CliheP_trimLF(line.s);
       char const * titleEndPtr = strstr(line.s, " – ");
       int titleEndPos = titleEndPtr == NULL ? (int)strlen(line.s) : (int)(titleEndPtr - line.s);
-      printIndentation(1);
-      printf("<title>%.*s</title>\n", titleEndPos, line.s);
+      printIndentation(output, 1);
+      hm_printf(output, "<title>%.*s</title>\n", titleEndPos, line.s);
    }
 }
 
 
-static void printHeader(FILE * inputFile)
+static void printHeader(HM_OStream * output, HM_IStream * input)
 {
    Clihe_ParserBuf line;
-   printIndentation(2);
-   printf("<address>\n");
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && strcmp(line.s, "\n") != 0) {
+   printIndentation(output, 2);
+   hm_printf(output, "<address>\n");
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && strcmp(line.s, "\n") != 0) {
       CliheP_trimLF(line.s);
-      printIndentation(3);
-      printf("%s<br/>\n", htmlFormat(line.s).s);
+      printIndentation(output, 3);
+      hm_printf(output, "%s<br/>\n", htmlFormat(line.s).s);
    }
-   printIndentation(2);
-   printf("</address>\n");
+   printIndentation(output, 2);
+   hm_printf(output, "</address>\n");
 }
 
 
-static void printTocOfFile(FILE * inputFile, bool changelog)
+static void printTocOfFile(HM_OStream * output, HM_IStream * input, bool changelog)
 {
    Clihe_ParserBuf line;
    int levelsStack[10] = { [1] = 1 }, curLevelIndex = 1;
    bool noItem = true;
-   #define printTocIndentation(more) printIndentation((curLevelIndex + 1) * 2 + (more))
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL) {
+   #define printTocIndentation(more) printIndentation(output, (curLevelIndex + 1) * 2 + (more))
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s)) {
       int headingLevel = CliheP_getHeadingLevel(line.s);
       if (headingLevel > 0) {
          if (levelsStack[curLevelIndex] < headingLevel) {
             printTocIndentation(1);
-            printf("<ul>\n");
+            hm_printf(output, "<ul>\n");
             ++curLevelIndex;
             levelsStack[curLevelIndex] = headingLevel;
          } else {
             while (levelsStack[curLevelIndex] > headingLevel) {
                printTocIndentation(0);
-               printf("</li>\n");
+               hm_printf(output, "</li>\n");
                --curLevelIndex;
                printTocIndentation(1);
-               printf("</ul>\n");
+               hm_printf(output, "</ul>\n");
             }
             if (noItem) {
                noItem = false;
             } else {
                printTocIndentation(0);
-               printf("</li>\n");
+               hm_printf(output, "</li>\n");
             }
          }
          int prefixLen = CliheP_headingPrefixesLen[headingLevel];
@@ -353,76 +353,76 @@ static void printTocOfFile(FILE * inputFile, bool changelog)
             removeChangelogHeadingColon(line.s);
             Clihe_ParserBuf formatted = CliheP_replaceAll(text, &delimitersNoLinks);
             printTocIndentation(0);
-            printf("<li\n");
+            hm_printf(output, "<li\n");
             printTocIndentation(1);
-            printf("><a href=\"#%s\">%s</a>\n", genChangelogHtmlId(text).s, formatted.s);
+            hm_printf(output, "><a href=\"#%s\">%s</a>\n", genChangelogHtmlId(text).s, formatted.s);
          } else {
             CliheP_trimLF(line.s);
             Clihe_ParserBuf formatted = CliheP_replaceAll(text, &delimitersNoLinks);
             printTocIndentation(0);
-            printf("<li\n");
+            hm_printf(output, "<li\n");
             printTocIndentation(1);
-            printf("><a href=\"#%s\">%s", genHtmlId(text).s, formatted.s);
-            long beforeLine = ftell(inputFile);
-            while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && has_prefix(line.s, CliheP_headingPrefixes[headingLevel]) &&
+            hm_printf(output, "><a href=\"#%s\">%s", genHtmlId(text).s, formatted.s);
+            long beforeLine = hm_i_tell(input);
+            while (hm_gets(input, CLIHE_BUF_LEN, line.s) && has_prefix(line.s, CliheP_headingPrefixes[headingLevel]) &&
                   CliheP_isNonPrefix(line.s[prefixLen])) {
                if (*CliheP_getHintSuffix(line.s) == '\0') {
                   CliheP_trimLF(line.s);
-                  printf(" | %s", CliheP_replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
+                  hm_printf(output, " | %s", CliheP_replaceAll(line.s + prefixLen, &delimitersNoLinks).s);
                }
-               beforeLine = ftell(inputFile);
+               beforeLine = hm_i_tell(input);
             }
-            fseek(inputFile, beforeLine, SEEK_SET);
-            printf("</a>\n");
+            hm_i_seek(input, beforeLine, SEEK_SET);
+            hm_printf(output, "</a>\n");
          }
       }
    }
    while (curLevelIndex > 1) {
       printTocIndentation(0);
-      printf("</li>\n");
+      hm_printf(output, "</li>\n");
       --curLevelIndex;
       printTocIndentation(1);
-      printf("</ul>\n");
+      hm_printf(output, "</ul>\n");
    }
    printTocIndentation(0);
-   printf("</li>\n");
+   hm_printf(output, "</li>\n");
    #undef printTocIndentation
 }
 
-static void printToc(FILE * manual, FILE * changelog)
+static void printToc(HM_OStream * output, HM_IStream * manual, HM_IStream * changelog)
 {
-   printf("\n");
-   printIndentation(2);
-   printf("<h1 id=\"%s\">%s</h1>\n", Clihe_specialTexts[CLIHE_TEXT_TOC_TITLE], Clihe_specialTexts[CLIHE_TEXT_TOC_TITLE]);
-   printIndentation(2);
-   printf("<nav class=\"toc\">\n");
-   printIndentation(3);
-   printf("<ul>\n");
+   hm_printf(output, "\n");
+   printIndentation(output, 2);
+   hm_printf(output, "<h1 id=\"%s\">%s</h1>\n", Clihe_specialTexts[CLIHE_TEXT_TOC_TITLE], Clihe_specialTexts[CLIHE_TEXT_TOC_TITLE]);
+   printIndentation(output, 2);
+   hm_printf(output, "<nav class=\"toc\">\n");
+   printIndentation(output, 3);
+   hm_printf(output, "<ul>\n");
 
-   printTocOfFile(manual, false);
-   printTocOfFile(changelog, true);
+   printTocOfFile(output, manual, false);
+   printTocOfFile(output, changelog, true);
 
-   printIndentation(3);
-   printf("</ul>\n");
-   printIndentation(2);
-   printf("</nav>\n");
+   printIndentation(output, 3);
+   hm_printf(output, "</ul>\n");
+   printIndentation(output, 2);
+   hm_printf(output, "</nav>\n");
 }
 
 
-static void printHtmlManual(FILE * manual, bool changelog)
+static void printHtmlManual(HM_OStream * output, HM_IStream * input, bool changelog)
 {
    Clihe_ParserBuf idsStack[CliheP_headingLevelsNb + 1];
    int idsStackLen = 1;
    idsStack[0].s[0] = '\0';
    Clihe_ParserBuf line;
-   long beforeLine = ftell(manual);
-   while (fgets(line.s, CLIHE_BUF_LEN, manual) != NULL) {
+   long beforeLine = hm_i_tell(input);
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s)) {
       int indent = strspn(line.s, " "), headingLevel = CliheP_getHeadingLevel(line.s);
       char const * afterPrefix = line.s + CliheP_headingPrefixesLen[headingLevel];
       if (changelog && headingLevel == Clihe_changelogVersionsHeadingLevel) {
          removeChangelogHeadingColon(line.s);
-         printIndentation(2);
-         printf("<h3 id=\"%s\">%s</h3>\n", genChangelogHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
+         printIndentation(output, 2);
+         hm_printf(output, "<h3 id=\"%s\">%s</h3>\n", genChangelogHtmlId(afterPrefix).s, htmlFormat(afterPrefix).s);
       } else if (headingLevel > 0) {
          while (idsStackLen < headingLevel) {
             idsStack[idsStackLen].s[0] = '\0';
@@ -430,39 +430,39 @@ static void printHtmlManual(FILE * manual, bool changelog)
          }
          idsStack[headingLevel] = genHtmlId(afterPrefix);
          idsStackLen = headingLevel + 1;
-         printHeading(manual, headingLevel, beforeLine, idsStack[headingLevel - 1].s);
-      } else if (checkAndPrintPre(manual, indent, line.s)) {
-      } else if (checkAndPrintList(manual, indent, line.s)) {
+         printHeading(output, input, headingLevel, beforeLine, idsStack[headingLevel - 1].s);
+      } else if (checkAndPrintPre(output, input, indent, line.s)) {
+      } else if (checkAndPrintList(output, input, indent, line.s)) {
       } else if (line.s[indent] != '\n' && line.s[indent] != '\0') {
-         CliheP_getIndented(manual, line.s, indent);
-         printIndentation(2);
-         printf("<p>\n");
-         printIndentation(3);
-         printf("%s\n", htmlFormat(line.s + indent).s);
-         printIndentation(2);
-         printf("</p>\n");
+         CliheP_getIndented(input, line.s, indent);
+         printIndentation(output, 2);
+         hm_printf(output, "<p>\n");
+         printIndentation(output, 3);
+         hm_printf(output, "%s\n", htmlFormat(line.s + indent).s);
+         printIndentation(output, 2);
+         hm_printf(output, "</p>\n");
       }
-      beforeLine = ftell(manual);
+      beforeLine = hm_i_tell(input);
    }
 }
 
 
-void Clihe_printHtmlManual(FILE * template, FILE * manual, FILE * changelog)
+void Clihe_printHtmlManual(HM_OStream * output, HM_IStream * templat, HM_IStream * manual, HM_IStream * changelog)
 {
-   printTemplatePart(template);
-   printMetadata(manual);
-   printTemplatePart(template);
+   printTemplatePart(output, templat);
+   printMetadata(output, manual);
+   printTemplatePart(output, templat);
 
-   rewind(manual);
-   printHeader(manual);
-   long afterHeader = ftell(manual);
-   printToc(manual, changelog);
+   hm_i_seek(manual, 0, SEEK_SET);
+   printHeader(output, manual);
+   long afterHeader = hm_i_tell(manual);
+   printToc(output, manual, changelog);
 
-   fseek(manual, afterHeader, SEEK_SET);
-   printHtmlManual(manual, false);
+   hm_i_seek(manual, afterHeader, SEEK_SET);
+   printHtmlManual(output, manual, false);
 
-   rewind(changelog);
-   printHtmlManual(changelog, true);
+   hm_i_seek(changelog, 0, SEEK_SET);
+   printHtmlManual(output, changelog, true);
 
-   printTemplatePart(template);
+   printTemplatePart(output, templat);
 }

@@ -565,11 +565,11 @@ bool CliheP_getInstrCase(InstrCasesState * state)
 }
 
 
-Slice(InstrTree) CliheP_getAllInstrTrees(FILE * file)
+Slice(InstrTree) CliheP_getAllInstrTrees(HM_IStream * input)
 {
    DynArr(InstrTree) trees = {};
    Clihe_ParserBuf instr;
-   while (fgets(instr.s, CLIHE_BUF_LEN, file) != NULL) {
+   while (hm_gets(input, CLIHE_BUF_LEN, instr.s)) {
       CliheP_trimLF(instr.s);
       int headingLevel = CliheP_getHeadingLevel(instr.s);
       if (headingLevel > 1 && CliheP_isInstructionHeading(instr.s + CliheP_headingPrefixesLen[headingLevel])) {
@@ -586,10 +586,10 @@ Slice(InstrTree) CliheP_getAllInstrTrees(FILE * file)
 }
 
 
-void Clihe_instrCasesPrintAll(FILE * file, bool ids)
+void Clihe_instrCasesPrintAll(HM_OStream * output, HM_IStream * input, bool ids)
 {
    Clihe_ParserBuf instr, instrCase;
-   while (fgets(instr.s, CLIHE_BUF_LEN, file) != NULL) {
+   while (hm_gets(input, CLIHE_BUF_LEN, instr.s)) {
       CliheP_trimLF(instr.s);
       int headingLevel = CliheP_getHeadingLevel(instr.s);
       if (headingLevel > 1 && CliheP_isInstructionHeading(instr.s + CliheP_headingPrefixesLen[headingLevel])) {
@@ -597,7 +597,7 @@ void Clihe_instrCasesPrintAll(FILE * file, bool ids)
          instr = CliheP_replaceAll(instr.s + CliheP_headingPrefixesLen[headingLevel], &CliheP_rmDelimsData);
          InstrCasesState state = { .inText = instr.s, .outText = instrCase.s, .canonical = ids, .spaces2us = ids };
          while (CliheP_getInstrCase(&state)) {
-            printf("%s\n", instrCase.s);
+            hm_printf(output, "%s\n", instrCase.s);
          }
       }
    }

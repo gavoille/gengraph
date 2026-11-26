@@ -208,32 +208,32 @@ bool CliheP_trimLF(char * line)
 }
 
 
-void CliheP_printIndented(FILE * inputFile, size_t indent, int indentToRemove, TextProcessor processor)
+void CliheP_printIndented(HM_OStream * output, HM_IStream * input, size_t indent, int indentToRemove, TextProcessor processor)
 {
    Clihe_ParserBuf line;
-   long beforeLine = ftell(inputFile);
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && strspn(line.s, " ") >= indent) {
-      printf("%s", processor != NULL ? processor(line.s + indentToRemove).s : line.s + indentToRemove);
-      beforeLine = ftell(inputFile);
+   long beforeLine = hm_i_tell(input);
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && strspn(line.s, " ") >= indent) {
+      hm_printf(output, "%s", processor != NULL ? processor(line.s + indentToRemove).s : line.s + indentToRemove);
+      beforeLine = hm_i_tell(input);
    }
-   fseek(inputFile, beforeLine, SEEK_SET);
+   hm_i_seek(input, beforeLine, SEEK_SET);
 }
 
-void CliheP_getIndented(FILE * inputFile, char * buf, int indent)
+void CliheP_getIndented(HM_IStream * input, char * buf, int indent)
 {
    CliheP_trimLF(buf);
    if (indent <= 0) {
       return;
    }
    Clihe_ParserBuf line;
-   long beforeLine = ftell(inputFile);
+   long beforeLine = hm_i_tell(input);
    int pos = strlen(buf), lineIndent, useless;
-   while (fgets(line.s, CLIHE_BUF_LEN, inputFile) != NULL && (lineIndent = strspn(line.s, " ")) >= indent &&
+   while (hm_gets(input, CLIHE_BUF_LEN, line.s) && (lineIndent = strspn(line.s, " ")) >= indent &&
          !CliheP_isPreStart(lineIndent, line.s, &useless) && !CliheP_isExampleStart(lineIndent, line.s, &useless) &&
          !CliheP_isUlStart(indent, line.s) && !CliheP_isOlStart(indent, line.s)) {
       CliheP_trimLF(line.s);
       pos += sprintf(buf + pos, " %s", line.s + lineIndent);
-      beforeLine = ftell(inputFile);
+      beforeLine = hm_i_tell(input);
    }
-   fseek(inputFile, beforeLine, SEEK_SET);
+   hm_i_seek(input, beforeLine, SEEK_SET);
 }

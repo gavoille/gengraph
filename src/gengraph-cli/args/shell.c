@@ -84,14 +84,14 @@ char * ReadlineCompletionGenerator(char const * text, int state)
     static bool filenameCompl = false;
     char * result;
     if (state == 0) {
-      FILE * manual = fopen(GetFilePath("MANUAL.txt", APP_PATHS.data).s, "rb");
+      HM_IStream * manual = hm_open_i_file(GetFilePath("MANUAL.txt", APP_PATHS.data).s, false);
       if (manual == NULL) {
         Error(GGERR_CANNOT_ACCESS_MANUAL);
         return NULL;
       }
       char * cmd = hm_asprintf("gengraph %.*s", rl_point, rl_line_buffer);
       result = Clihe_completionGenerator(manual, cmd);
-      fclose(manual);
+      hm_i_close(manual);
       free(cmd);
     } else if (filenameCompl) {
       result = rl_filename_completion_function(text, 1);
