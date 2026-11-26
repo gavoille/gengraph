@@ -456,7 +456,11 @@ CFUNC void hm_i_close(HM_IStream * is);
 CFUNC FILE * hm_get_i_file(HM_IStream * is);
 CFUNC int hm_scanf_(HM_IStream * is, char const * format, ...);
 #define hm_scanf(is, format, ...) hm_scanf_(is, format "%n", ## __VA_ARGS__, &is->scanf_len)
+CFUNC int hm_scanff_(HM_IStream * is, char const * format, ...);
+#define hm_scanff(is, format, ...) hm_scanff_(is, format "%%n", ## __VA_ARGS__, &is->scanf_len)
 CFUNC size_t hm_read(HM_IStream * is, void * buf, size_t size);
+CFUNC bool hm_gets(HM_IStream * input, size_t buf_len, char buf[]);
+CFUNC char * hm_getline(HM_IStream * input);
 CFUNC long hm_i_tell(HM_IStream * is);
 CFUNC bool hm_i_seek(HM_IStream * is, long offset, int whence);
 CFUNC bool hm_eof(HM_IStream * is);
@@ -488,6 +492,12 @@ CFUNC size_t hm_write(HM_OStream * os, void const * data, size_t size);
 CFUNC long hm_o_tell(HM_OStream * os);
 CFUNC bool hm_o_seek(HM_OStream * os, long offset, int whence);
 CFUNC bool hm_flush(HM_OStream * os);
+
+
+extern HM_IStream * hm_stdin;
+extern HM_OStream * hm_stdout, * hm_stderr;
+
+CFUNC void hm_init_std_streams(void);
 
 
 /*--- Containers ---*/

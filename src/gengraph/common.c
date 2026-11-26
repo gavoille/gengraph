@@ -65,9 +65,14 @@ char * StrDup(char const * str)
 
 
 void InitLibraries(void)
-/* Configure les fonctions d'allocation de HandyMacros. */
+/*
+  Configure les fonctions d'allocation de HandyMacros et les flux
+  standards.
+*/
 {
   hm_malloc = MallocChecked;
   hm_calloc = CallocChecked;
   hm_realloc = ReallocChecked;
+
+  hm_init_std_streams();
 }

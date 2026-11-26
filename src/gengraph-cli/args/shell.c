@@ -1,10 +1,11 @@
 #include "args.h"
-#include "../config.h"
 #include <gengraph/comput/misc.h>
 
 #include <clihe.h>
 
 #ifdef USE_READLINE
+  #include "../config.h"
+
   #include <readline/readline.h>
   #include <readline/history.h>
 #endif
@@ -241,15 +242,13 @@ bool ParseShellOptions(void)
 /* Options pour lancer un shell ou exécuter un script. */
 {
   if (ARG_EQ("-shell")) {
-    HM_IStream * script = hm_use_i_file(stdin);
-
     int initialNbBlockOpen = ARGS.nbBlockOpen;
 
     DynArr(string) args = {};
     dynarr_push(&args, StrDup(ARGS.argv[0]));
     size_t pos = args.len;
-    while (!ARGS.stop && !hm_eof(script)) {
-      Slice(string) moreArgs = GetScriptWords(script, true);
+    while (!ARGS.stop && !hm_eof(hm_stdin)) {
+      Slice(string) moreArgs = GetScriptWords(hm_stdin, true);
       dynarr_cat(&args, moreArgs);
       free(moreArgs.data);
       RunWithSpecialArgs(slice_on(string, args), pos);
@@ -263,8 +262,6 @@ bool ParseShellOptions(void)
       Warning(GGWARN_MISSING_BLOCK_CLOSING, ARGS.nbBlockOpen - initialNbBlockOpen);
       ARGS.nbBlockOpen = initialNbBlockOpen;
     }
-
-    hm_i_close(script);
 
   } else if (ARG_EQ("-script")) {
     HM_IStream * script = OpenIFile(NextArg("script"), NULL, false);

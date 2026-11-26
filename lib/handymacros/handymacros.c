@@ -136,6 +136,9 @@ void msort_r(void * array, void * buf, size_t len, size_t item_size,
 
 /*--- File interface ---*/
 
+DeclareDynArr(char);
+
+
 typedef struct {
    char const * data;
    char * freeable;
@@ -289,13 +292,55 @@ int hm_scanf_(HM_IStream * is, char const * format, ...)
 {
    va_list va;
    va_start(va, format);
-   int len = is->interface->vscanf(is->stream, format, va);
+   int nb_read = is->interface->vscanf(is->stream, format, va);
    va_end(va);
-   return len;
+   return nb_read;
+}
+
+int hm_scanff_(HM_IStream * is, char const * format, ...)
+{
+   va_list va;
+   va_start(va, format);
+   char * format2 = hm_avsprintf(format, va);
+   int nb_read = is->interface->vscanf(is->stream, format2, va);
+   hm_free(format2);
+   va_end(va);
+   return nb_read;
 }
 
 size_t hm_read(HM_IStream * is, void * buf, size_t size)
 { return is->interface->read(is->stream, buf, size); }
+
+bool hm_gets(HM_IStream * input, size_t buf_len, char buf[])
+{
+   size_t pos = 0;
+   while (pos + 1 < buf_len && hm_read(input, &buf[pos], sizeof(buf[pos])) == sizeof(buf[pos])) {
+      if (buf[pos] == '\n') {
+         ++pos;
+         break;
+      }
+      ++pos;
+   }
+   buf[pos] = '\0';
+   return pos > 0;
+}
+
+char * hm_getline(HM_IStream * input)
+{
+   DynArr(char) line = { 0 };
+   char crt;
+   while (hm_read(input, &crt, sizeof(crt)) == sizeof(crt)) {
+      dynarr_pushT(char, &line, crt);
+      if (crt == '\n') {
+         break;
+      }
+   }
+   if (line.len == 0) {
+      return nullptr;
+   }
+   dynarr_shrink(&line);
+   return line.data;
+}
 
 long hm_i_tell(HM_IStream * is)
 { return is->interface->tell(is->stream); }
@@ -306,8 +351,6 @@ bool hm_i_seek(HM_IStream * is, long offset, int whence)
 bool hm_eof(HM_IStream * is)
 { return is->interface->eof(is->stream); }
 
-
-DeclareDynArr(char);
 
 typedef struct {
    DynArr(char) data;
@@ -472,6 +515,19 @@ bool hm_o_seek(HM_OStream * os, long offset, int whence)
 
 bool hm_flush(HM_OStream * os)
 { return os->interface->flush(os->stream); }
+
+
+static HM_IStream hm_stdin_data = { &hm_i_file_interface };
+static HM_OStream hm_stdout_data = { &hm_o_file_interface }, hm_stderr_data = { &hm_o_file_interface };
+HM_IStream * hm_stdin = &hm_stdin_data;
+HM_OStream * hm_stdout = &hm_stdout_data, * hm_stderr = &hm_stderr_data;
+
+void hm_init_std_streams(void)
+{
+   hm_stdin_data.stream = stdin;
+   hm_stdout_data.stream = stdout;
+   hm_stderr_data.stream = stderr;
+}
 
 
 /*--- Containers ---*/
