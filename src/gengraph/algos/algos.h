@@ -80,8 +80,6 @@ int Treewidth(graph* H, bool exact);
 int *Prune(graph const* G, int *z, bool threshold);
 int *PruneQuery(query *Q, int *z, bool threshold);
 
-void kColorSat(graph* G, int k);
-void kIndepSat(graph* G, int k);
 int* kColor(graph* G, int k);
 
 int * GetGraphVolm(graph* G);
@@ -93,6 +91,11 @@ int Hyperbolicity(graph const* G);
 // props_clique.c
 void MaximalCliques(graph * G, void (* callback)(void * arg, int Rz, int const * R), void * callbackArg);
 int * MaximumClique(graph const * G);
+
+
+// sat.c
+void kColorSat(HM_OStream * out, graph* G, int k);
+void kIndepSat(HM_OStream * out, graph* G, int k);
 
 
 #endif

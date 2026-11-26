@@ -98,9 +98,9 @@ void OutputGroupToStream(HM_OStream * stream, query_group_t QG, bool freeQ);
 void Output(char const * filename, query * Q, bool freeQ);
 void OutputGroup(char const * filename, query_group_t QG, bool freeQ);
 
-void PrintGraph(graph * G);
-void PrintGraphList(graph * G);
-void PrintGraphMatrix(graph * G, bool supTriangle);
+void PrintGraph(HM_OStream * out, graph * G);
+void PrintGraphList(HM_OStream * out, graph * G);
+void PrintGraphMatrix(HM_OStream * out, graph * G, bool supTriangle);
 
 
 query_methods load, group_load;

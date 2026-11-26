@@ -14,18 +14,18 @@
 
   Ex : SHOW_SEQ(10, 3, 2, "%d", _i * _i) affichera "[ 0 1 2 ... 64 81 ]".
 */
-#define SHOW_SEQ(n, K1, K2, ...)             \
+#define SHOW_SEQ(out, n, K1, K2, ...)        \
   do {                                       \
     int _n = n, _K1 = K1, _K2 = K2;          \
-    printf("[");                             \
+    hm_printf(out, "[");                     \
     for (int _i = 0; _i < _n; ++_i) {        \
       if (_i == _K1 && _n > _K1 + _K2 + 1) { \
-        printf(" ...");                      \
+        hm_printf(out, " ...");              \
         _i = _n - _K2;                       \
       }                                      \
-      printf(" " __VA_ARGS__);               \
+      hm_printf(out, " " __VA_ARGS__);       \
     }                                        \
-    printf(" ]\n");                          \
+    hm_printf(out, " ]\n");                  \
   } while (false)
 
 
@@ -54,7 +54,7 @@ int *FreqMinMax(int *k2, int const T[], int n, char const * str);
 
 
 #define LEN_DISTRIB 60 // longueur max pour l'affichage des distributions
-#define DISTRIB_RULING(x) Ruling("▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
+#define DISTRIB_RULING(x) Ruling(CHECK_OUT,"▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
 
 void PrintDistribution(int const Z[], int n, int r, char const * message);
 
@@ -62,6 +62,9 @@ void PrintDistribution(int const Z[], int n, int r, char const * message);
 typedef struct conflict conflict;
 
 void PrintConflict(conflict const* c);
+
+
+extern HM_OStream * CHECK_OUT; // flux d'écriture
 
 
 #endif

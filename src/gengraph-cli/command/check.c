@@ -8,9 +8,9 @@
 
 // Raccourcis de COMMAND_CONFIG pour un algorithme de l'option -check
 #define CHECK_CONFIG(names, mode, ...) \
-  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(1), __VA_ARGS__)
+  [mode] = COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(1), __VA_ARGS__)
 #define CHECK_CONFIG_2(names, mode, ...) \
-  COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(2), __VA_ARGS__)
+  [mode] = COMMAND_CONFIG(names, CP_MODE(mode), CP_QUERIES_DEFERRED(2), __VA_ARGS__)
 
 
 static int RSModifyToSCUV(int nb)

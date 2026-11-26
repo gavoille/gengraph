@@ -3,10 +3,7 @@
 #include <gengraph/algos/algos.h>
 
 
-// FONCTIONS DE DÉBOGAGE (éventuellement à supprimer)
-
-
-void PrintGraph(graph * G)
+void PrintGraph(HM_OStream * out, graph * G)
 /*
   Affiche un graphe au format standard sous forme compacte. N'affiche
   rien si le graphe est vide ou si G=NULL. Utilise FORMAT.width. Effet
@@ -38,49 +35,49 @@ void PrintGraph(graph * G)
     else if(P[u]<G->d[u]) v=G->L[u][P[u]++];
     if((v<0)||((G->sym)&&(v<u))){ // on n'a pas trouvé v => fin d'un chemin
       if(G->d[u]==0 && (G->sym || isol[u])){ // cas des sommets isolés
-        printf(ligne==0? "%d" : " %d",u);
-        if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
+        hm_printf(out, ligne==0? "%d" : " %d",u);
+        if(++ligne==FORMAT.width){ hm_printf(out, "\n"); ligne=0; }
       }
       if(u==i) ++i;
       u=i;
     }
     else{ // u a un voisin v>u
-      if(ligne==0) printf("%d",u);
-      else if(u==i) printf(" %d",u); // on affiche la tête
-      printf("-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
-      if(++ligne==FORMAT.width){ printf("\n"); ligne=0; }
+      if(ligne==0) hm_printf(out, "%d",u);
+      else if(u==i) hm_printf(out, " %d",u); // on affiche la tête
+      hm_printf(out, "-%s%d",(G->sym)?"":">",v); // on affiche -v ou ->v
+      if(++ligne==FORMAT.width){ hm_printf(out, "\n"); ligne=0; }
       if(G->sym && u==v && P[u]<G->d[u] && G->L[u][P[u]]==u) ++P[u]; // boucles en non orienté
       u=v; // on continue avec v
     }
   }
 
-  if(ligne>0) printf("\n"); // newline si fini avant la fin de ligne
+  if(ligne>0) hm_printf(out, "\n"); // newline si fini avant la fin de ligne
   free(P);
   free(isol);
 }
 
 
-void PrintGraphList(graph * G)
+void PrintGraphList(HM_OStream * out, graph * G)
 /*
   Affiche le graphe G sous la forme d'une liste d'adjacence. Tient
   compte de FORMAT.shift et de FORMAT.vertex0.
 */
 {
-  if(G==NULL){ printf("NULL\n"); return; }
+  if(G==NULL){ hm_printf(out, "NULL\n"); return; }
   int const n=(FORMAT.vertex0<0)?G->n:FORMAT.vertex0+1;
   int u,d,i;
 
   for(u=(FORMAT.vertex0<0)?0:FORMAT.vertex0;u<n;u++){
-    printf("%d:",u);
+    hm_printf(out, "%d:",u);
     for(i=0,d=G->d[u];i<d;++i){
-      printf(" %d",G->L[u][i]);
+      hm_printf(out, " %d",G->L[u][i]);
     }
-    printf("\n");
+    hm_printf(out, "\n");
   }
 }
 
 
-void PrintGraphMatrix(graph * G, bool supTriangle)
+void PrintGraphMatrix(HM_OStream * out, graph * G, bool supTriangle)
 /*
   Affiche le graphe G sous la forme d'une matrice d'adjacence complète
   ou triangulaire supérieure (en tenant compte du t : true=smatrix,
@@ -96,10 +93,10 @@ void PrintGraphMatrix(graph * G, bool supTriangle)
     if(supTriangle) z=u;
     for(int i=0;i<d;++i) ++M[G->L[u][i]];
     for(int i=0;i<n;++i)
-      if(i<z) printf(" ");
-      else printf(M[i]>9? "+":"%d",M[i]);
+      if(i<z) hm_printf(out, " ");
+      else hm_printf(out, M[i]>9? "+":"%d",M[i]);
     for(int i=0;i<d;++i) M[G->L[u][i]]=0; // remet rapidement M[] tout à 0
-    printf("\n");
+    hm_printf(out, "\n");
   }
 
   free(M);

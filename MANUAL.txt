@@ -1880,12 +1880,11 @@ OPTIONS
 
 ....     ``-check stretch``
 
-            Calcule, comme [[``-check bellman <s> .``]], l'étirement
-            depuis chaque source ``s`` (plus intéressant avec
-            ``[[-weights]] geom``). On affiche une source atteignant
-            l'étirement maximum, mais aussi une source atteignant
-            l'étirement minimum, ainsi qu'un chemin réalisant ces
-            étirements.
+            Pour un graphe géométrique, calcule, comme [[``-check
+            bellman <s> .``]], l'étirement depuis chaque source ``s``.
+            On affiche une source atteignant l'étirement maximum, mais
+            aussi une source atteignant l'étirement minimum, ainsi qu'un
+            chemin réalisant ces étirements.
 
 ....     ``-check volm``
 

@@ -140,16 +140,17 @@ param_bfs *bfs2(graph const* G, int nsources, int const sources[nsources], param
     X->nroots=nsources;
     X->roots=sources;
     if(nsources==1){ X->root=sources[0]; X->roots=&X->root; }
-    for(ff=0;ff<nsources;++ff){
-      if(X->D[sources[ff]]==0) X->D[sources[ff]]=-1; // la source sera forcément ajoutée mais sans doublon
+    for(i=0;i<nsources;++i){
+      if(X->D[sources[i]]==0) X->D[sources[i]]=-1; // la source sera forcément ajoutée mais sans doublon
     }
-    for(ff=0;ff<nsources;++ff){ // ff=fin de file, pointe sur prochain élément libre
-      int source=sources[ff];
+    ff=0; // ff=fin de file, pointe sur prochain élément libre
+    for(i=0;i<nsources;++i){
+      int source=sources[i];
       if(X->D[source]!=0){
         X->P[source]=-1; // pas de père pour la source
         X->D[source]=0; // distance=0 pour la source
         X->B[source]=source;
-        X->queue[ff]=source; // enfile le sommet (=source), même s'il est supprimé
+        X->queue[ff++]=source; // enfile le sommet (=source), même s'il est supprimé
       }
     }
     X->cycle=n+1;
@@ -668,10 +669,12 @@ param_bellman* BellmanFord2(graph const* G, int nsources, int const sources[nsou
   front=back=0; // indices pour la file: front=lecture, back=écriture
   for(i=0;i<nsources;++i){
     int source=sources[i];
-    p->dist[source]=0; // distance nulle pour la source
-    p->parent[source]=-1; // la source n'a pas de parent
-    p->queue[back++]=source; // empile la source dans la file. NB : n>1=back
-    bit_off(p->mark,source); // source est dans la file
+    if(bit(p->mark,source)){ // pas de doublon
+      p->dist[source]=0; // distance nulle pour la source
+      p->parent[source]=-1; // la source n'a pas de parent
+      p->queue[back++]=source; // empile la source dans la file. NB : n>1=back
+      bit_off(p->mark,source); // source est dans la file
+    }
   }
 
   while(front!=back){ // tant qu'il y a des sommets à traiter

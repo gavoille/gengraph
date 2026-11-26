@@ -21,6 +21,13 @@ extern command_config const BASE_GRAPHS[], COMPOUND_GRAPHS[], OPS[];
 extern size_t const NB_BASE_GRAPHS, NB_COMPOUND_GRAPHS, NB_OPS;
 
 
+// check.c
+void CommandData2Check(command_data * C);
+
+extern command_config const CHECKS[];
+extern size_t const NB_CHECKS;
+
+
 // test.c
 typedef struct {
   qtest_t * * tests;

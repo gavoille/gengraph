@@ -966,7 +966,7 @@ HISTORIQUE
          quelques fonctionnalités de graphes en 3D ainsi qu'un nouvel
          algorithme de triangulation de Delaunay. Parallèlement, une
          importante refactorisation dans GenGraph CLI permet d'assurer
-         un fonctionnement minimal pour tous les graphes, tests et
+         un fonctionnement minimal pour tous les graphes, algorithmes et
          positionnements et a permis la création d'une petite interface
          graphique pour GenGraph. De plus, les nouvelles options
          [[``-shell``]] et [[``-script``]] permettent de lancer un mode
@@ -1044,7 +1044,7 @@ HISTORIQUE
            positionnements ([[``-xy``]] et ``-xy-pre/post``) avec une
            API unifiée de paradigme impératif permettant une certaine
            réflexivité et une génération avec des paramètres aléatoires.
-         - Test automatique des graphes, des tests et des
+         - Test automatique des graphes, des algorithmes et des
            positionnements grâce à la génération avec des paramètres
            aléatoires, pour vérifier qu'ils ne plantent pas et que le
            même graphe est généré en mode [[``-fast``]].

@@ -5,7 +5,10 @@
 #include <gengraph-formats/format.h>
 
 
-void PrintMorphism(char const * s, int const *P, int n)
+HM_OStream * CHECK_OUT = NULL;
+
+
+void PrintMorphism(char const * s, int const * P, int n)
 /*
   Affiche le tableau P de n éléments sous la forme :
   0->i0   1->i1 ... 7->i7
@@ -15,9 +18,10 @@ void PrintMorphism(char const * s, int const *P, int n)
 */
 {
   int const k=8; // nombre de "->" affichés par ligne
-  printf("%s",s);
-  for(int i=0;i<n;++i)
-    printf("%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
+  hm_printf(CHECK_OUT, "%s",s);
+  for(int i=0;i<n;++i){
+    hm_printf(CHECK_OUT, "%d->%d%s",i,P[i],(((i%k)<(k-1))&&(i<n-1))?"\t":"\n");
+  }
 }
 
 
@@ -32,12 +36,12 @@ void PrintArrayCallback(void * arg, int z, int const T[z])
 {
   if (z <= 0) return;
   print_array_data * data = arg;
-  printf(data->initialFmt, z);
+  hm_printf(CHECK_OUT, data->initialFmt, z);
   for (int i = 0; i < z; ++i) {
-    printf(i == 0 ? "%d" : " %d", T[i]);
+    hm_printf(CHECK_OUT, i == 0 ? "%d" : " %d", T[i]);
   }
-  printf(data->finalFmt, z);
-  printf("\n");
+  hm_printf(CHECK_OUT, data->finalFmt, z);
+  hm_printf(CHECK_OUT, "\n");
   ++data->n;
 }
 
@@ -75,11 +79,11 @@ void MinMaxMoy(int n, void const *data,
   char const * r="- ";
   if(has_prefix(str,r)) str+=2, r="";
   double avg=cpt!=0?(double)sum/cpt:0;
-  printf("%sminimum %s: %d%s\n",r,str,m0,cpt?"":" (undefined)");
-  printf("%smaximum %s: %d%s\n",r,str,m1,cpt?"":" (undefined)");
-  printf("%saverage %s: %.2lf",r,str,avg);
-  if(cpt) printf(" ± %.2lf (%ld/%d)\n",StdDev(sum,sqsum,cpt),sum,cpt);
-  else printf(" (undefined)\n");
+  hm_printf(CHECK_OUT, "%sminimum %s: %d%s\n",r,str,m0,cpt?"":" (undefined)");
+  hm_printf(CHECK_OUT, "%smaximum %s: %d%s\n",r,str,m1,cpt?"":" (undefined)");
+  hm_printf(CHECK_OUT, "%saverage %s: %.2lf",r,str,avg);
+  if(cpt) hm_printf(CHECK_OUT, " ± %.2lf (%ld/%d)\n",StdDev(sum,sqsum,cpt),sum,cpt);
+  else hm_printf(CHECK_OUT, " (undefined)\n");
 }
 
 /* Fonctions à passer en argument à MinMaxMoy() */
@@ -121,7 +125,7 @@ int *FreqMinMax(int *k2, int const T[], int n, char const * str)
   char const * r="- ";
   for(u=v=F[i];i<k;++i) u=min(u,F[i]), v=max(v,F[i]);
   if(has_prefix(str,r)) str+=2, r="";
-  printf("%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
+  hm_printf(CHECK_OUT, "%sbalance ratio of the frequency %s: %.0lf%% (ceil{n/k}=%d max=%d min=%d)\n",
     r,str,100.*u/(double)v,iceil(n,k),v,u);
   return F;
 }
@@ -156,7 +160,7 @@ void PrintDistribution(int const Z[], int n, int r, char const * message)
   - average routing table size: 481.48 ± 13.84 (4047360/8406)
 */
 {
-  if((n<=0)||(Z==NULL)){ printf("- empty distribution\n"); return; }
+  if((n<=0)||(Z==NULL)){ hm_printf(CHECK_OUT, "- empty distribution\n"); return; }
   int i,j,k,m0,m1; // calcule m0=min_i{Z[i]} et m1=max_i{Z[i]}
   int const b0=(r==-2);
   int const b1=(r<0);
@@ -183,7 +187,7 @@ void PrintDistribution(int const Z[], int n, int r, char const * message)
   int b3=2;
   char const * dash="- ";
   if(strncmp(message,dash,2)) b3=0; else dash="";
-  printf("%s%s distribution: %d %s%s\n",
+  hm_printf(CHECK_OUT, "%s%s distribution: %d %s%s\n",
          dash,message+b3,k,b1?"value":"range",PLURAL(k));
 
   /* affichage des intervalles (ou valeurs) de F, éventuellement en
@@ -197,11 +201,11 @@ void PrintDistribution(int const Z[], int n, int r, char const * message)
       if(j==r) break;
     }
     x=(double)F[i]/(double)n;
-    if(b1){ if(F[i]) printf("%8d: ",m0+i*d); else printf("%6c... ",' '); }
-    else printf("  [%d,%d[ \t",m0+i*d,min(m0+j*d,m1));
-    printf("%02i%% ",(int)(100*x));
+    if(b1){ if(F[i]) hm_printf(CHECK_OUT, "%8d: ",m0+i*d); else hm_printf(CHECK_OUT, "%6c... ",' '); }
+    else hm_printf(CHECK_OUT, "  [%d,%d[ \t",m0+i*d,min(m0+j*d,m1));
+    hm_printf(CHECK_OUT, "%02i%% ",(int)(100*x));
     DISTRIB_RULING(x);
-    printf(" [× %d]\n",F[i]);
+    hm_printf(CHECK_OUT, " [× %d]\n",F[i]);
     i=j; // ici j>=i+1
   }
   free(F); // ne sert plus à rien
@@ -220,44 +224,44 @@ void PrintConflict(conflict const* c)
   int u,v,i,t,d;
   char const *const T1="|=><", *const T2="-01*", *const T3="_/.";
 
-  printf("code (x,y) [comp] node-path-paire: node[type]\n");
+  hm_printf(CHECK_OUT, "code (x,y) [comp] node-path-paire: node[type]\n");
   for(u=0;u<c->G->n;u++){
     t=c->code[u];
     if(c->nbzi>0){ // si on a des zéros indépendants
       if(t==0) t=2; // c'est un zéro indépendant
       else if(t==PS1_CONFC) t=0; // c'est un zéro marqué -> remet sa valeur d'origine
     }
-    printf(" %c ",T2[t+1]);
+    hm_printf(CHECK_OUT, " %c ",T2[t+1]);
     if(c->paire[u]==u)
-      printf("(%d,%d) [",c->x[u],c->y[u]);
-    else printf("\t [");
+      hm_printf(CHECK_OUT, "(%d,%d) [",c->x[u],c->y[u]);
+    else hm_printf(CHECK_OUT, "\t [");
     for(v=0;v<c->tcomp[u];v++){
-      printf("%d",c->comp[u][v]);
-      if((c->n>9)&&(v<c->tcomp[u]-1)) printf(",");
+      hm_printf(CHECK_OUT, "%d",c->comp[u][v]);
+      if((c->n>9)&&(v<c->tcomp[u]-1)) hm_printf(CHECK_OUT, ",");
     }
-    printf("]\t%s%d",(v<5)?"\t":"",u);
-    if(u>c->path[u]) printf("%c \t:",T3[1]); else{
-      printf("%c",T3[0]);
-      if(u>c->paire[u]) printf("%c\t:",T3[1]); else{
-        printf("%c%c\t:",T3[0],T3[2]);
+    hm_printf(CHECK_OUT, "]\t%s%d",(v<5)?"\t":"",u);
+    if(u>c->path[u]) hm_printf(CHECK_OUT, "%c \t:",T3[1]); else{
+      hm_printf(CHECK_OUT, "%c",T3[0]);
+      if(u>c->paire[u]) hm_printf(CHECK_OUT, "%c\t:",T3[1]); else{
+        hm_printf(CHECK_OUT, "%c%c\t:",T3[0],T3[2]);
       }
     }
     for(i=0,d=min(c->G->d[u],FORMAT.width);i<d;++i){
       v=c->G->L[u][i];
       t=(v>>PS1_LCONF);
-      printf(" %d%c",v&PS1_CONFMASK,T1[t]);
+      hm_printf(CHECK_OUT, " %d%c",v&PS1_CONFMASK,T1[t]);
     }
-    if(c->G->d[u]>FORMAT.width) printf("...");
-    printf("\n");
+    if(c->G->d[u]>FORMAT.width) hm_printf(CHECK_OUT, "...");
+    hm_printf(CHECK_OUT, "\n");
   }
-  printf("#nodes in conflict graph: %d\n",c->G->n);
-  printf("#heavy indep. components: %d\n",c->nbzi);
-  printf("#unspecified values: %d\n",c->nbi);
+  hm_printf(CHECK_OUT, "#nodes in conflict graph: %d\n",c->G->n);
+  hm_printf(CHECK_OUT, "#heavy indep. components: %d\n",c->nbzi);
+  hm_printf(CHECK_OUT, "#unspecified values: %d\n",c->nbi);
   if(c->outmem){
-    printf("!!! Out of Memory !!!\n");
+    hm_printf(CHECK_OUT, "!!! Out of Memory !!!\n");
     if(c->ncmax>=PS1_NCMAX)
-      printf("#nodes in conflict graph exceeded (%d)\n",PS1_CONFMAX);
+      hm_printf(CHECK_OUT, "#nodes in conflict graph exceeded (%d)\n",PS1_CONFMAX);
     else
-      printf("#maximal components exceeded (%d)\n",PS1_NCMAX);
+      hm_printf(CHECK_OUT, "#maximal components exceeded (%d)\n",PS1_NCMAX);
   }
 }

@@ -68,7 +68,7 @@ void SortGraph(graph * G)
   if (G == NULL) return;
   NALLOC0(int, counts, G->n);
   double * * W = NULL;
-  if (G->W != NULL) ALLOC(W, G->n);
+  if (G->W != NULL) ALLOC0(W, G->n);
   for (int u = 0; u < G->n; ++u) {
     if (W != NULL) StoreWeights(W, counts, G->d[u], G->L[u], G->W[u]);
     if (G->d[u] * lg(G->d[u]) < G->n) { // petit degré : tri rapide

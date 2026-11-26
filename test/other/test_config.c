@@ -42,7 +42,7 @@ int main(void)
   // ChangeMainSeed(0ul);
 
 
-  for (size_t i = 5; i < NB_TESTS; ++i) {
+  for (size_t i = 0; i < NB_TESTS; ++i) {
     command_config const * conf = &TESTS[i];
     #if VERBOSE >= 1
       printf("  TestConfig, testing %zu/%zu “%s”...\n", i, NB_TESTS, conf->names[0]);
