@@ -63,7 +63,7 @@ compilation, to use wxWidgets instead of POSIX (useful on Windows).
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:
 ```
-cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -DUSE_READLINE -O2 `find src lib -name \*.c` -lm
+cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/include -DNDEBUG -O2 `find src lib -name \*.c` -lm
 ```
 
 For the GUI, wxWidgets 3 and wxSVG are required.

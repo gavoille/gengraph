@@ -1,10 +1,8 @@
 #include "common.h"
 
-#include <stdarg.h>
+#include <clihe.h>
 
 #include <unistd.h>
-
-#include <clihe.h>
 
 
 void Error(int errorCode, ...)
@@ -157,7 +155,8 @@ void Error(int errorCode, ...)
     [GGERR_CANNOT_FORK_PROCESS] =
       "impossible de démarrer un autre programme (nécessaire pour ``%s``).",
     [GGERR_CANNOT_LAUNCH_PROGRAM] =
-      "impossible de lancer le programme ``%s`` (causes possibles : introuvable, accès non autorisé, pas d'API de lancement…).",
+      "impossible de lancer le programme ``%s`` "
+        "(causes possibles : pas d'API de lancement, fichier introuvable, accès non autorisé…).",
     [GGERR_PROCESS_RETURN_CODE] =
       "processus enfant ``%s`` terminé avec le code d'erreur %d.",
 
