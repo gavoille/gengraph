@@ -50,19 +50,24 @@ static DelimsStack delimsStack = {};
 void Clihe_updateWinSize(int fd)
 {
    char const * nbColsStr = getenv("COLUMNS"), * nbRowsStr = getenv("LINES");
-   if (nbColsStr == NULL || nbRowsStr == NULL ||
-         (Clihe_winSize.cols = atoi(nbColsStr)) <= 0 || (Clihe_winSize.rows = atoi(nbRowsStr)) <= 0) {
-      #ifdef _POSIX_VERSION
+   if (nbColsStr != NULL) {
+      Clihe_winSize.cols = atoi(nbColsStr);
+   }
+   if (nbRowsStr != NULL) {
+      Clihe_winSize.rows = atoi(nbRowsStr);
+   }
+   #ifdef _POSIX_VERSION
+      if (nbColsStr == NULL || nbRowsStr == NULL || Clihe_winSize.cols <= 0 || Clihe_winSize.rows <= 0) {
          struct winsize winSize;
          ioctl(fd, TIOCGWINSZ, &winSize);
          Clihe_winSize = (Clihe_WinSize){ winSize.ws_row, winSize.ws_col };
-      #endif
-      if (Clihe_winSize.cols <= 0) {
-         Clihe_winSize.cols = 120;
       }
-      if (Clihe_winSize.rows <= 0) {
-         Clihe_winSize.rows = 40;
-      }
+   #endif
+   if (Clihe_winSize.cols <= 0) {
+      Clihe_winSize.cols = 120;
+   }
+   if (Clihe_winSize.rows <= 0) {
+      Clihe_winSize.rows = 40;
    }
 }
 

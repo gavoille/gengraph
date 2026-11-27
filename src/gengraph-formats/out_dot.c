@@ -65,8 +65,8 @@ static void * TransferInToOut(void * arg)
 */
 {
   transfer_streams_t * streams = arg;
-  char buf[512];
   while (!hm_eof(streams->in)) {
+    char buf[512];
     size_t nbRead = hm_read(streams->in, buf, sizeof(buf));
     hm_write(streams->out, buf, nbRead);
   }
@@ -87,12 +87,14 @@ static HM_OStream * PipeDot(HM_OStream * stream)
   (void)TransferInToOut;
   fflush(stdout);
 
-  char const * const argv[] =
-    { "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL };
+  char const * const argv[] = { "dot", "-T", VIEW.dot.format, "-K", VIEW.dot.filter, NULL };
   (void)argv;
 
   #if defined USE_WX
     pipeProcess = cwxProcess_create(argv, true);
+    if (pipeProcess == NULL) {
+      FatalError(GGERR_CANNOT_LAUNCH_PROGRAM, "dot");
+    }
     cwxMilliSleep(50); // peut aider à récupérer la sortie de dot sous Windows
     NALLOCO(transfer_streams_t, streams, { .in = cwxProcess_getInputStream(pipeProcess), .out = stream });
     transferThread = cwxThread_create(&TransferInToOut, streams);

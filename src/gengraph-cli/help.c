@@ -119,8 +119,9 @@ static HM_OStream * _GetOutputToLess(int nbOpenFiles, HM_IStream * openFiles[nbO
 */
 {
   (void)nbOpenFiles; (void)openFiles;
+  Clihe_updateWinSize(STDOUT_FILENO);
+
   #ifdef _POSIX_VERSION
-    Clihe_updateWinSize(STDOUT_FILENO);
     lessPid = getpid();
     int pipeFd[2];
     pipe(pipeFd);
@@ -147,11 +148,15 @@ static HM_OStream * _GetOutputToLess(int nbOpenFiles, HM_IStream * openFiles[nbO
       return hm_use_o_file(fdopen(pipeFd[1], "wb"));
     }
   #endif
+
   return hm_use_o_file(stdout);
 }
 #define GetOutputToLess(...) _GetOutputToLess(lit_array_len(HM_IStream *, __VA_ARGS__), (HM_IStream *[])__VA_ARGS__)
 
 static void WaitLessTermination(HM_OStream * lessStream)
+/*
+  Attend la fin du processus exécutant less pour reprendre le programme.
+*/
 {
   hm_o_close(lessStream);
   #ifdef _POSIX_VERSION
