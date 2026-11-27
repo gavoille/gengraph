@@ -444,7 +444,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   int *Z,*F;
 
   hm_printf(CHECK_OUT, "\nCLUSTER\n");
-  Bar(CHECK_OUT);
+  Bar();
 
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
@@ -559,7 +559,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   F=FreqMinMax(&k,H,n,"the hash");
   DEBUG_RS(PRINTT(H,n);PRINTT(F,k););
   hm_printf(CHECK_OUT, "- time to compute stats and hash: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   /************************/
   /* calcule les tables B */
@@ -950,7 +950,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
     if(W[u]) QSORT(W[u]->node,W[u]->n,fcmp_int);
   }
   hm_printf(CHECK_OUT, "- time to sort tables B,R,S,W: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   // calcule de la taille Z[u] des tables de chaque sommet u
   ALLOCZ(Z,n,1); // taille=1 au moins pour chaque sommet u
@@ -970,7 +970,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
-  Bar(CHECK_OUT);
+  Bar();
 
   // assemble les tables en une seule pour le retour
   NALLOC(rs_cluster_tables,RT,1);
@@ -1147,7 +1147,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
   int u,v,w,i,j,t,c,nc,nl;
 
   hm_printf(CHECK_OUT, "\n%s\n",agmnt? "AGMNT" : "DCR");
-  Bar(CHECK_OUT);
+  Bar();
 
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
@@ -1199,7 +1199,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
   hm_printf(CHECK_OUT, "- real number of hashs: %d\n",u);
   hm_printf(CHECK_OUT, "- number of landmarks: %d\n",nl);
   hm_printf(CHECK_OUT, "- time to compute hash, color & stats: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   /*********************************************/
   /* calcule S, la liste des bfs des landmarks */
@@ -1353,7 +1353,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
   // NB: B[u]->n>0, car u est toujours dans B[u]
   for(u=0;u<n;u++) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   hm_printf(CHECK_OUT, "- time to sort tables B: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
 
   /*****************************/
@@ -1584,7 +1584,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
     free(UC);
     FREE2(I,n);
     hm_printf(CHECK_OUT, "- time to compute best routes via landmark or contigue-ball: %s\n",TopChrono(1));
-    Bar(CHECK_OUT);
+    Bar();
   }// fin du "if(agmnt){ ..."
 
   DEBUG_RS(
@@ -1675,7 +1675,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
   hm_printf(CHECK_OUT, "- theoretical average: 2√(n*ln(n*ln(n))) = %d\n",(int)(2*sqrt(n*log(n*log(n)))));
-  Bar(CHECK_OUT);
+  Bar();
 
   // assemble les tables en une seule pour le retour
   NALLOC(rs_dcr_tables,RT,1);
@@ -1931,7 +1931,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
 */
 {
   hm_printf(CHECK_OUT, "\nTZ RPLG\n");
-  Bar(CHECK_OUT);
+  Bar();
 
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
@@ -2051,7 +2051,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   // tri des tables B
   for(u=0;u<n;u++) if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   hm_printf(CHECK_OUT, "- time to sort tables B: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   // taille totale des tables
   NALLOCZ(int,Z,n,1); // taille=1 au moins pour chaque sommet u
@@ -2067,7 +2067,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
-  Bar(CHECK_OUT);
+  Bar();
 
   // assemble les tables en une seule pour le retour
   NALLOC(rs_tzrplg_tables,RT,1);
@@ -2172,7 +2172,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   int u,v,center,x,y,d,i;
 
   hm_printf(CHECK_OUT, "\nBRADY-COWEN\n");
-  Bar(CHECK_OUT);
+  Bar();
 
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
@@ -2304,7 +2304,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   hm_printf(CHECK_OUT, "- #components of T\\C: %d\n",nc);
   hm_printf(CHECK_OUT, "- #components of H: %d\n",x);
   hm_printf(CHECK_OUT, "- time to construct the bfs forest for H: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   // taille totale des tables
   NALLOC(int,Z,n); // Z[u]=taille de la table de u, doit être au moins 1
@@ -2316,7 +2316,7 @@ rs_bc_tables *rs_bc(graph* G, int k)
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
-  Bar(CHECK_OUT);
+  Bar();
 
   /* transforme H en véritable forêt couvrante (les champs ->P et ->D
      des sommets du coeur n'étant pas forcément cohérent), puis
@@ -2410,7 +2410,7 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
 */
 {
   hm_printf(CHECK_OUT, "\nHDLBR\n");
-  Bar(CHECK_OUT);
+  Bar();
 
   TopChrono(1); // reset du chrono tmp
   TopChrono(2); // reset du chrono total
@@ -2430,7 +2430,7 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
   // Trie le coeur par identifiants (utile pour setSearch lors du routage)
   QSORT(Core,k,fcmp_int);
   hm_printf(CHECK_OUT, "- time to construct the Core: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   free(D);
 
@@ -2541,7 +2541,7 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
   for(u=0;u<n;u++)
     if(B[u]) QSORT2(B[u]->node,B[u]->dist,B[u]->n,fcmp_int);
   hm_printf(CHECK_OUT, "- time to sort tables B: %s\n",TopChrono(1));
-  Bar(CHECK_OUT);
+  Bar();
 
   // taille totale des tables
   NALLOCZ(int,Z,n,1); // taille=1 au moins pour chaque sommet u
@@ -2564,7 +2564,7 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
   // affiche la distribution des tailles de table
   PrintDistribution(Z,n,10,"routing table size");
   free(Z); // ne sert plus à rien
-  Bar(CHECK_OUT);
+  Bar();
 
   // assemble les tables en une seule pour le retour
   NALLOC(rs_hdlbr_tables,RT,1);
@@ -2786,7 +2786,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   TopChrono(1);
   char const * oldLocale=setlocale(LC_NUMERIC, "");
   hm_printf(CHECK_OUT, "\nROUTING TEST\n");
-  Bar(CHECK_OUT);
+  Bar();
 
   // vérification de la table T
   if(length(scenario,-1,0,T)) return 1;
@@ -2952,7 +2952,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   }
   // NB: ici p>0
 
-  Bar(CHECK_OUT);
+  Bar();
   hm_printf(CHECK_OUT, "- route length distribution:\n");
 
   // calcule F[i]=nombre de routages de longueur i
@@ -2976,7 +2976,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   hm_printf(CHECK_OUT, "- maximum route length: %d\n",lmax);
   free(F);
 
-  Bar(CHECK_OUT);
+  Bar();
   hm_printf(CHECK_OUT, "- distance distribution:\n");
   ALLOC0(F,dmax+1); // F[k]=nombre de distances de longueur k
   for(k=0;k<=dmax;k++)
@@ -2998,7 +2998,7 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   hm_printf(CHECK_OUT, "- maximum distance: %d\n",dmax);
   free(F);
 
-  Bar(CHECK_OUT);
+  Bar();
   hm_printf(CHECK_OUT, "- stretch distribution:\n");
 
   // t=borne sup sur le nombre de stretch différents
@@ -3064,12 +3064,12 @@ int routing_test(routing_scenario scenario, graph* G, void* T, rt_length* length
   hm_printf(CHECK_OUT, "- maximum stretch: %.02lf (%d/%d)\n",1.0+(double)u/(double)v,u+v,v);
 
   if(err){
-    Bar(CHECK_OUT);
+    Bar();
     hm_printf(CHECK_OUT, "- Warning! there were %'ld failed routings\n",err);
   }
 
  fin_routing_test:
-  Bar(CHECK_OUT);
+  Bar();
   free(M);
   FREE2(stat,dmax+1);
   setlocale(LC_NUMERIC, oldLocale);

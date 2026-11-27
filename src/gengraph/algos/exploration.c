@@ -447,10 +447,10 @@ int * DFSRoots(param_dfs * X, int n)
 {
   NALLOCZ(int, R, X->nc, -1);
   for (int u = 0; u < n; ++u) {
-    if (X->P[u] < 0) {
-      int c = X->C[u];
+    int c = X->C[u];
+    if (c >= 0 && X->P[u] < 0) {
       if (R[c] < 0 || X->d[u] < X->d[R[c]]) {
-        R[X->C[u]] = u;
+        R[c] = u;
       }
     }
   }

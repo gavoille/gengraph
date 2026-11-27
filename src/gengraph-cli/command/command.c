@@ -780,8 +780,6 @@ static void CommandParamConditionalCL(command_data * C, command_param param)
   la présence d'un mot clef (CP_COND_KEYWORD).
 */
 {
-  int nbCP = param.cond.nbElseCP;
-  command_param * cp = param.cond.elseCP;
   bool condIsSat = false;
   switch (param.cond.type) {
   case CPARAM_COND_KEYWORD:
@@ -796,9 +794,14 @@ static void CommandParamConditionalCL(command_data * C, command_param param)
     free_intsel(sel);
   } break;
   }
+  int nbCP;
+  command_param * cp;
   if (condIsSat) {
     nbCP = param.cond.nbIfCP;
     cp = param.cond.ifCP;
+  } else {
+    nbCP = param.cond.nbElseCP;
+    cp = param.cond.elseCP;
   }
   for (int i = 0; i < nbCP; ++i) {
     command_param param = cp[i];
@@ -812,11 +815,28 @@ static void CommandParamConditionalAG(command_data * C, command_param param)
   la présence d'un mot clef (CP_COND_KEYWORD).
 */
 {
-  int nbCP = param.cond.nbElseCP;
-  command_param * cp = param.cond.elseCP;
-  if (RANDbit() == 1) {
+  bool condIsSat = false;
+  switch (param.cond.type) {
+  case CPARAM_COND_KEYWORD:
+    condIsSat = RANDbit() == 1;
+    break;
+  case CPARAM_COND_INT_VALUE:
+    condIsSat = C->param.i.data[param.cond.index] == param.cond.value;
+    break;
+  case CPARAM_COND_INT_SEL: {
+    intsel_t * sel = new_intsel(param.cond.kwOrSel);
+    condIsSat = IntSelMatch(sel, C->param.i.data[param.cond.index]);
+    free_intsel(sel);
+  } break;
+  }
+  int nbCP;
+  command_param * cp;
+  if (condIsSat) {
     nbCP = param.cond.nbIfCP;
     cp = param.cond.ifCP;
+  } else {
+    nbCP = param.cond.nbElseCP;
+    cp = param.cond.elseCP;
   }
   for (int i = 0; i < nbCP; ++i) {
     command_param param = cp[i];

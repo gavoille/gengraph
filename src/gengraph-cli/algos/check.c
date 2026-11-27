@@ -42,7 +42,7 @@ static void RS_Start(char const * name, char const * type, graph * G, query cons
 */
 {
   hm_printf(CHECK_OUT, "\nROUTING SCHEME\n");
-  Bar(CHECK_OUT);
+  Bar();
   hm_printf(CHECK_OUT, "- name: %s\n",name);
   hm_printf(CHECK_OUT, "- type: %s\n",type);
   hm_printf(CHECK_OUT, "- command: "); PrintInvocationCmd(CHECK_OUT); hm_printf(CHECK_OUT, "\n");
@@ -550,7 +550,7 @@ void Check(void)
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.rscen.variant!=0) hm_printf(CHECK_OUT, "- variant: %d\n",CHECK.rscen.variant);
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_cluster_tables *RT=rs_cluster(CHECK.rscen,Q->G,k); // construit
@@ -571,7 +571,7 @@ void Check(void)
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
     if(CHECK.rscen.variant!=0) hm_printf(CHECK_OUT, "- variant: %d\n",CHECK.rscen.variant);
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(CHECK.rscen,Q->G,k);
@@ -592,7 +592,7 @@ void Check(void)
       fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_dcr_tables *RT=rs_dcr(CHECK.rscen,Q->G,k);
@@ -611,7 +611,7 @@ void Check(void)
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "v t", valsStr.s); // valeurs impossibles
     }
     hm_printf(CHECK_OUT, "- parameter: %g\n",t);
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_tzrplg_tables *RT=rs_tzrplg(CHECK.rscen,Q->G,t);
@@ -629,7 +629,7 @@ void Check(void)
       fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_bc_tables *RT=rs_bc(Q->G,k); // construit
@@ -649,7 +649,7 @@ void Check(void)
       fixed_str kStr; sprintf(kStr.s, "%d", k);
       FatalErrorSeeHelp(GGERR_INVALID_VALUE_SEE_HELP, "k", kStr.s);
     }
-    Bar(CHECK_OUT);
+    Bar();
 
     // construit, teste, puis libère les tables
     rs_hdlbr_tables *RT=rs_hdlbr(CHECK.rscen,Q->G,k);

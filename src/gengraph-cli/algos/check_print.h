@@ -5,6 +5,9 @@
 #include "../util.h"
 
 
+extern HM_OStream * CHECK_OUT; // flux d'écriture
+
+
 #define PLURAL(n) ((n) >= 2 ? "s" : "")
 
 /*
@@ -27,6 +30,17 @@
     }                                        \
     hm_printf(out, " ]\n");                  \
   } while (false)
+
+
+inline void Ruling(char const * s, int n)
+{
+  for (int i = 0; i < n; ++i) {
+    hm_printf(CHECK_OUT, "%s", s);
+  }
+}
+
+inline void Bar(void) // barre de séparation
+{ Ruling("―", 80); hm_printf(CHECK_OUT, "\n"); }
 
 
 void PrintMorphism(char const * s, int const *P, int n);
@@ -54,7 +68,7 @@ int *FreqMinMax(int *k2, int const T[], int n, char const * str);
 
 
 #define LEN_DISTRIB 60 // longueur max pour l'affichage des distributions
-#define DISTRIB_RULING(x) Ruling(CHECK_OUT,"▪",min((int)(LEN_DISTRIB*x),(int)LEN_DISTRIB-5))
+#define DISTRIB_RULING(x) Ruling("▪",min((int)(LEN_DISTRIB*x),LEN_DISTRIB-5))
 
 void PrintDistribution(int const Z[], int n, int r, char const * message);
 
@@ -62,9 +76,6 @@ void PrintDistribution(int const Z[], int n, int r, char const * message);
 typedef struct conflict conflict;
 
 void PrintConflict(conflict const* c);
-
-
-extern HM_OStream * CHECK_OUT; // flux d'écriture
 
 
 #endif

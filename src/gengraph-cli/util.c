@@ -196,11 +196,6 @@ char const * TopChrono(int i)
 }
 
 
-extern inline void Ruling(HM_OStream * out, char const * s, int n);
-
-extern inline void Bar(HM_OStream * out);
-
-
 void InitMainSeed(void)
 /* Initialise le générateur d'aléatoire principal et sa graine. */
 {

@@ -8,6 +8,10 @@
 HM_OStream * CHECK_OUT = NULL;
 
 
+extern inline void Ruling(char const * s, int n);
+extern inline void Bar(void);
+
+
 void PrintMorphism(char const * s, int const * P, int n)
 /*
   Affiche le tableau P de n éléments sous la forme :

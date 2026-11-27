@@ -13,17 +13,6 @@ int OpenPathWithSystem(char const * dflEnvName, char const * path);
 char const * TopChrono(int i);
 
 
-inline void Ruling(HM_OStream * out, char const * s, int n)
-{
-  for (int i = 0; i < n; ++i) {
-    hm_printf(out, "%s", s);
-  }
-}
-
-inline void Bar(HM_OStream * out) // barre de séparation
-{ Ruling(out, "―", 80); hm_printf(out, "\n"); }
-
-
 void InitMainSeed(void);
 
 void InitQueryRNGs(query * Q);

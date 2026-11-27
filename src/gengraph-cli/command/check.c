@@ -19,15 +19,38 @@ static int RSModifyToSCUV(int nb)
   return SC_UV;
 }
 
+static bool RSKChecker(int * val, void * data, command_data * C)
+{
+  (void)data;
+  int cMode = C->param.i.data[6];
+  return cMode == CHECK_RS_BC ? *val >= 0 :
+    *val > 0 || *val == -1 || (cMode != CHECK_RS_HDLBR && *val == -2);
+}
+
+static int RSKGenerator(void * data, command_data * C)
+{
+  (void)data;
+  int cMode = C->param.i.data[6];
+  int k = randomu(cMode == CHECK_RS_BC || cMode == CHECK_RS_HDLBR ? 6 : 7);
+  if (cMode != CHECK_RS_BC) {
+    if (cMode != CHECK_RS_HDLBR) {
+      --k;
+    }
+    if (k <= 0) {
+      --k;
+    }
+  }
+  return k;
+}
+
 static bool RSVariantChecker(int * val, void * data, command_data * C)
 {
   (void)data;
   int cMode = C->param.i.data[6];
   return *val >= 0 &&
-    (cMode != CHECK_RS_CLUSTER || *val <= 15) &&
-    ((cMode != CHECK_RS_DCR && cMode != CHECK_RS_AGMNT) || *val <= 1) &&
-    (cMode != CHECK_RS_TZRPLG && *val <= 2) &&
-    ((cMode != CHECK_RS_HDLBR && cMode != CHECK_RS_BC) || *val != 0);
+    (cMode == CHECK_RS_CLUSTER ? *val <= 15 :
+      cMode == CHECK_RS_DCR || cMode == CHECK_RS_AGMNT ? *val <= 1 :
+      cMode == CHECK_RS_TZRPLG ? *val <= 2 : *val == 0);
 }
 
 static int RSVariantGenerator(void * data, command_data * C)
@@ -150,8 +173,9 @@ command_config const CHECKS[] = {
       (
         CP_VARIANT("mem", "nomem"),
         CP_MANDATORY_VARIANT("s",
-          [SC_NONE] = "none", [SC_ALL] = "all", [SC_NPAIRS] = "npairs", [SC_EDGES] = "edges",
-          [SC_ONE] = "one", [SC_UNTIL] = "until", [SC_PAIR] = "pair",
+          [SC_NONE] = "none", [SC_ALL] = "all", [SC_ONE] = "one",
+          [SC_NPAIRS] = "npairs", [SC_PAIR] = "pair", [SC_EDGES] = "edges",
+          [SC_UNTIL] = "until",
         ),
         CP_COND_INT_VALUE(
           2,
@@ -197,10 +221,10 @@ command_config const CHECKS[] = {
       CHECK_RS_TZRPLG,
       (
         CP_CONST_INTS(0),
-        CP_FLOAT("t", CC_FLOAT_BOUNDS_GEN(1.6, 5.)),
+        CP_FLOAT("t", CC_FLOAT_BOUNDS_GEN(2., 5.)),
       ),
       (
-        CP_INT("k", CC_INT_BOUNDS_GEN(1, 5)),
+        CP_INT("k", .checker = RSKChecker, .generator = RSKGenerator),
         CP_CONST_FLOATS(0.),
       )
     ),
