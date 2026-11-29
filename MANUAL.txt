@@ -2933,8 +2933,7 @@ OPTIONS
               gengraph ''gabriel'' 30 **-caption "Exemple 2"** -visu
               gengraph ''gabriel'' 30 **-caption "graph with seed=%SEED%"** -visu
 
-         Pour ne plus avoir de légende, fournir un titre vide ou ne
-         contenant que des espaces.
+         Pour ne plus avoir de légende, fournir un titre vide.
 
 ....  ``-label [depth <d>] <b>``
 
@@ -3445,11 +3444,15 @@ OPTIONS
          Lance un shell GenGraph interactif. Il peut être interrompu
          avec la commande [[``{stop}``]]. Il permet de rentrer des
          commandes et de les exécuter à chaque fin de ligne, avant la
-         saisie des commandes suivantes. Il est possible d'échapper les
-         espaces avec ``\\`` pour éviter qu'ils soient traités comme des
-         séparateurs de mots. Les fins de ligne peuvent également être
-         échappées avec ``\\``. L'historique du shell est sauvegardé
-         dans le fichier ``~/.gengraph_history`` après chaque entrée.
+         saisie des commandes suivantes. L'historique du shell est
+         sauvegardé dans le fichier ``~/.gengraph_history`` après chaque
+         entrée.
+
+         Il y a deux moyens d'échapper les espaces (y compris les fins
+         de ligne) : en les précédant de ``\\``, ou en les mettant entre
+         guillemets doubles ``" "``. La barre oblique inversée peut elle
+         aussi être échappée par elle-même, sauf entre guillemets où
+         ``\\`` n'a pas de sens particulier.
 
          Malheureusement, le programme sera toujours arrêté par la
          moindre erreur fatale ou un signal d'interruption.

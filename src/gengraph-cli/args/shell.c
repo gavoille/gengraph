@@ -148,7 +148,9 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
     dynarr_push(&args, StrDup(ARGS.argv[0]));
   }
   DynArr(char) arg = {};
-  bool backslash = false; // à true si on vient de lire un \ d'échappement
+  bool backslash = false, // à true si on vient de lire un \ d'échappement
+    inQuotes = false,
+    quotesTraversed = false;
 
   while (true) {
     bool prevBackslash = backslash;
@@ -157,16 +159,18 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
     char crt;
     hm_read(script, &crt, sizeof(crt));
 
-    if ((hm_eof(script) || isspace((unsigned char)crt)) && !prevBackslash) {
-      if (arg.len > 0) {
+    if ((hm_eof(script) || isspace((unsigned char)crt)) && !prevBackslash && !inQuotes) {
+      if (arg.len > 0 || quotesTraversed) {
         dynarr_push(&arg, '\0');
         dynarr_push(&args, arg.data);
         arg = (DynArr(char)){};
+        quotesTraversed = false;
       }
 
-    } else if (prevBackslash && (hm_eof(script) || crt == '\n')) {
-      if (arg.len > 0 && !hm_eof(script)) {
+    } else if ((prevBackslash || inQuotes) && (hm_eof(script) || crt == '\n')) {
+      if ((arg.len > 0 || quotesTraversed) && !hm_eof(script)) {
         dynarr_push(&arg, crt);
+        quotesTraversed = false;
       }
       #ifdef USE_READLINE
         if (isShell && hm_eof(script)) {
@@ -188,14 +192,18 @@ static Slice(string) GetScriptWords(HM_IStream * script, bool isShell)
         hm_read(script, &crt, sizeof(crt));
       } while (!hm_eof(script) && crt != '\n');
 
-    } else if (!prevBackslash && crt == '\\') {
+    } else if (!prevBackslash && crt == '"') {
+      inQuotes = !inQuotes;
+      quotesTraversed = true;
+
+    } else if (!prevBackslash && !inQuotes && crt == '\\') {
       backslash = true;
 
     } else {
       dynarr_push(&arg, crt);
     }
 
-    if (hm_eof(script) || (isShell && crt == '\n' && !prevBackslash)) {
+    if (hm_eof(script) || (isShell && crt == '\n' && !prevBackslash && !inQuotes)) {
       break;
     }
   }

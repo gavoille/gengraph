@@ -484,6 +484,7 @@ CFUNC HM_OStream * hm_open_o_string(void);
 CFUNC HM_OStream * hm_open_o_file(char const * path, bool text_mode, bool append);
 CFUNC HM_OStream * hm_use_o_file(FILE * file);
 CFUNC void hm_o_close(HM_OStream * os);
+CFUNC char * hm_o_close_string(HM_OStream * os);
 CFUNC char * hm_get_o_string(HM_OStream * os);
 CFUNC FILE * hm_get_o_file(HM_OStream * os);
 CFUNC int hm_printf(HM_OStream * os, char const * format, ...);

@@ -47,7 +47,7 @@ bool ParseOutputSettingsOptions(void)
   } else if (ARG_EQ("-caption")) {
     char const * caption = NextArg("titre");
     free(SETT.caption);
-    if (caption[strspn(caption, " \t")] == '\0') {
+    if (caption[0] == '\0') {
       SETT.caption = NULL;
     } else {
       SETT.caption = StrDup(caption);

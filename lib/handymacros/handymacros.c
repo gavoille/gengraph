@@ -480,6 +480,14 @@ void hm_o_close(HM_OStream * os)
    hm_free(os);
 }
 
+char * hm_o_close_string(HM_OStream * os)
+{
+   OSStringData * str = os->stream;
+   char * result = str->data.data;
+   hm_free(str);
+   return result;
+}
+
 char * hm_get_o_string(HM_OStream * os)
 {
    OSStringData * str = os->stream;

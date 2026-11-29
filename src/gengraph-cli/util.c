@@ -16,10 +16,10 @@ void PrintInvocationCmd(HM_OStream * stream)
   Les paramètres contenant des espaces sont mis entre apostrophes.
 */
 {
-  hm_printf(stream, strchr(ARGS.argv[0], ' ') != NULL ? "'%s'" : "%s", ARGS.argv[0]);
+  hm_printf(stream, strchr(ARGS.argv[0], ' ') != NULL ? "\"%s\"" : "%s", ARGS.argv[0]);
   for (int argNum = 1; argNum < ARGS.argc; ++argNum) {
     char const * arg = ARGS.argv[argNum];
-    hm_printf(stream, strchr(arg, ' ') != NULL ? " '%s'" : " %s", arg);
+    hm_printf(stream, strchr(arg, ' ') != NULL || arg[0] == '\0' ? " \"%s\"" : " %s", arg);
   }
 }
 
