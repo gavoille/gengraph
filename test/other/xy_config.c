@@ -41,14 +41,26 @@ int main(void)
       nbPost = randomu(4);
     for (int j = 0; j < nbPre; ++j) {
       command_config const * preConf = &XY_PRE[randomu(NB_XY_PRE)];
+      #if VERBOSE >= 1
+        printf("    pre: %s\n", preConf->names[0]);
+      #endif
       C = CommandParamsAutoGen(*preConf);
       CommandData2XY(&C, &xyCmd);
+      #if VERBOSE >= 2
+        PrintCommandData(&C, 6);
+      #endif
       dynarr_push(&Q->xy->xyPre, xyCmd);
     }
     for (int j = 0; j < nbPost; ++j) {
       command_config const * postConf = &XY_POST[randomu(NB_XY_POST)];
+      #if VERBOSE >= 1
+        printf("    post: %s\n", postConf->names[0]);
+      #endif
       C = CommandParamsAutoGen(*postConf);
       CommandData2XY(&C, &xyCmd);
+      #if VERBOSE >= 2
+        PrintCommandData(&C, 6);
+      #endif
       dynarr_push(&Q->xy->xyPost, xyCmd);
     }
 

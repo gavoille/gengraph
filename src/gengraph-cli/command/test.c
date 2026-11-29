@@ -346,7 +346,7 @@ static void ParseTestArgsRec(int begin, int end, void * data)
       } else if (!HasClosedGroupAtEnd()) {
         FatalError(GGERR_REQUIRES_CLOSED_GROUP, ARGS.cur, ARGS.argi);
       }
-      command_config const * testConf = (command_config const *[]){ &TESTS[TCONF_AND], &TESTS[TCONF_OR] }[ARGS.caseI];
+      command_config const * testConf = ARGS.caseI == 0 ? &TESTS[TCONF_AND] : &TESTS[TCONF_OR];
       int grp = QSTACK.grpCur - 1,
         begin = ARGS.blockOpen[ARGS.nbBlockOpen - 1] + 1,
         end = ARGS.argi;
