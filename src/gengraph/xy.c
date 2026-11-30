@@ -1055,8 +1055,10 @@ void UserXY(query * Q)
     free_query_xy_command(&Q->xy->xyMain);
     Q->xy->xyMain = (query_xy_command){};
   }
+
   ALLOC0(Q->xy->pos, Q->n);
   Q->xy->xyMain.type = XY_USER;
+
   for_slice_ref (query_xy_command, xyCmd, Q->xy->xyPre) {
     XY_PRE_CMD_FUNCS[xyCmd->type](Q, xyCmd); // à faire avant la génération des points
   }

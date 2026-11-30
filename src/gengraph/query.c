@@ -111,7 +111,7 @@ void QueryInit(query * Q)
     QueryCall(Q, INIT);
     Q->initialized = true;
 
-    if (Q->xy != NULL && Q->xy->pos == NULL) {
+    if (Q->xy != NULL) {
       InitXY(Q); // utile même pour les algorithmes (-check bellman)
     }
   }

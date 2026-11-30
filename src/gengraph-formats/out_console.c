@@ -71,7 +71,7 @@ void OutConsole(HM_OStream * stream, query * Q)
   int const nbCols = FORMAT.consoleWidth,
     nbRows = FORMAT.consoleHeight;
 
-  int vCounts[nbCols ][nbRows];
+  int vCounts[nbCols][nbRows];
   all_zero(vCounts);
   for_size (point, pos, Q->xy->pos, Q->n) {
     int vX = round((pos.x - Q->xy->bbox.xMin) * (nbCols - 1) / boxW),
