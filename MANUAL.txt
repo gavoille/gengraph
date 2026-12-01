@@ -246,9 +246,9 @@ DESCRIPTION
         résultat avec ``[[-sort-inv]] [[p|stack]] [[{]] -output -
         [[-print]] \'' [[}while]] [[t|true]] .``.
 
-      Ex : gengraph -format dot-svg ''caterpillar'' 50 -output caterpillar.svg \
+      Ex : gengraph [[-format dot]]-svg ''caterpillar'' 50 -output caterpillar.svg \
              [[-label]] 2 ''path'' 30 ''-op permute'' -output path.svg \
-             -format standard ''stable'' 100
+             [[-format standard]] ''stable'' 100
 
       Voici comment interpréter cette commande d'exemple.
 
@@ -328,7 +328,7 @@ DESCRIPTION
       - GenGraph peut s'appuyer sur wxWidgets pour lancer des programmes
         externes (voir dans le lisez-moi comment l'utiliser).
 
-      Le rendu avec ``[[-format]] dot-<type>`` fait appel au programme
+      Le rendu avec ``[[-format dot]]-<type>`` fait appel au programme
       ``dot`` de Graphviz ([[[https://graphviz.org/]]]), qui doit donc
       être installé pour que cette fonction soit mise en œuvre.
 
@@ -582,9 +582,9 @@ OPTIONS
 
          Les positions sont utilisées par certains graphes pour
          déterminer leurs arêtes, et également pour le rendu dans les
-         formats graphiques : DOT et ses dérivés, HTML, TikZ, GML et
-         GraphML (voir [[``-format``]]). Ce rendu peut être contrôlé
-         avec [[``-view pos``]] et [[``-view scale``]].
+         formats graphiques : DOT et ses dérivés, HTML, TikZ, GML,
+         GraphML, VRML et console (voir [[``-format``]]). Ce rendu peut
+         être contrôlé avec [[``-view pos``]] et [[``-view scale``]].
 
          Depuis GenGraph [[v6.5]], certaines options ``-xy`` ont été
          renommées en [[``-xy-pre``]] et [[``-xy-post``]].
@@ -600,7 +600,7 @@ OPTIONS
             l'entrée standard si fichier est ``-``. Cela permet de
             tester les adjacences d'un graphe géométrique à partir de
             positions prédéterminées. Le format est celui de
-            ``[[-format]] xy``.
+            [[``-format xy``]].
 
             Ex : gengraph ''gabriel'' 10 **-xy load fichier.pos**
 
@@ -845,7 +845,7 @@ OPTIONS
             il faut alors utiliser ``''-op transpose''`` pour que le
             parcours en profondeur fonctionne.
 
-            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format]] tikz
+            Ex : gengraph ''tree'' 50 -dup **-xy tree 25 1** [[-label]] -1 [[-format tikz]]
                  gengraph ''tree-fibo'' 10 ''-op transpose'' -dup **-xy tree 0 0** [[-view scale]] .05,-.1 -label 1 [[-visu]]
 
 ....     ``-xy func <f_x> <f_y>``
@@ -932,7 +932,7 @@ OPTIONS
             apply-f3``]] et [[``-xy-post noise``]].
 
             La troisième dimension peut être visionnée avec le format
-            VRML, voir [[``-format``]].
+            VRML, voir [[``-format vrml``]].
 
             Ex : gengraph ''gabriel'' 30 **-xy-pre dim 3** [[-visu-as]] g.wrl
 
@@ -970,7 +970,7 @@ OPTIONS
             ``double`` en C), soit p<15 en général. Donc p=0 arrondit à
             l'entier le plus proche. Cet opérateur sert aussi à préciser
             le nombre de décimales à afficher pour l'option
-            ``[[-format]] xy`` (par défaut p=6). Par exemple, la
+            [[``-format xy``]] (par défaut p=6). Par exemple, la
             combinaison ``[[-xy-post box]] 100 100 -xy-post round -1``
             permet d'avoir des coordonnées multiples de 10.
 
@@ -1023,7 +1023,7 @@ OPTIONS
             à l'échelle.
 
             Ex : gengraph ''mesh'' 11 11 [[-xy mesh-x]] 11 [[-xy-post round]] 1 [[-xy-post box]] 2 2 \
-                   **-xy-post apply-f "x - 1" "y - 1"** [[-format]] xy
+                   **-xy-post apply-f "x - 1" "y - 1"** [[-format xy]]
 
             Cet exemple place les sommets d'un filet dans une boîte
             englobante [-1, 1] × [-1, 1] en faisant une translation.
@@ -1123,8 +1123,8 @@ OPTIONS
          groupe. Le groupe est consommé. Cela ne fonctionne qu'avec les
          formats texte, c'est-à-dire non visuels.
 
-         Avec le format standard ([[``-format``]]), le ou les graphes
-         pourront être chargés par la suite avec ``''load''`` ou
+         Avec le format standard ([[``-format standard``]]), le ou les
+         graphes pourront être chargés par la suite avec ``''load''`` ou
          ``''load+''``.
 
          Avec la plupart des options [[``-vcolor``]], la requête est
@@ -1143,7 +1143,7 @@ OPTIONS
 
          Enregistre le graphe dans ``fichier`` (comme [[``-output``]])
          et essaie de l'ouvrir. Le format est forcément déterminé par
-         l'extension comme avec ``[[-format]] auto``.
+         l'extension comme avec ``[[-format auto]]``.
 
          La variable d'environnement ``FILE_OPENER`` peut être définie
          pour déterminer le programme auquel fournir le chemin vers le
@@ -2921,7 +2921,7 @@ OPTIONS
          les commentaires.
 
          Pour n'avoir que le préambule, utiliser ``-header`` avec
-         l'option ``[[-format]] none``. Voir aussi [[``-check info``]].
+         l'option [[``-format none``]]. Voir aussi [[``-check info``]].
 
 ....  ``-caption <titre>``
 
@@ -2958,7 +2958,7 @@ OPTIONS
            identique à |``b``|=2.
 
          Ex : gengraph ''petersen'' **-label 1** [[-width]] 1
-              gengraph ''petersen'' **-label 1** [[-format]] dot | grep label
+              gengraph ''petersen'' **-label 1** [[-format dot]] | grep label
               gengraph ''petersen'' **-label 1** [[-dot len]] 2 [[-visu]]
               gengraph ''gabriel'' 30 [[-view]] no pos **-label 1** -visu
               gengraph ''gabriel'' 30 **-label -3** [[-view scale]] 4 [[-xy-post round]] 2 -visu
@@ -2975,94 +2975,131 @@ OPTIONS
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
 ....  ``-format <type>``
-....  -format [auto|standard|default|edges|list|vertex <i>|matrix|smatrix|xy|console <w> <h>|dot|dot-[pdf|ps|fig|svg|jpg|gif|png]|html|vrml|tikz|none] ....
 
-         Spécifie le format de sortie. Les valeurs possibles pour
-         ``type`` sont :
+         Spécifie le format de sortie.
 
-         - ``auto`` (par défaut) : essaie de déterminer le type en
-           fonction de l'extension de nom de fichier ;
-         - ``standard``, ``default`` ou ``edges`` : format standard
-           (voir la section [[LE FORMAT STANDARD]]), c'est en principe
-           le plus compact ;
-         - ``list`` : liste d'adjacence ;
-         - ``vertex <i>`` : liste des voisins du sommet ``i`` ;
-         - ``matrix`` : matrice d'adjacence ;
-         - ``smatrix`` : matrice supérieure, diagonale comprise ;
-         - ``xy`` : positions X,Y d'un graphe géométrique ;
-         - ``console <w> <h>`` : représentation visuelle ASCII à ``w``
-           colonnes et ``h`` lignes d'un graphe géométrique ;
-         - ``dot`` : format de Graphviz, proche du format standard ;
-         - ``dot-<type>`` : format ``type`` obtenu par génération du DOT
-           puis conversion avec le programme ``dot`` de Graphviz ;
-         - ``html`` : document HTML dynamique utilisant vis.js
-           (cf. [[[https://visjs.org/]]]) ;
-         - ``vrml`` : Virtual Reality Modeling Language (requiert un
+....     ``-format auto``
+
+            Valeur par défaut. Essaie de déterminer le type en fonction
+            de l'extension de nom de fichier. Pour la sortie standard ou
+            en l'absence d'extension, le format sera ``standard``. Si
+            une extension est définie (avec par exemple [[``-output``]]
+            ou [[``-visu``]]), le mappage est le suivant (en ignorant la
+            casse) :
+
+            - ``.txt``, ``.edges`` ou ``.gg`` : format standard ;
+            - ``.list``, ``.mat`` ou ``.smat`` : format ``list``,
+            ``matrix`` ou ``smatrix`` ;
+            - ``.xy`` ou ``.pos`` : format ``xy`` ;
+            - ``.dot`` ou ``.gv`` : format ``dot`` ;
+            - ``.htm`` ou ``.html`` : format ``html`` ;
+            - ``.tex`` : format ``tikz`` ;
+            - ``.gml`` : format ``gml`` ;
+            - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
+            - ``.tgf`` : format ``tgf`` ;
+            - ``.wrl`` : format ``vrml`` ;
+            - autre : format ``dot-<type>``.
+
+....     ``-format standard|default|edges``
+
+            Format standard : vour la section [[LE FORMAT STANDARD]].
+            C'est en principe le plus compact.
+
+....     ``-format list``
+
+            Liste d'adjacence.
+
+....     ``-format vertex <i>``
+
+            Liste des voisins du sommet ``i``.
+
+....     ``-format [s]matrix``
+
+            Matrice d'adjacence. Avec ``smatrix`` : matrice supérieure,
+            diagonale comprise. Un ``+`` dans la sortie signifie qu'il y
+            a plus de 9 arêtes parallèles entre deux sommets.
+
+....     ``-format xy``
+
+            Positions X,Y ou X,Y,Z d'un graphe géométrique. Le format
+            est celui qui est lu par [[``-xy load``]].
+
+....     ``-format console <w> <h>``
+
+            Représentation visuelle ASCII à ``w`` colonnes et ``h``
+            lignes d'un graphe géométrique. Ce format risque de ne pas
+            laisser apparaître tous les sommets et arêtes.
+
+....     ``-format dot[-<type>]``
+....     -format dot-[pdf|ps|fig|svg|jpg|gif|png] ....
+
+            Format DOT de Graphviz, proche du format standard. Si un
+            type est spécifié, alors la sortie DOT est convertie dans le
+            format d'image correspondant à l'aide du programme ``dot``
+            de Graphviz.
+
+            DOT est le format graphique que GenGraph privilégie : de
+            nombreuses options ne fonctionnent qu'avec ce format,
+            notamment les options [[``-dot``]].
+
+            Les positions affichées dans le format DOT (``[pos="…"]``)
+            diffèrent d'un facteur proportionnel à √n par rapport aux
+            positions originales du graphe (qui peuvent être affichées
+            par ``-format xy`` ou ``[[-label]] -3``). Ce facteur permet
+            de garder une taille raisonnable pour les sommets car sous
+            DOT les sommets ont une taille fixe minimale.
+
+            Le choix d'un format ``dot-<type>`` conduit GenGraph à faire
+            un tube vers ``dot -T <type> -K <filtre>``. Les valeurs les
+            plus utilisées de ``type`` sont : ``pdf``, ``ps``, ``fig``,
+            ``svg`` (formats vectoriels, fortement recommandés) ; et
+            ``jpg``, ``gif`` et ``png`` (formats matriciels,
+            déconseillés). Utiliser ``dot -T.`` (ou ``man dot``) pour
+            voir tous les formats.
+
+....     ``-format html``
+
+            Document HTML dynamique utilisant vis.js (cf.
+            [[[https://visjs.org/]]]).
+
+            Ce format s'appuie sur le fichier ``vis-network.min.js``. Il
+            est cherché dans le répertoire du document ainsi que dans un
+            dépôt officiel sur Internet. Lorsque les sommets ont des
+            positions, le rendu est fixe et similaire à celui obtenu
+            avec DOT. Sinon, les positions sont générées par la
+            bibliothèque, et l'initialisation du document dans le
+            navigateur peut commencer à devenir longue dès qu'il y a
+            plus d'une centaine de sommets.
+
+....     ``-format vrml``
+
+            Virtual Reality Modeling Language. Ce format requiert un
             graphe géométrique en trois dimensions, voir [[``-xy-pre
-            dim``]]) ;
-         - ``tikz`` : document LaTeX utilisant le paquetage TikZ
-           (requiert un graphe géométrique, voir [[``-xy``]]) ;
-         - ``gml`` : Graph Modelling Language, un format textuel ;
-         - ``graphml`` : document XML au format GraphML ;
-         - ``tgf`` : Trivial Graph Format, un format textuel ;
-         - ``none`` : ne rien afficher, à utiliser en combinaison avec
-           [[``-header``]].
+            dim``]]. Les fichiers ``.wrl`` produits sont  visualisables
+            en 3D avec des outils comme FreeWRL ou Castle Model Viewer.
 
-         Le choix ``auto`` conduit à utiliser le format standard pour la
-         sortie standard et les fichiers sans extension. Si une
-         extension est définie (avec par exemple [[``-output``]] ou
-         [[``-visu``]]), le mappage est le suivant (en ignorant la
-         casse) :
+....     ``-format tikz``
 
-         - ``.txt``, ``.edges`` ou ``.gg`` : format standard ;
-         - ``.list``, ``.mat`` ou ``.smat`` : format ``list``,
-           ``matrix`` ou ``smatrix`` ;
-         - ``.xy`` ou ``.pos`` : format ``xy`` ;
-         - ``.dot`` ou ``.gv`` : format ``dot`` ;
-         - ``.htm`` ou ``.html`` : format ``html`` ;
-         - ``.tex`` : format ``tikz`` ;
-         - ``.gml`` : format ``gml`` ;
-         - ``.graphml`` ou ``.xml`` : format ``graphml`` ;
-         - ``.tgf`` : format ``tgf`` ;
-         - ``.wrl`` : format ``vrml`` ;
-         - autre : format ``dot-<type>``.
+            Document LaTeX utilisant le paquetage TikZ. Ce format
+            requiert un graphe géométrique, voir [[``-xy``]].
 
-         Le format HTML s'appuie sur le fichier ``vis-network.min.js``.
-         Il est cherché dans le répertoire du document ainsi que dans un
-         dépôt officiel sur Internet. Lorsque les sommets ont des
-         positions, le rendu est fixe et similaire à celui obtenu avec
-         DOT. Sinon, les positions sont générées par la bibliothèque, et
-         l'initialisation du document dans le navigateur peut commencer
-         à devenir longue dès qu'il y a plus d'une centaine de sommets.
+....     ``-format gml``
 
-         Le format VRML produit un fichier ``.wrl`` visualisable en 3D
-         avec des outils comme FreeWRL ou Castle Model Viewer.
+            Graph Modelling Language, un format textuel.
 
-         Le format GraphML utilise la norme du logiciel yEd pour les
-         positions de ses sommets.
+....     ``-format graphml``
 
-         À propos du format DOT :
+            Document XML au format GraphML. Ce format utilise la norme
+            du logiciel yEd pour les positions de ses sommets.
 
-         - C'est le format graphique que GenGraph privilégie : de
-           nombreuses options ne fonctionnent qu'avec ce format,
-           notamment les options [[``-dot``]].
-         - Les positions affichées dans le format DOT (``[pos="…"]``)
-           diffèrent d'un facteur proportionnel à √n par rapport aux
-           positions originales du graphe (qui peuvent être affichées
-           par ``-format xy`` ou ``[[-label]] -3``). Ce facteur permet
-           de garder une taille raisonnable pour les sommets car sous
-           DOT les sommets ont une taille fixe minimale.
-         - Le choix d'un format ``dot-<type>`` conduit GenGraph à faire
-           un tube vers ``dot -T <type> -K <filtre>``. Les valeurs les
-           plus utilisées de ``type`` sont : ``pdf``, ``ps``, ``fig``,
-           ``svg`` (formats vectoriels, fortement recommandés) ; et
-           ``jpg``, ``gif`` et ``png`` (formats matriciels,
-           déconseillés). Utiliser ``dot -T.`` (ou ``man dot``) pour
-           voir tous les formats.
+....     ``-format tgf``
 
-         Les formats ``matrix`` et ``smatrix`` ignorent l'option
-         [[``-fast``]]. Un ``+`` dans la sortie signifie qu'il y a plus
-         de 9 arêtes parallèles entre deux sommets.
+            Trivial Graph Format, un format textuel.
+
+....     ``-format none``
+
+            Ne rien afficher. À utiliser en combinaison avec
+            [[``-header``]].
 
 ....  ``-vcolor <mode> [<paramètre>]...``
 
@@ -3166,7 +3203,7 @@ OPTIONS
             correspond à la lettre de la couleur de base (voir
             [[``-vcolor pal``]]).
 
-            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] **-vcolor list** [[-format]] dot
+            Ex1 : gengraph ''gabriel'' 50 [[-vcolor degm]] **-vcolor list** [[-format dot]]
             (génère la palette utilisée pour ce graphe de Gabriel)
 
             Ex2 : gengraph ''prime'' 53 **-vcolor list** -format dot
@@ -5171,8 +5208,8 @@ GRAPHES
          centraux dans une même face en séparant leurs descriptions par
          ``+``.
 
-         Ex1 : gengraph ''cuniv2'' 000 -,03,03 2 [[-view scale]] 1,-1 [[-format]] console 25 5
-         Ex2 : gengraph ''cuniv2'' 01 015+234,012345 3 -view scale .5,-.5 [[-visu]]
+         Ex1 : gengraph ''cycle-univ'' 000 -,03,03 2 [[-view scale]] 1,-1 [[-format console]] 25 5
+         Ex2 : gengraph ''cycle-univ'' 01 015+234,012345 3 -view scale .5,-.5 [[-visu]]
 
    GRAPHES DE BASE ORIENTÉS
 
@@ -6238,7 +6275,7 @@ GRAPHES
          ``a--{b;c;}`` en ``a--b;a--c;``.
 
          Notez que la suite d'options ``''load'' <fichier> -fast
-         [[-format]] dot-<type>`` permet de convertir ``fichier`` au
+         [[-output]] G.<type>`` permet de convertir ``fichier`` au
          format ``type`` souhaité.
 
 ....  ``''load-str'' <description>``

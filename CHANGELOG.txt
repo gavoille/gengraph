@@ -35,7 +35,7 @@ HISTORIQUE
            ``''kpath''``, ``''pw''``, ``''arboricity''``,
            ``''wagner''``, ``''mobius''``, ``''tutte-coexter''``,
            ``''paley''``.
-         - Nouveau format de sortie : ``[[-format]] dot``.
+         - Nouveau format de sortie : [[``-format dot``]].
          - Nouvelles options : [[``-header``]], ``-h``, ``-redirect``,
            ``-dotpdf``.
          - Correction d'un bug dans ``''kout''``, et dans ``''tree''``
@@ -60,10 +60,11 @@ HISTORIQUE
          - Définition plus compacte de ``dodeca`` (non explicite).
          - Utilisation du générateur ``random()`` plutôt que ``rand()``,
            pour garantir une meilleure génération de valeurs aléatoires.
-         - Correction d'un bug dans ``[[-format]] standard`` qui
+         - Correction d'un bug dans [[``-format standard``]] qui
            provoquait une erreur.
          - Correction d'un bug dans kneser pour k=0, n=0 ou k>n/2.
-         - Nouveaux formats : ``-format dot<type>``, ``-format xy``.
+         - Nouveaux formats : ``[[-format dot]]<type>``, [[``-format
+           xy``]].
          - Suppression de ``-dotpdf`` (qui est maintenant : ``-format
            dotpdf``).
          - Labeling pour : ``''gpetersen''``, ``''gpstar''``,
@@ -376,7 +377,7 @@ HISTORIQUE
 
 ....  v4.2, mai 2016 :
          - Nouvelles options : [[``-check routing agmnt``]],
-           ``[[-format]] vertex``, ``[[-check routing]] hash mix``,
+           [[``-format vertex``]], ``[[-check routing]] hash mix``,
            [[``-xy unif``]], [[``-xy polygon``]].
          - Amélioration de l'option [[``-check info``]].
          - Prise en compte de ``-xy ratio`` dans [[``-xy unif``]] et
@@ -389,8 +390,8 @@ HISTORIQUE
 ....  v4.3, juin 2016 :
          - Nouveaux graphes : ``''triplex''``, ``''jaws''``,
            ``''starfish''``.
-         - Suppression d'un bug (Abort trap: 6) pour ``[[-format]]
-           dot<type>``.
+         - Suppression d'un bug (Abort trap: 6) pour ``[[-format
+           dot]]<type>``.
          - Modification de l'initialisation du générateur aléatoire qui
            pouvait faire comme ``[[-seed]] 0`` sur certains systèmes où
            ``clock()`` est toujours nulle.
@@ -467,7 +468,8 @@ HISTORIQUE
 
 ....  v5.0, août 2017 :
          - Nouveaux graphes : ``''helm''``, ``''haar''``.
-         - Nouveau format HTML utilisant vis.js (voir [[``-format``]]).
+         - Nouveau format HTML utilisant vis.js (voir [[``-format
+           html``]]).
 
 ....  v5.1, août 2018 :
          - Redéfinition (plus simple) du graphe ``''turan''``.
@@ -501,7 +503,7 @@ HISTORIQUE
          - Redéfinition du ``''cuboctahedron''`` à partir de
            ``''linial''``.
          - Aide sur le graphe ``''chvatal''`` qui était absente.
-         - ``[[-format]] xy`` : affichage de coordonnées entières si
+         - [[``-format xy``]] : affichage de coordonnées entières si
            elles le sont.
          - Bug corrigé pour [[``-label <b>``]] avec b<0 : affiche
            exclusif centré ou pas.
@@ -644,7 +646,7 @@ HISTORIQUE
            [[``-view pos``]].
 
          Formats :
-         - Nouvelles options : ``[[-format]] auto``, [[``-output``]],
+         - Nouvelles options : [[``-format auto``]], [[``-output``]],
            ``-output-group``, ``-output-union-d``, [[``-view border``]],
            [[``-view no``]], [[``-visu-as``]].
          - ``''load''`` lit maintenant correctement tous les graphes sur
@@ -656,8 +658,8 @@ HISTORIQUE
                 gengraph ''load-str'' '0-1-(2 3) 4-5'
          - Des groupes de graphes peuvent être directement chargés avec
            ``''load+''`` et ``''load-str+''``.
-         - Option ``-format dot<type>`` renommée en ``[[-format]]
-           dot-<type>``.
+         - Option ``-format dot<type>`` renommée en ``[[-format
+           dot]]-<type>``.
          - Le format standard a de nouveaux alias : ``default`` et
            ``edges``.
          - De nouveaux sucres sont pris en charge pour la lecture de
@@ -775,8 +777,9 @@ HISTORIQUE
            ``-op not-wl`` ainsi que des deux graphes basés dessus.
          - Ajout de la possibilité de spécifier une profondeur à
            [[``-label``]].
-         - Remplacement de ``[[-format]] latex-tkzgraph`` par ``-format
-           tikz``, et de ``-dot scale`` par [[``-view scale``]].
+         - Remplacement de ``[[-format]] latex-tkzgraph`` par
+           [[``-format tikz``]], et de ``-dot scale`` par [[``-view
+           scale``]].
          - Redéfinition de [[``-xy mesh``]], ``tree_fibo``,
            ``tree_binom``, ``''diamond''``, ``''gem''``, ``''fan''``,
            ``''split''``, ``''egraph''``, ``''comb''``, ``''sunlet''``.
@@ -907,7 +910,7 @@ HISTORIQUE
            Précédemment, le sommet de plus petit numéro présent dans
            l'entrée devenait le sommet n° 0. À présent, il faut utiliser
            ``''-op filter-v''`` pour obtenir ce comportement.
-         - Renommage de ``-format no`` en ``[[-format]] none``.
+         - Renommage de ``-format no`` en [[``-format none``]].
          - Nouveaux formats de sortie : ``gml``, ``graphml``, ``tgf``.
          - Les formats ``matrix`` et ``smatrix`` prennent maintenant en
            charge les multigraphes.
@@ -922,9 +925,9 @@ HISTORIQUE
            format TikZ.
          - Avec les formats DOT et TikZ, les attributs des sommets sont
            maintenant écrits avant les arêtes.
-         - Avec ``-format vertex``, l'écriture ne cause plus un parcours
-           complet du graphe mais seulement du voisinage du sommet
-           demandé.
+         - Avec [[``-format vertex``]], l'écriture ne cause plus un
+           parcours complet du graphe mais seulement du voisinage du
+           sommet demandé.
 
          Groupes :
          - Les groupes sont maintenant créés avec [[``[``]] et [[``]``]]
@@ -1010,8 +1013,8 @@ HISTORIQUE
            d'essais donné. Son ancien algorithme, qui pouvait produire
            des incohérences voire des plantages, est laissé à [[``-op
            unique-xy``]].
-         - Les nouvelles options [[``-i-explore``]] et ``[[-format]]
-           console`` permettent d'avoir un rendu visuel des positions
+         - Les nouvelles options [[``-i-explore``]] et [[``-format
+           console``]] permettent d'avoir un rendu visuel des positions
            des sommets dans la console.
          - Suppression de l'option [[``-xy-as-default``]].
 
@@ -1033,8 +1036,8 @@ HISTORIQUE
          - L'ancien ``-op names`` est renommé en ``''-op
            concat-names''``.
          - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
-           [[``-script``]], [[``{stop}``]], ``[[-format]] vrml`` et
-           ``-format console``.
+           [[``-script``]], [[``{stop}``]], [[``-format vrml``]] et
+           [[``-format console``]].
          - ``-print`` est renommé en [[``-print-fmt``]], laissant place
            à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 
