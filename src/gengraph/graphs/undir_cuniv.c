@@ -133,9 +133,6 @@ int cuniv2(query * Q)
         startOfDesc = true;
       }
     }
-    if (startOfDesc) {
-      ++nbCenterV;
-    }
 
     // analyse de P : écriture des données des sommets centraux
     NALLOC0(int, nbCenterVPerCycle, nbPatterns);
