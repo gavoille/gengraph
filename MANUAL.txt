@@ -4800,7 +4800,7 @@ GRAPHES
 
          Ex : gengraph ''pat'' 4 4 4 [[-check kindep-sat]] 8 | glucose -model
 
-....  ``''line-graph'' [|undir|dir] n k``
+....  ``''line-graph'' [[un]dir] n k``
 
          Graphe ligne aléatoire à n sommets et de paramètre k>0 entier.
          Plus k est petit, plus le graphe est dense, le nombre d'arêtes
