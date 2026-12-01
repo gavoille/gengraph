@@ -5144,11 +5144,54 @@ GRAPHES
          de cycles est |``P``|×``k``, c'est-à-dire qu'il y a une lettre
          du mot pour chaque cycle et que le motif est répété ``k`` fois.
          Si la lettre d'un cycle est 1 plutôt que 0, une corde avec un
-         sommet central est ajoutée au cycle, allant de son sommet en
-         haut à gauche à celui en bas à droite, formant ainsi deux
+         sommet central est ajoutée au cycle, reliant deux sommets
+         opposés (le premier et celui du milieu), formant ainsi deux
          cycles de taille 5.
 
-         Ex : ''cuniv'' 011 2 [[-visu]]
+         Ex : gengraph ''cuniv'' 011 2 [[-view scale]] .5,-.5 [[-visu]]
+
+....  ``''cuniv2'' T P k``
+
+         Généralisation de ``''cuniv''``. Ce graphe positionne
+         automatiquement ses sommets et permet d'obtenir des motifs de
+         cycles de ce type :
+
+         !!!   o---o---o---o-----o-----o---o---o---o---o---o
+               |    \ /    |     |     |    \ /    |    \ /
+               o     o     o     o     o     o     o     o
+              / \    |     |     |    / \    |    / \    |
+             o---o---o-----o-----o---o---o---o---o---o---o
+
+         Il est en plus possible d'ajouter des sommets centraux dans
+         chaque face à six sommets, en les connectant à n'importe
+         lesquels de ces six sommets.
+
+         ``T`` est un mot binaire décrivant si un cycle est incliné ou
+         non. ``0`` et ``1`` donnent respectivement les motifs
+         suivants :
+
+         !!! -0---1-   -0-1-o-
+              |   |     |  \|
+              5   2     5   2
+              |   |     |\  |
+             -4---3-   -4---3-
+
+         ``P`` est une suite de mots séparés par des virgules. Le nombre
+         de mots doit être le nombre de motifs (la longueur de ``T``).
+         Ces mots indiquent s'il y a un sommet central et à quels
+         sommets de la face il est connecté. On peut donc indiquer les
+         différents chiffres entre 0 et 5. Mettre le signe ``-`` ou rien
+         pour ne pas avoir de sommet, mettre ``.`` pour un sommet sans
+         arête. Il est également possible d'avoir plusieurs sommets
+         centraux dans une même face en séparant leurs descriptions par
+         ``+``.
+
+         Ex1 : gengraph ''cuniv2'' 000 -,03,03 2 [[-view scale]] 1,-1 [[-format]] console 25 5
+
+         Cet exemple donne le même résultat que l'exemple de
+         ``''cuniv''``.
+
+         Ex2 : gengraph ''cuniv2'' 01 015+234,012345 3 -view scale .5,-.5 [[-visu]]
 
    GRAPHES DE BASE ORIENTÉS
 

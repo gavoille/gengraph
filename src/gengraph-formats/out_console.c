@@ -96,8 +96,11 @@ void OutConsole(HM_OStream * stream, query * Q)
     }
   }
 
-  for (int row = nbRows - 1; row >= 0; --row) {
-    for (int col = 0; col < nbCols; ++col) {
+  double xScale, yScale;
+  ComputePixelsScales(Q, &xScale, &yScale);
+  bool invertDiags = (xScale >= 0.) != (yScale >= 0.);
+  for (int row = yScale >= 0. ? nbRows - 1 : 0; yScale >= 0. ? row >= 0 : row < nbRows; row += yScale >= 0. ? -1 : 1) {
+    for (int col = xScale >= 0. ? 0 : nbCols - 1; xScale >= 0. ? col < nbCols : col >= 0; col += xScale >= 0. ? 1 : -1) {
       if (vCounts[col][row] > 0) {
         if (vCounts[col][row] == 1) {
           hm_printf(stream, "o");
@@ -117,7 +120,8 @@ void OutConsole(HM_OStream * stream, query * Q)
           hm_printf(stream, " ");
         }
       } else {
-        hm_printf(stream, "%c", eChars[col][row]);
+        char crt = eChars[col][row];
+        hm_printf(stream, "%c", invertDiags ? (crt == '/' ? '\\' : crt == '\\' ? '/' : crt) : crt);
       }
     }
     hm_printf(stream, "\n");
