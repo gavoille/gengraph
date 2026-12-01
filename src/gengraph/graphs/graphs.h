@@ -109,7 +109,7 @@ query_methods
   mikado,
   caterpillar,
   for_graph,
-  cuniv, cuniv2;
+  cycle_univ;
 
 
 // Graphes orientés
