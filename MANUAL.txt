@@ -1673,7 +1673,7 @@ OPTIONS
          pour s'appliquer à de grands graphes. Il ne transfère pas de
          propriétés (comme le caractère orienté) à ses opérandes.
 
-....     ``''-op apply-giso'' [|keep-isol|rm-isol]``
+....     ``''-op apply-giso'' [\[keep|rm]-isol]``
 
             Applique à un graphe G l'isomorphisme généralisé décrit par
             le graphe H. Avec la variante ``rm-isol``, les sommets de H
