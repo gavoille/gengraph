@@ -815,7 +815,7 @@ OPTIONS
 
             Ex : gengraph ''mycielski'' 4 [[-xy-pre dim]] 3 **-xy ball** [[-visu-as]] g.wrl
 
-....     ``-xy tree <r> <d>``
+....     ``-xy tree <r> [|v|h]``
 
             Place les sommets sur un arbre déterminé par le parcours en
             profondeur d'un graphe.
@@ -830,9 +830,10 @@ OPTIONS
             d'utiliser l'option [[``-dup``]].
 
             Le paramètre ``r`` est la racine de l'arbre, c'est-à-dire le
-            numéro du sommet dont le parcours doit partir. ``d`` quant à
-            lui est la direction de l'arbre : ordonnées croissantes si
-            ``d``=0, abscisses croissantes si ``d``=1.
+            numéro du sommet dont le parcours doit partir. Le deuxième
+            paramètre, facultatif, détermine la direction de l'arbre :
+            ordonnées croissantes si ``v`` (vertical, par défaut),
+            abscisses croissantes si ``h`` (horizontal).
 
             L'algorithme place chaque sommet au milieu de ses
             descendants sur un axe, et sur l'autre axe (celui déterminé

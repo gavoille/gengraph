@@ -983,7 +983,7 @@ HISTORIQUE
            ``''td-delaunay-theta''``.
          - Le manuel distingue maintenant entre les graphes composés non
            orientés et les graphes composés orientés.
-         - Le quatrième argument de ``''ringarytree''`` devient une
+         - Le quatrième paramètre de ``''ringarytree''`` devient une
            lettre et devient facultatif.
          - Graphes ``''debruijn''`` et ``''kautz''`` passés dans la
            catégorie des graphes orientés.
@@ -1013,6 +1013,8 @@ HISTORIQUE
            d'essais donné. Son ancien algorithme, qui pouvait produire
            des incohérences voire des plantages, est laissé à [[``-op
            unique-xy``]].
+         - Le deuxième paramètre de [[``-xy tree``]] devient une lettre
+           et devient facultatif.
          - Les nouvelles options [[``-i-explore``]] et [[``-format
            console``]] permettent d'avoir un rendu visuel des positions
            des sommets dans la console.

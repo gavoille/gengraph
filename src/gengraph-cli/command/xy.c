@@ -142,7 +142,7 @@ command_config const XY_CONFS[] = {
     XY_TREE,
     CP_QUERIES(1),
     CP_INT("r", CC_VERTEX_NUM(0, -1)),
-    CP_INT("d", CC_INT_BOUNDS(0, 1, 0, 1)),
+    CP_VARIANT("v", "h"),
   ),
   XY_CONFIG(
     ("func"),
