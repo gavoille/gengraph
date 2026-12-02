@@ -5174,7 +5174,7 @@ GRAPHES
          Ce graphe passe en état stocké à partir du moment où on tente
          de le lire autrement qu'arête par arête.
 
-....  ``''cycle-univ'' T P k``
+....  ``''cycle-univ'' T P k [|p|n]``
 
          Ce graphe positionne automatiquement ses sommets et permet
          d'obtenir des motifs de cycles de ce type :
@@ -5198,6 +5198,7 @@ GRAPHES
               5   2     5   2
               |   |     |\  |
              -4---3-   -o-4-3-
+             (normal) (incliné)
 
          ``P`` est une suite de mots séparés par des virgules. Le nombre
          de mots doit être le nombre de motifs (la longueur de ``T``).
@@ -5208,6 +5209,13 @@ GRAPHES
          arête. Il est également possible d'avoir plusieurs sommets
          centraux dans une même face en séparant leurs descriptions par
          ``+``.
+
+         Le quatrième paramètre permet d'avoir une variante sur le
+         positionnement des sommets : par défaut ``p`` (//push//) pour
+         que les sommets non numérotés ci-dessus dans les cycles
+         inclinés soient poussés vers les cycles adjacents comme dans le
+         premier dessin, sinon ``n`` (//nothing//) pour ne pas les
+         pousser et les avoir comme dans le second dessin.
 
          Ex1 : gengraph ''cycle-univ'' 000 -,03,03 2 [[-view scale]] 1,-1 [[-format console]] 25 5
          Ex2 : gengraph ''cycle-univ'' 01 015+234,012345 3 -view scale .5,-.5 [[-visu]]

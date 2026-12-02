@@ -102,6 +102,7 @@ int cycle_univ(query * Q)
 
     UserXY(Q);
 
+    bool const push = Q->param.i[1] == 0;
     int col = 0;
     hm_memset(Q->xy->pos, 0, Q->n);
     for (int i = 0; i < k; ++i) {
@@ -115,10 +116,10 @@ int cycle_univ(query * Q)
         Q->xy->pos[midIndex].y = .5;
         ++col;
         if (Q->param.s[0][t] == '1') {
-          Q->xy->pos[col].x += x + 2. / 3.;
-          Q->xy->pos[col + 1].x += 1. / 3.;
-          Q->xy->pos[fullRowLen + col - 1].x -= 1. / 3.;
-          Q->xy->pos[fullRowLen + col].x += x + 1. / 3.;
+          Q->xy->pos[col].x += x + (push ? 2. / 3. : .5);
+          Q->xy->pos[col + 1].x += push ? 1. / 3. : 0.;
+          Q->xy->pos[fullRowLen + col - 1].x -= push ? 1. / 3. : 0.;
+          Q->xy->pos[fullRowLen + col].x += x + (push ? 1. / 3. : .5);
           Q->xy->pos[fullRowLen + col].y = 1.;
           ++col;
         }
