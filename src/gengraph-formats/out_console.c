@@ -4,17 +4,15 @@
 
 
 static void ComputeNextEdgePos(int v1X, int v1Y, int v2X, int v2Y, int x, int y, int * restrict nextX, int * restrict nextY)
+/*
+  Détermine la position de la prochaine cellule où dessiner l'arête
+  allant de v1 à v2. Le mouvement est de seulement 1 et jamais en
+  diagonale.
+*/
 {
-  *nextX = x + (v2X > v1X ? 1 : -1);
-  *nextY = y + (v2Y > v1Y ? 1 : -1);
-  if (v1X == v2X) {
-    *nextX = x;
-    if (v1Y == v2Y) {
-      *nextY = y;
-    }
-  } else if (v1Y == v2Y) {
-    *nextY = y;
-  } else {
+  *nextX = x + (v1X == v2X ? 0 : v2X > v1X ? 1 : -1);
+  *nextY = y + (v1Y == v2Y ? 0 : v2Y > v1Y ? 1 : -1);
+  if (v1X != v2X && v1Y != v2Y) {
     int w = v2X - v1X + (v2X > v1X ? 1 : -1),
       h = v2Y - v1Y + (v2Y > v1Y ? 1 : -1);
     int nextX0 = v1X + (*nextY - v1Y) * w / h,
@@ -29,6 +27,7 @@ static void ComputeNextEdgePos(int v1X, int v1Y, int v2X, int v2Y, int x, int y,
 }
 
 static void AddConsoleEdge(int nbCols, int nbRows, char eChars[nbCols][nbRows], rectangle bbox, point pos1, point pos2)
+/* Effectue le dessin d'une arête entre pos1 et pos2, dans eChars. */
 {
   double const boxW = bbox.xMax - bbox.xMin,
     boxH = bbox.yMax - bbox.yMin;
@@ -36,10 +35,15 @@ static void AddConsoleEdge(int nbCols, int nbRows, char eChars[nbCols][nbRows], 
     v1Y = round((pos1.y - bbox.yMin) * (nbRows - 1) / boxH),
     v2X = round((pos2.x - bbox.xMin) * (nbCols - 1) / boxW),
     v2Y = round((pos2.y - bbox.yMin) * (nbRows - 1) / boxH);
-  int prevX = v1X, prevY = v1Y, x, y, nextX, nextY;
+  int prevX = v1X, prevY = v1Y, x, y, nextX, nextY, nextX2, nextY2;
   ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, prevX, prevY, &x, &y);
   while (x != v2X || y != v2Y) {
-    ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, x, y, &nextX, &nextY);
+    ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, x, y, &nextX, &nextY); // décale de 1 horizontalement ou verticalement
+    ComputeNextEdgePos(v1X, v1Y, v2X, v2Y, nextX, nextY, &nextX2, &nextY2);
+    if (nextX - x != nextX2 - nextX && nextY - y != nextY2 - nextY) {
+      nextX = nextX2; // permet un décalage en diagonale
+      nextY = nextY2;
+    }
     char newChar = ' ';
     if (prevY == y || y == nextY) {
       newChar = '-';
@@ -61,6 +65,11 @@ static void AddConsoleEdge(int nbCols, int nbRows, char eChars[nbCols][nbRows], 
 
 
 void OutConsole(HM_OStream * stream, query * Q)
+/*
+  Affiche (généralement approximativement) un graphe géométrique en
+  ASCII avec quelques codes ANSI, pour la console ou d'autres interfaces
+  de caractères à police non proportionnelle.
+*/
 {
   if (Q->xy == NULL) {
     FatalError(GGERR_NOT_GEOMETRIC_GRAPH, "-format console");
@@ -103,11 +112,11 @@ void OutConsole(HM_OStream * stream, query * Q)
     for (int col = xScale >= 0. ? 0 : nbCols - 1; xScale >= 0. ? col < nbCols : col >= 0; col += xScale >= 0. ? 1 : -1) {
       if (vCounts[col][row] > 0) {
         if (vCounts[col][row] == 1) {
-          hm_printf(stream, "o");
+          hm_printf(stream, "\33[1mo\33[0m");
         } else if (vCounts[col][row] < 10) {
-          hm_printf(stream, "%d", vCounts[col][row]);
+          hm_printf(stream, "\33[1m%d\33[0m", vCounts[col][row]);
         } else {
-          hm_printf(stream, "+");
+          hm_printf(stream, "\33[1m+\33[0m");
         }
       } else if (VIEW.border && eChars[col][row] == ' ') {
         if ((row == 0 || row == nbRows - 1) && (col == 0 || col == nbCols - 1)) {
