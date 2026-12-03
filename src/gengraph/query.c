@@ -111,8 +111,10 @@ void QueryInit(query * Q)
     QueryCall(Q, INIT);
     Q->initialized = true;
 
-    if (Q->xy != NULL) {
-      InitXY(Q); // utile même pour les algorithmes (-check bellman)
+    if (Q->xy != NULL && (Q->xy->pos == NULL || Q->xy->xyMain.type == XY_USER)) {
+      // certains graphes appellent déjà InitXY(Q), mais il faut faire
+      // les post-traitements pour ceux n'appelant que UserXY(Q)
+      InitXY(Q);
     }
   }
 }
