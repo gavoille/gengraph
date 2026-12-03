@@ -213,7 +213,7 @@ void OutputToStream(HM_OStream * stream, query * Q, bool freeQ)
 
   case GG_F_VRML:
     OutVrmlInit(stream, Q, d);
-    OutVrmlEdges(stream, Q);
+    edgesFct(stream, Q);
     OutVrmlEnd(stream, Q, d);
     break;
 

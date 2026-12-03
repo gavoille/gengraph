@@ -70,6 +70,10 @@ static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int * cpt, int 
   case GG_F_TGF:
     hm_printf(stream, "%d %d\n", i, j);
     break;
+
+  case GG_F_VRML:
+    hm_printf(stream, "          %d, %d, -1,\n", i, j);
+    break;
   }
 }
 
