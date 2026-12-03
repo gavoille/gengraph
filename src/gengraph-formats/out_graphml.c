@@ -22,7 +22,7 @@ void OutGraphmlInit(HM_OStream * stream, query * Q, int d[Q->n])
   hm_printf(stream, "  <graph id=\"G\" edgedefault=\"%sdirected\">\n", Q->directed ? "" : "un");
 
   double xScale, yScale;
-  ComputePixelsScales(Q, &xScale, &yScale);
+  ComputePixelsScales(Q, 500., &xScale, &yScale);
   for (int i = 0; i < Q->n; ++i) {
     if (Q->xy == NULL) {
       hm_printf(stream, "    <node id=\"%d\"/>\n", i);

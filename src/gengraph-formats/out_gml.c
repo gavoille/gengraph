@@ -31,7 +31,7 @@ void OutGmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     hm_printf(stream, "  directed 1\n");
   }
   double xScale, yScale;
-  ComputePixelsScales(Q, &xScale, &yScale);
+  ComputePixelsScales(Q, 500., &xScale, &yScale);
 
   OUT.vSize = 30. * VIEW.vSize;
   struct vsize_deg_info sizeInfo;

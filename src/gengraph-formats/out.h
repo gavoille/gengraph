@@ -37,7 +37,7 @@ extern out_info OUT;
 struct deg_info ComputeDegInfo(int n, int * d);
 struct vsize_deg_info GetInfoForDegVSize(int n, int * d);
 fixed_str FormatCaption(query * Q, char const * caption);
-void ComputePixelsScales(query * Q, double * xScale, double * yScale);
+void ComputePixelsScales(query * Q, double autoSize, double * xScale, double * yScale);
 
 void OutEdgesFast(HM_OStream * stream, query * Q);
 void OutEdges(HM_OStream * stream, query * Q);

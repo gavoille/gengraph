@@ -157,18 +157,18 @@ fixed_str FormatCaption(query * Q, char const * caption)
 }
 
 
-void ComputePixelsScales(query * Q, double * xScale, double * yScale)
+void ComputePixelsScales(query * Q, double autoSize, double * xScale, double * yScale)
 /*
   Calcule une l'échelle pour des coordonnées dont l'unité est le pixel.
   Si VIEW.scale="auto", on met les sommets dans une boîte de taille
-  500×500.
+  autoSize×autoSize.
 */
 {
   if (VIEW.scale == NULL || Q->xy == NULL || Q->xy->pos == NULL) {
     *xScale = *yScale = 1.;
   } else if (strcmp(VIEW.scale, "auto") == 0) {
-    *xScale = 500. / (Q->xy->bbox.xMax - Q->xy->bbox.xMin);
-    *yScale = 500. / (Q->xy->bbox.yMax - Q->xy->bbox.yMin);
+    *xScale = autoSize / (Q->xy->bbox.xMax - Q->xy->bbox.xMin);
+    *yScale = autoSize / (Q->xy->bbox.yMax - Q->xy->bbox.yMin);
   } else {
     int nbValues = sscanf(VIEW.scale, "%lf ,%lf", xScale, yScale);
     if (nbValues == 1) {

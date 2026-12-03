@@ -14,17 +14,23 @@ void OutHtmlInit(HM_OStream * stream, query * Q, int d[Q->n])
 
   #define VISJS_JS "vis-network.min.js"
   #define VISJS_CDN_URL "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.7/standalone/umd/"
+
   hm_printf(stream, "<!DOCTYPE html>\n");
+
   if (FORMAT.header) {
     hm_printf(stream, "<!--\n");
     Header(stream, Q, " ", d);
     hm_printf(stream, "-->\n");
   }
+
   hm_printf(stream, "<html lang=\"fr\">\n");
+
   hm_printf(stream, "<head>\n");
   hm_printf(stream, "<meta charset=\"utf-8\" />\n");
   if (FORMAT.printCmd != NULL) {
-    hm_printf(stream, "<title>"); FORMAT.printCmd(stream); hm_printf(stream, "</title>\n\n");
+    hm_printf(stream, "<title>");
+    FORMAT.printCmd(stream);
+    hm_printf(stream, "</title>\n\n");
   }
   hm_printf(stream, "<script>\n");
   hm_printf(stream, "  function load_script(url) {\n");
@@ -39,6 +45,7 @@ void OutHtmlInit(HM_OStream * stream, query * Q, int d[Q->n])
   hm_printf(stream, "  html, body, #G { margin: 0; height: 100%%; }\n");
   hm_printf(stream, "</style>\n");
   hm_printf(stream, "</head>\n\n");
+
   hm_printf(stream, "<body>\n");
   hm_printf(stream, "<div id=\"G\"></div>\n");
   if (VIEW.caption != NULL) {
@@ -55,24 +62,27 @@ void OutHtmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
   hm_printf(stream, "]);\n\n"); // fin de E = [...]
 
   bool const usePos = Q->xy != NULL && !VIEW.noPos;
+  double xScale, yScale;
+  ComputePixelsScales(Q, 1., &xScale, &yScale);
+
   hm_printf(stream, "var V = new vis.DataSet([\n");
   struct vsize_deg_info sizeInfo;
-  if(FORMAT.vSize==1 && Q->n>0){ // taille en fonction du degré
-    sizeInfo=GetInfoForDegVSize(Q->n, d);
+  if (FORMAT.vSize == 1 && Q->n > 0){ // taille en fonction du degré
+    sizeInfo = GetInfoForDegVSize(Q->n, d);
   }
-  color_data colData=GetColorData(Q,d);
-  for(int u=0;u<Q->n;u++){
-    hm_printf(stream, "  { id: %d, %s: \"%s\"",u,FORMAT.label.type!=0?"label":"title",QueryName(Q,u));
-    if(colData.nb>0){
-      color c=colData.colors[colData.vColIndices[u]];
-      hm_printf(stream, ", color: \"#%02x%02x%02x\"",c.r,c.g,c.b);
+  color_data colData = GetColorData(Q, d);
+  for (int u = 0; u < Q->n; ++u) {
+    hm_printf(stream, "  { id: %d, %s: \"%s\"", u, FORMAT.label.type != 0 ? "label" : "title", QueryName(Q, u));
+    if (colData.nb > 0) {
+      color c = colData.colors[colData.vColIndices[u]];
+      hm_printf(stream, ", color: \"#%02x%02x%02x\"", c.r, c.g, c.b);
     }
-    if(usePos){
-      hm_printf(stream, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x*1000, Q->xy->pos[u].y*1000);
+    if (usePos) {
+      hm_printf(stream, ", x: %lf, y: %lf, fixed: true", Q->xy->pos[u].x * xScale * 1000., Q->xy->pos[u].y * yScale * 1000.);
     }
-    if(FORMAT.vSize==1){
-      double sz=sizeInfo.minSize + sizeInfo.stepSize*(d[u]-sizeInfo.minDeg);
-      hm_printf(stream, ", size: %lf, font: { size: %lf }",sz,sz);
+    if (FORMAT.vSize == 1){
+      double sz = sizeInfo.minSize + sizeInfo.stepSize * (d[u] - sizeInfo.minDeg);
+      hm_printf(stream, ", size: %lf, font: { size: %lf }", sz, sz);
     }
     hm_printf(stream, " },\n");
   }
@@ -99,26 +109,38 @@ void OutHtmlEnd(HM_OStream * stream, query * Q, int d[Q->n])
   }
   hm_printf(stream, "  interaction: { hover: true, multiselect: true, selectable: true },\n");
   hm_printf(stream, "  manipulation: { enabled: true },\n"); // pour l'edition
-  hm_printf(stream, "  layout: { randomSeed: %u },\n",(unsigned)RAND()); // pour un dessin dépendant de la seed de gengraph
+  hm_printf(stream, "  layout: { randomSeed: %" PRIu32 " },\n", RAND()); // pour un dessin dépendant de la seed de gengraph
+
+  bool innerLabel = FORMAT.label.type != 0 && !FORMAT.label.outer;
   hm_printf(stream, "  nodes: {\n");
-  hm_printf(stream, "    shape: '%s',\n",(FORMAT.label.type==0||FORMAT.label.outer)?"dot":"ellipse");
-  hm_printf(stream, "    size: %lf,\n",OUT.vSize); // n'a aucun effet s'il y a des libellés
-  if(FORMAT.label.type!=0 && !FORMAT.label.outer) hm_printf(stream, "    font: { size: %lf },\n",OUT.vSize);
+  hm_printf(stream, "    shape: '%s',\n", innerLabel ? "ellipse" : "dot");
+  hm_printf(stream, "    size: %lf,\n", OUT.vSize); // n'a aucun effet s'il y a des libellés
+  if (innerLabel) {
+    hm_printf(stream, "    font: { size: %lf },\n", OUT.vSize);
+  }
   hm_printf(stream, "    color: {\n");
-  hm_printf(stream, "      border: 'black', background: '%s',\n",(FORMAT.label.type!=0 && !FORMAT.label.outer)?"#dddddd":"black");
+  hm_printf(stream, "      border: 'black', background: '%s',\n", innerLabel ? "#dddddd" : "black");
   hm_printf(stream, "      highlight: { border: 'red', background: '#ff7f7f' },\n");
   hm_printf(stream, "      hover: { border: 'blue', background: 'lightblue' }\n");
   hm_printf(stream, "    }\n");
   hm_printf(stream, "  },\n");
+
   hm_printf(stream, "  edges: {\n");
   hm_printf(stream, "    width: 2,\n");
   hm_printf(stream, "    color: { color: 'black', highlight: 'red', hover: 'blue' },\n");
-  if(usePos) hm_printf(stream, "    smooth: false,\n");
-  if(Q->directed) hm_printf(stream, "    arrows: { to: { enabled: true } },\n");
+  if (usePos) {
+    hm_printf(stream, "    smooth: false,\n");
+  }
+  if (Q->directed) {
+    hm_printf(stream, "    arrows: { to: { enabled: true } },\n");
+  }
   hm_printf(stream, "  }\n");
+
   hm_printf(stream, "};\n");
-  hm_printf(stream, "new vis.Network(container, data, options);\n");
-  hm_printf(stream, "\n};\n</script>\n");
+  hm_printf(stream, "new vis.Network(container, data, options);\n\n");
+  hm_printf(stream, "};\n");
+  hm_printf(stream, "</script>\n");
   hm_printf(stream, "</body>\n");
+
   hm_printf(stream, "</html>\n");
 }

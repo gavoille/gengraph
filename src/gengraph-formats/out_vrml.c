@@ -70,7 +70,6 @@ void OutVrmlInit(HM_OStream * stream, query * Q, int d[Q->n])
     free(colData.vColIndices);
   }
 
-  // Début de l'IndexedLineSet pour les arêtes
   hm_printf(stream, "    Shape {\n");
   hm_printf(stream, "      geometry IndexedLineSet {\n");
   hm_printf(stream, "        coord Coordinate {\n");

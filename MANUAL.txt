@@ -63,9 +63,9 @@ DESCRIPTION
 
       Coloration des sommets.
 
-      Ex : gengraph ''udg'' 400 -1 [[-vsize]] [[-vcolor deg]] -visu-as g.svg
+      Ex : gengraph ''udg'' 400 -1 [[-vsize deg]] [[-vcolor deg]] -visu-as g.svg
            gengraph ''arboricity'' 100 2 [[-vcolor degr]] -visu
-           gengraph ''rplg'' 300 3 ''-op maincc'' -vcolor degr [[-vcolor pal]] wz -vsize -visu
+           gengraph ''rplg'' 300 3 ''-op maincc'' -vcolor degr [[-vcolor pal]] wz -vsize deg -visu
 
       Exécution d'algorithme sur un graphe.
 
@@ -3252,7 +3252,7 @@ OPTIONS
 ....     ``-view vsize <f>``
 
             Définit un facteur de grossissement des sommets. Par défaut,
-            f=1.
+            ``f``=1.
 
 ....     ``-view scale <s>|<x>,<y>|auto``
 
@@ -3269,6 +3269,9 @@ OPTIONS
             - au format DOT : 1/√n, ou 1/max(ΔX,ΔY) dans le cas d'un
               graphe géométrique ;
             - au format TikZ : √n×(ΔX+ΔY).
+
+            Au format console, seul compte le signe du facteur
+            d'échelle.
 
             Ex : gengraph ''gabriel'' 10 [[-label]] -3 **-view scale 3,2** [[-visu]]
 

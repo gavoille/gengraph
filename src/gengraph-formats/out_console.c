@@ -97,7 +97,7 @@ void OutConsole(HM_OStream * stream, query * Q)
   }
 
   double xScale, yScale;
-  ComputePixelsScales(Q, &xScale, &yScale);
+  ComputePixelsScales(Q, 1., &xScale, &yScale);
   bool invertDiags = (xScale >= 0.) != (yScale >= 0.);
   for (int row = yScale >= 0. ? nbRows - 1 : 0; yScale >= 0. ? row >= 0 : row < nbRows; row += yScale >= 0. ? -1 : 1) {
     for (int col = xScale >= 0. ? 0 : nbCols - 1; xScale >= 0. ? col < nbCols : col >= 0; col += xScale >= 0. ? 1 : -1) {
