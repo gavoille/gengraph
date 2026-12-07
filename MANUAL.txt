@@ -80,6 +80,11 @@ DESCRIPTION
            gengraph ''random'' 20 .1 ''-op line-graph''
            gengraph ''star'' 10 [[\[]] [[{]] ''path'' 3 [[}times]] 5 [[\]]] ''-op union-s'' 1 1 1 1 1 . [[-check iso]]
 
+      Gestion de groupes de graphes, avec tri et filtres.
+
+      Ex : gengraph { ''random'' 20 .2 }times 10 [[-sort]] [[p|size]]
+           gengraph ''load+'' graphs.gg [[-filter]] [[t|deg]] '>3' .
+
       Certains algorithmes produisent un résultat au format Dimacs CNF
       compatible avec des solveurs SAT comme Glucose et MiniSat :
       - [[[https://www.labri.fr/perso/lsimon/fr/research/glucose/]]]
@@ -336,7 +341,7 @@ DESCRIPTION
       l'aide en ligne de commande (dite aide intégrée), mais il n'est
       pas requis. Dans tous les cas, il est possible de rediriger la
       sortie avec un tube (``|``) dans la commande, vers ``less -RS``,
-      ``tee`` ou autre.
+      ``more -fc``, ``tee`` ou autre.
 
    INTERFACES INTERACTIVES
 
@@ -372,11 +377,10 @@ OPTIONS
 
       Le système d'aide utilise l'encodage de caractères UTF-8 et les
       codes d'échappement ANSI pour la couleur, que le terminal doit
-      donc prendre en charge.
-
-      Actuellement, l'ouverture de l'aide cause l'arrêt du programme,
-      c'est-à-dire que les paramètres suivant celui qui a causé
-      l'ouverture de l'aide ne sont pas traités.
+      donc prendre en charge. Sous Windows, pour que l'affichage soit
+      correct, il vaut mieux faire un tube vers ``less -RS`` ou ``more
+      -fc`` de MSYS2, après avoir indiqué le nombre de colonnes dans la
+      variable d'environnement ``COLUMNS``.
 
 ....  ``-help|? [<terme>]``
 ....  ``-<option>|<graphe> [<paramètre>]... ?``
@@ -570,11 +574,13 @@ OPTIONS
          géométrique s'il ne l'était pas.
 
          Certains graphes géométriques (``''pat''``, ``''uno''``,
-         ``''wpsl''``, ``''klein''``) ont leur propre algorithme pour
+         ``''wpsl''``, ``''klein''``…) ont leur propre algorithme pour
          positionner les sommets, c'est pourquoi ``-xy`` est sans effet
-         sur eux. Les autres graphes qui sont géométriques par défaut
-         tirent les positions aléatoirement uniformément dans le carré
-         [0, 1]², comme avec [[``-xy unif``]].
+         sur eux. Dans ce cas, on peut utiliser ``''-op identity''``
+         pour repositionner les sommets. Les autres graphes qui sont
+         géométriques tirent par défaut les positions aléatoirement
+         uniformément dans le carré [0, 1]², comme avec [[``-xy
+         unif``]].
 
          Notez bien que, même si c'est improbable, deux sommets peuvent
          avoir les mêmes positions (voir l'option [[``-xy-post
@@ -5179,8 +5185,10 @@ GRAPHES
 
 ....  ``''cycle-univ'' T P k [|p|n]``
 
-         Ce graphe positionne automatiquement ses sommets et permet
-         d'obtenir des motifs de cycles de ce type :
+         Graphe utilisé pour la construction de graphes universels
+         contenant des cycles de toutes tailles, mais disjoints induits
+         pour une même taille (donc sans arête les reliant). Le graphe
+         construit des motifs de cycles de ce type :
 
          !!!   o---o---o---o-----o-----o---o---o---o---o---o
                |    \ /    |     |     |    \ /    |    \ /
@@ -5213,12 +5221,12 @@ GRAPHES
          centraux dans une même face en séparant leurs descriptions par
          ``+``.
 
-         Le quatrième paramètre permet d'avoir une variante sur le
-         positionnement des sommets : par défaut ``p`` (//push//) pour
-         que les sommets non numérotés ci-dessus dans les cycles
-         inclinés soient poussés vers les cycles adjacents comme dans le
-         premier dessin, sinon ``n`` (//nothing//) pour ne pas les
-         pousser et les avoir comme dans le second dessin.
+         Ce graphe positionne automatiquement ses sommets. Le quatrième
+         paramètre influe sur ce positionnement : par défaut ``p``
+         (//push//) pour que les sommets non numérotés ci-dessus dans
+         les cycles inclinés soient poussés vers les cycles adjacents
+         comme dans le premier dessin, sinon ``n`` (//nothing//) pour ne
+         pas les pousser et les avoir comme dans le second dessin.
 
          Ex1 : gengraph ''cycle-univ'' 000 -,03,03 2 [[-view scale]] 1,-1 [[-format console]] 25 5
          Ex2 : gengraph ''cycle-univ'' 01 015+234,012345 3 -view scale .5,-.5 [[-visu]]
