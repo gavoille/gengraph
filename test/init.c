@@ -58,6 +58,9 @@ fixed_str ChangeFilename(char const * origPath, char const * newFilename)
 */
 {
   char const * lastSlash = strrchr(origPath, '/');
+  if (lastSlash == NULL) {
+    lastSlash = strrchr(origPath, '\\');
+  }
   int filenamePos = lastSlash == NULL ? 0 : lastSlash + 1 - origPath;
   fixed_str path;
   sprintf(path.s, "%.*s%s", filenamePos, origPath, newFilename);
