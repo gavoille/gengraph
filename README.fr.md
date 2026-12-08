@@ -46,22 +46,25 @@ make gui -j9 USE_WX=1
 _build/gengraph-gui
 ```
 
-Pour avoir les fonctionnalités de GNU Readline pour le shell, si votre
-version est assez récente, compilez GenGraph avec `USE_READLINE=1`.
-
-`USE_WX=1` peut également être spécifié pour la compilation du programme
-GenGraph principal, pour utiliser wxWidgets plutôt que POSIX (utile sous
-Windows).
+Vous pouvez créer un fichier `Makefile.local` pour configurer la
+compilation, en y mettant des lignes parmi les suivantes :
+- `USE_READLINE=1` pour avoir les fonctionnalités de GNU Readline pour
+  le shell, si votre version de Readline est assez récente ;
+- `USE_WX=1` pour utiliser wxWidgets plutôt que POSIX pour certaines
+  fonctionnalités (utile si votre système ne prend pas en charge POSIX,
+  par exemple Windows).
 
 ### Dépendances
 
 - Un compilateur C11 compatible GNU, ou un compilateur C23
 - GNU Make
-- *(Sur un environnement GNU avec glibc version < 2.36)* libbsd
-- Un environnement conforme au standard POSIX *(optionnel)*
-- GNU Readline *(optionnel)*
-- Graphviz *(optionnel)*
-- wxWidgets 3 et wxSVG *(optionnel)*
+- *(Sur un environnement POSIX sans arc4random)* libbsd
+
+Facultativement :
+- Un environnement conforme au standard POSIX
+- GNU Readline
+- Graphviz
+- wxWidgets 3 et wxSVG
 
 Si vous préférez ne pas utiliser GNU Make, vous pouvez en fait obtenir
 un exécutable `gengraph2` avec une commande telle que :
@@ -70,15 +73,6 @@ cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/inc
 ```
 
 Pour l'interface graphique, wxWidgets 3 et wxSVG sont requis.
-
-### Systèmes pris en charge
-
-GenGraph est testé sur :
-- macOS 13 (Ventura) (ARM64)
-- GNU/Linux Manjaro (x86_64)
-- Windows XP SP3 avec [Cygwin](https://cygwin.org/) (x86)
-- Windows 10 avec [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
-- Android 15 avec [Termux](https://termux.dev/) (ARM64)
 
 ## Manuel au format PDF
 
@@ -130,4 +124,5 @@ un des contributeurs.
 #### Contributeurs passés
 
 - Raphaël Bourgouin, Adam Dammou, Arno Donias, Yahya Bel Hajjam, Sohayb
-  El Yaktini : projet de fin d’études à l’ENSEIRB
+  El Yaktini : projet de fin d’études à l’ENSEIRB, ont contribué à la
+  v6.5

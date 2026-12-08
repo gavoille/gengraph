@@ -1,3 +1,5 @@
+include $(wildcard Makefile.local)
+
 AR := ar
 CHROME=chromium
 

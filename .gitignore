@@ -1,12 +1,7 @@
 _*
 /gengraph.c
-/lib/**/*.o
-/lib/**/*.a
-/gg-visu*.*
+/lib/**/*.[oa]
+/gg-visu*
 /gitlab.webloc
-.gitlab-ci-local*
-.env
-*.gcov
-cppcheck-report.xml
 vgcore*
-tags
+Makefile.local

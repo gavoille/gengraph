@@ -44,21 +44,24 @@ make gui -j9 USE_WX=1
 _build/gengraph-gui
 ```
 
-To get GNU Readline features for the shell, if you have an enough recent
-version of it, compile GenGraph with `USE_READLINE=1`.
-
-`USE_WX=1` may also be specified for the GenGraph main program
-compilation, to use wxWidgets instead of POSIX (useful on Windows).
+You can create a `Makefile.local` file to configure compilation,
+containing some of the following lines:
+- `USE_READLINE=1` to get GNU Readline features for the shell, if you
+  have an enough recent version of it;
+- `USE_WX=1` to use wxWidgets instead of POSIX for some features (useful
+  if your system does not support POSIX, e.g. Windows).
 
 ### Dependencies
 
 - A GNU-compatible C11 compiler, or a C23 compiler
 - GNU Make
-- *(If compiling with glibc version < 2.36)* libbsd
-- A POSIX-compliant environment *(optional)*
-- GNU Readline *(optional)*
-- Graphviz *(optional)*
-- wxWidgets 3 and wxSVG *(optional)*
+- *(On a POSIX environment without arc4random)* libbsd
+
+Optionally:
+- A POSIX-compliant environment
+- GNU Readline
+- Graphviz
+- wxWidgets 3 and wxSVG
 
 If you don’t want to use GNU Make, you can actually get a `gengraph2`
 executable with a command such as:
@@ -67,15 +70,6 @@ cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/inc
 ```
 
 For the GUI, wxWidgets 3 and wxSVG are required.
-
-### Supported platforms
-
-GenGraph has been successfully tested on:
-- macOS 13 (Ventura) (ARM64)
-- GNU/Linux Manjaro (x86_64)
-- Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
-- Windows 10 with [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
-- Android 15 with [Termux](https://termux.dev/) (ARM64)
 
 ### Manual in PDF format
 
@@ -122,4 +116,4 @@ contact directly one of the contributors.
 #### Former contributors
 
 - Raphaël Bourgouin, Adam Dammou, Arno Donias, Yahya Bel Hajjam, Sohayb
-  El Yaktini : end-of-studies project at ENSEIRB
+  El Yaktini : end-of-studies project at ENSEIRB, contributed to v6.5
