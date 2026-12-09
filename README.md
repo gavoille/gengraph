@@ -71,6 +71,15 @@ cc -o gengraph2 -Isrc -Ilib/pcg-random/include -Ilib/handymacros -Ilib/clihe/inc
 
 For the GUI, wxWidgets 3 and wxSVG are required.
 
+### Supported platforms
+
+GenGraph is regularly tested on:
+- macOS latest (ARM64)
+- GNU/Linux Manjaro (x86_64)
+- Windows XP SP3 with [Cygwin](https://cygwin.org/) (x86)
+- Windows 10 with [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
+- Android 15 with [Termux](https://termux.dev/) (ARM64)
+
 ### Manual in PDF format
 
 You can use the print functionality of your web browser. Note that the

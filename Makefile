@@ -1,7 +1,7 @@
 include $(wildcard Makefile.local)
 
 AR := ar
-CHROME=chromium
+CHROME := chromium
 
 BUILD := _build
 BINDIR := $(BUILD)
@@ -13,7 +13,7 @@ DEPFILES := $(SRC:src/%.c=$(BUILD)/obj/deps/%.dep)
 DEPPROG := $(BUILD)/tools/dependencies
 DEPTEST = `$(LINK.c) $< -o $@-$(1) -DTEST_$(1) 2> /dev/null || echo -DUSE_$(2)`
 LIB := $(BUILD)/lib/libclihe.a $(BUILD)/lib/libpcg_random.a $(BUILD)/lib/handymacros.o
-CVERSION := gnu11
+CVERSION ?= gnu11
 CWARNINGS := -Wall -Wextra -Wwrite-strings -Wcast-qual \
 	-Wno-maybe-uninitialized -Wno-unused-local-typedefs -Wno-missing-field-initializers
 CFLAGS := -std=$(CVERSION) $(CWARNINGS) `$(DEPPROG) --cflags` -Isrc \
