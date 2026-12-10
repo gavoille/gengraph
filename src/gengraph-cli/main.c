@@ -25,6 +25,10 @@
   #include <signal.h>
 #endif
 
+#ifdef _WIN32
+  #include <windows.h>
+#endif
+
 
 query_stack QSTACK = { .cur = -1, .grpCur = -1 };
 
@@ -45,6 +49,20 @@ static void InitCLILibraries(void)
   // Clihe
   Clihe_singleLetterVariables = true;
   Clihe_showSyntaxErrors = true;
+
+  #ifdef _WIN32
+    // Windows
+    SetConsoleOutputCP(CP_UTF8);
+    HANDLE hOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleMode(hOutput, ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+  #endif
+}
+
+static void DeinitCLILibraries(void)
+{
+  #ifdef USE_READLINE
+    rl_clear_history();
+  #endif
 }
 
 
@@ -141,9 +159,7 @@ static void FreeSettings(void)
   }
 
   FreeSettings();
-  #ifdef USE_READLINE
-    rl_clear_history();
-  #endif
+  DeinitCLILibraries();
 
   return SETT.falseRetVal ? EXIT_FAILURE : EXIT_SUCCESS;
 }

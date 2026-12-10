@@ -7,8 +7,6 @@
   #include <cwx/cwx.h>
 #endif
 
-#include <unistd.h>
-
 
 void PrintInvocationCmd(HM_OStream * stream)
 /*

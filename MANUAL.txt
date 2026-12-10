@@ -377,10 +377,8 @@ OPTIONS
 
       Le système d'aide utilise l'encodage de caractères UTF-8 et les
       codes d'échappement ANSI pour la couleur, que le terminal doit
-      donc prendre en charge. Sous Windows, pour que l'affichage soit
-      correct, il vaut mieux faire un tube vers ``less -RS`` ou ``more
-      -fc`` de MSYS2, après avoir indiqué le nombre de colonnes dans la
-      variable d'environnement ``COLUMNS``.
+      donc prendre en charge. Le nombre de colonnes du terminal est
+      également lu dans la variable d'environnement ``COLUMNS``.
 
 ....  ``-help|? [<terme>]``
 ....  ``-<option>|<graphe> [<paramètre>]... ?``

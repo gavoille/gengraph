@@ -9,8 +9,6 @@
   #include <sys/wait.h>
   #include <pthread.h>
 #endif
-#include <unistd.h>
-
 
 
 /*

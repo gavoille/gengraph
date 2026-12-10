@@ -12,7 +12,10 @@
 #ifdef _POSIX_VERSION
   #include <sys/wait.h>
 #endif
-#include <unistd.h>
+
+#ifndef STDOUT_FILENO
+  #define STDOUT_FILENO 1
+#endif
 
 
 fixed_str GetFilePath(char const * filename, char const * folder)

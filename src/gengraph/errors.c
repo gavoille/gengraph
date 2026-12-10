@@ -2,7 +2,9 @@
 
 #include <clihe.h>
 
-#include <unistd.h>
+#ifndef STDERR_FILENO
+  #define STDERR_FILENO 2
+#endif
 
 
 void Error(int errorCode, ...)

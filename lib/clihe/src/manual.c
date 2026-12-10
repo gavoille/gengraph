@@ -2,8 +2,10 @@
 
 #include <stdlib.h>
 
-#ifdef _POSIX_VERSION
+#if defined _POSIX_VERSION
    #include <sys/ioctl.h>
+#elif defined _WIN32
+   #include <windows.h>
 #endif
 
 
@@ -56,11 +58,18 @@ void Clihe_updateWinSize(int fd)
    if (nbRowsStr != NULL) {
       Clihe_winSize.rows = atoi(nbRowsStr);
    }
-   #ifdef _POSIX_VERSION
+   #if defined _POSIX_VERSION
       if (nbColsStr == NULL || nbRowsStr == NULL || Clihe_winSize.cols <= 0 || Clihe_winSize.rows <= 0) {
          struct winsize winSize;
          ioctl(fd, TIOCGWINSZ, &winSize);
          Clihe_winSize = (Clihe_WinSize){ winSize.ws_row, winSize.ws_col };
+      }
+   #elif defined _WIN32
+      if ((fd == 1 || fd == 2) && (nbColsStr == NULL || nbRowsStr == NULL || Clihe_winSize.cols <= 0 || Clihe_winSize.rows <= 0)) {
+         CONSOLE_SCREEN_BUFFER_INFO csbi;
+         GetConsoleScreenBufferInfo(GetStdHandle(fd == 2 ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE), &csbi);
+         Clihe_winSize.cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+         Clihe_winSize.rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
       }
    #endif
    if (Clihe_winSize.cols <= 0) {
