@@ -80,6 +80,14 @@ GenGraph is regularly tested on:
 - Windows 10 with [MSYS2](https://www.msys2.org/)/MinGW64 (x86_64)
 - Android 15 with [Termux](https://termux.dev/) (ARM64)
 
+On Windows with MSVC and Clang, you can get a working application with
+this PowerShell command (after you have set `$env:path`, `$env:include`
+and `$env:lib` as needed):
+```
+clang -o gengraph.exe -Isrc -Ilib\pcg-random\include -Ilib\handymacros -Ilib\clihe\include -DNDEBUG -O2 `
+  -Wno-deprecated-declarations "-lclang_rt.builtins-x86_64" $(dir -Filter "*.c" -Recurse -Name | Select-String "^(lib|src)\\")
+```
+
 ### Manual in PDF format
 
 You can use the print functionality of your web browser. Note that the

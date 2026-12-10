@@ -995,6 +995,8 @@ HISTORIQUE
            grâce aux nouveaux tests.
          - Le mot clef ``autogen`` permet de générer aléatoirement les
            arguments des graphes (voir [[GRAPHES]]).
+         - Changement de la syntaxe des variantes : utilisation de mots
+           clefs facultatifs.
 
          Géométrie :
          - Les options [[``-xy``]] ne servent maintenant qu'à choisir
@@ -1031,6 +1033,8 @@ HISTORIQUE
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
          - Nouvelle option : [[``-test-ret``]].
+         - Changement de la syntaxe des variantes : utilisation de mots
+           clefs facultatifs (sauf pour [[``-check routing``]]).
 
          Autres options :
          - Nouvelles opérations : ``''-op sym-diff''``, ``''-op
@@ -1073,9 +1077,7 @@ HISTORIQUE
            formatées dans l'aide HTML, grâce à l'ajout de la
            fonctionnalité dans Clihe.
 
-         Autres :
-         - Changement de la syntaxe des variantes : utilisation de mots
-           clefs facultatifs (sauf pour [[``-check routing``]]).
+         Construction et nouveaux projets :
          - Début du développement d'une interface graphique pour
            GenGraph grâce à la nouvelle réflexivité des graphes.
          - ``make install`` et ``make uninstall`` fonctionnent
@@ -1083,3 +1085,5 @@ HISTORIQUE
            version par défaut.
          - GenGraph fonctionne maintenant sous Windows avec MinGW64, en
            utilisant les mêmes dépendances que l'interface graphique.
+         - Sous Windows avec MSVC et Clang, une commande PowerShell
+           permet de compiler GenGraph en version minimale.
