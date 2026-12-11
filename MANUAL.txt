@@ -536,13 +536,13 @@ OPTIONS
          la norme euclidienne (``L2``) qui est utilisée. Les valeurs
          possibles pour ℓ sont :
 
-          - ``L1``        →  $'|x|+|y|'$, distance de Manhattan
-          - ``L2``        →  $'sqrt(x^2+y^2)'$, norme euclidienne
-          - ``Lp <p>``    →  $'(|x|^p+|y|^p)^(1/p)'$, norme Lp avec ``p``>0
-          - ``Lmax``      →  $'max{|x|,|y|}'$
-          - ``Lmin``      →  $'min{|x|,|y|}'$
-          - ``poly <p>``  →  distance polygonale de paramètre ``p``
-          - ``hyper``     →  distance hyperbolique
+         - ``L1``        →  $'|x|+|y|'$, distance de Manhattan
+         - ``L2``        →  $'sqrt(x^2+y^2)'$, norme euclidienne
+         - ``Lp <p>``    →  $'(|x|^p+|y|^p)^(1/p)'$, norme Lp avec ``p``>0
+         - ``Lmax``      →  $'max{|x|,|y|}'$
+         - ``Lmin``      →  $'min{|x|,|y|}'$
+         - ``poly <p>``  →  distance polygonale de paramètre ``p``
+         - ``hyper``     →  distance hyperbolique
 
          Dans certains cas, il s'agit de pseudo-norme ou
          pseudo-distance. Par exemple, la norme ``Lmin`` ne vérifie pas
