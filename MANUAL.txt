@@ -1559,7 +1559,7 @@ OPTIONS
             (u',v') si le premier graphe contient l'arête ``u-u'`` et si
             le second contient l'arête ``v-v'``.
 
-....  CONNEXITÉ
+....  CONNEXITÉ / ACCESSIBILITÉ
 
          Ces opérations absorbent un graphe et fournissent un résultat
          dépendant de l'existence de chemins entre les sommets.
@@ -1594,6 +1594,21 @@ OPTIONS
 
             L'algorithme utilisé est le même que celui d'``''-op
             maincc''`` : parcours des arêtes, union-find.
+
+....     ``''-op power'' k``
+
+            Fournit le graphe élevé à la puissance ``k``, c'est-à-dire
+            le graphe dans lequel deux sommets sont connectés s'ils
+            étaient à distance ⩽ ``k``. Pour un graphe orienté, cela
+            correspond à faire une clôture transitive bornée. Cela
+            correspond aussi à élever la matrice d'adjacence à la
+            puissance ``k``.
+
+            Cette opération stocke le graphe opérande pendant son
+            initialisation, et stocke le résultat. Notons aussi qu'elle
+            simplifie le graphe (supprime les boucles et les arêtes
+            parallèles). L'algorithme consiste à faire un BFS borné pour
+            chaque sommet.
 
 ....  ENSEMBLISTES
 

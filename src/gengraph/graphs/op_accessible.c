@@ -1,6 +1,8 @@
 #include "common.h"
 #include "../comput/misc.h"
+#include "../graph.h"
 #include "../algos/algos.h"
+#include "../algos/exploration.h"
 
 
 static void GetCCGroups(query * Q, int ufParent[Q->n], int ufHeight[Q->n])
@@ -176,4 +178,28 @@ int group_op_cc(query * Q)
   free(bufs);
 
   return 0;
+}
+
+
+int op_power(query * Q)
+{
+  if (Q->code == QUERY_INIT) {
+    opaux_unary_samev(Q);
+    graph * subG = GenQueryGraph(Q->param.Q[0]);
+    graph * G = new_graph(Q->n);
+    param_bfs * p = new_param_bfs();
+    p->clean = 1;
+    p->hmax = Q->param.i[0];
+    for (int i = 0; i < G->n; ++i) {
+      bfs(subG, i, p);
+      G->d[i] = p->n - 1; // on saute le premier sommet qui est le sommet i
+      ALLOC(G->L[i], G->d[i]);
+      hm_memcpy(G->L[i], p->queue + 1, G->d[i]);
+    }
+    free_param_bfs(p);
+    free_graph(subG);
+    Q->G = G;
+  }
+
+  return stored(Q);
 }

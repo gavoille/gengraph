@@ -155,7 +155,7 @@ command_config const OPS[] = {
     CP_QUERIES(2),
   ),
 
-  // Connexité
+  // Connexité / accessibilité
   QUERY_CONFIG(
     ("maincc"),
     op_maincc,
@@ -176,6 +176,12 @@ command_config const OPS[] = {
     group_op_cc,
     CP_QUERIES(1),
     CP_GEN_GROUP(),
+  ),
+  QUERY_CONFIG(
+    ("power"),
+    op_power,
+    CP_QUERIES(1),
+    CP_INT("k", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
   ),
 
   // Ensemblistes

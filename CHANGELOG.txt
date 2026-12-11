@@ -1038,7 +1038,8 @@ HISTORIQUE
 
          Autres options :
          - Nouvelles opérations : ``''-op sym-diff''``, ``''-op
-           choice''``, ``''-op names''``, ``''-op unique-xy''``.
+           choice''``, ``''-op names''``, ``''-op unique-xy''``, ``''-op
+           power''``.
          - L'ancien ``-op names`` est renommé en ``''-op
            concat-names''``.
          - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
@@ -1057,8 +1058,8 @@ HISTORIQUE
            positionnements grâce à la génération avec des paramètres
            aléatoires, pour vérifier qu'ils ne plantent pas et que le
            même graphe est généré en mode [[``-fast``]].
-         - Doublement du nombre de fichiers de tests, mais GenGraph en
-           compte encore moins de 40 et est donc très pauvre en tests.
+         - Doublement du nombre de fichiers de tests. GenGraph en compte
+           à présent une quarantaine.
 
          Aide et erreurs :
          - Vérification des paramètres de graphes, opérations et

@@ -132,7 +132,7 @@ query_methods
   op_star, op_apex,
   op_subst_e, op_subst_v, op_blowup, op_subdiv,
   op_cartesian_prod, op_tensor_prod,
-  op_accessible, op_maincc, group_op_cc,
+  op_accessible, op_maincc, group_op_cc, op_power,
   op_union, op_union_s, op_union_de, op_inter, op_diff, op_sym_diff,
   op_apply_giso, op_giso_names, op_iso, op_span, op_isub, op_minor,
   op_concat_names, op_names;
