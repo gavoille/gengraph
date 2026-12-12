@@ -8,11 +8,11 @@ on:
 
 jobs:
   test:
-    name: Tests of ${{ SECTION }}
-    runs-on: ubuntu-latest
     strategy:
       matrix:
         SECTION: [ "graphs", "ops", "configs", "groups" ]
+    name: Tests of ${{ SECTION }}
+    runs-on: ubuntu-latest
     steps:
     - name: Building tests
       run: make build-test TESTSECTION=${{ SECTION }}
