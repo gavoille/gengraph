@@ -20,23 +20,23 @@ typedef struct { int x, y; long z; } triplet;
 /* Fonctions à passer en argument à MinMaxMoy */
 static int MMM_TableSize(int i, void const *data)
 {
-  table *const *T=data;
+  rs_table *const *T=data;
   return T[i]->n;
 }
 
 static int MMM_TableSizeMinusOne(int i, void const *data)
 {
-  table *const *T=data;
+  rs_table *const *T=data;
   return T[i]->n-1;
 }
 
 static bool MMM_TableNotNull(int i, void const *data)
 {
-  table *const *T=data;
+  rs_table *const *T=data;
   return T[i]!=NULL;
 }
 
-typedef struct { int const *C; table *const * T; } MMM_indirect_tables;
+typedef struct { int const *C; rs_table *const * T; } MMM_indirect_tables;
 
 static int MMM_IndirectTableSize(int i, void const *data)
 {
@@ -54,7 +54,7 @@ static bool MMM_IndirectTableNotNull(int i, void const *data)
   MinMaxMoy(n, &(MMM_indirect_tables){C,T}, MMM_IndirectTableSize, MMM_IndirectTableNotNull, str)
 
 
-int nca_bfs(int u, int v, param_bfs const *X)
+static int nca_bfs(int u, int v, param_bfs const *X)
 /*
   Calcule le plus petit ancêtre commun entre u et v dans l'arbre donné
   par le bfs X. Si la forêt n'est pas connexe, alors on renvoie -1.
@@ -76,7 +76,7 @@ int nca_bfs(int u, int v, param_bfs const *X)
   return u;
 }
 
-static inline int dist_nca(int u, int v, int w, int const* D)
+static int dist_nca(int u, int v, int w, int const* D)
 /*
   Calcule la distance de u à v dans un arbre via leur ancêtre commun
   w, en entré on doit avoir que D[u] est la distance de u à la racine
@@ -85,7 +85,7 @@ static inline int dist_nca(int u, int v, int w, int const* D)
 */
 { return D[u] + D[v] - (D[w]<<1); }
 
-static inline int dist_bfs(int u, int v, param_bfs const *X)
+static int dist_bfs(int u, int v, param_bfs const *X)
 /*
   Calcule la distance de u à v dans l'arbre (en fait la forêt) donné
   par le bfs X. Si les sommets sont dans des composantes connexes
@@ -99,14 +99,14 @@ static inline int dist_bfs(int u, int v, param_bfs const *X)
 }
 
 
-table *new_table(int n){
+static rs_table *new_rs_table(int n){
 /*
   Crée un objet de type table où les champs sont initialisés à leur
   valeurs par défaut, les pointeurs étant initialisés à NULL. Si n>0,
   alors les pointeurs (->node et ->dist) de taille n sont alloués, et
   le champ ->n est initialisé à n.
 */
-  NALLOC(table,X,1);
+  NALLOC(rs_table,X,1);
   X->n=0;
   X->node=NULL;
   X->dist=NULL;
@@ -122,7 +122,7 @@ table *new_table(int n){
   return X;
 }
 
-void free_table(table *X){
+static void free_rs_table(rs_table *X){
   if(X==NULL) return;
   free(X->node);
   free(X->dist);
@@ -138,10 +138,10 @@ void free_rs_cluster_tables(rs_cluster_tables *X)
   if(X==NULL) return;
   int u;
   for(u=0;u<X->n;u++){
-    free_table(X->B[u]);
-    free_table(X->S[u]);
-    free_table(X->R[u]);
-    free_table(X->W[u]);
+    free_rs_table(X->B[u]);
+    free_rs_table(X->S[u]);
+    free_rs_table(X->R[u]);
+    free_rs_table(X->W[u]);
   }
   free(X->B);
   free(X->S);
@@ -180,8 +180,8 @@ void free_rs_dcr_tables(rs_dcr_tables *X)
   if(X==NULL) return;
   int u;
   for(u=0;u<X->n;u++){
-    free_table(X->B[u]);
-    free_table(X->W[u]);
+    free_rs_table(X->B[u]);
+    free_rs_table(X->W[u]);
     free_param_bfs(X->S[u]); // libère aussi X->dist[u]
   }
   free(X->B);
@@ -204,11 +204,12 @@ void free_rs_tzrplg_tables(rs_tzrplg_tables *X)
   if(X==NULL) return;
   int u;
   for(u=0;u<X->n;u++){
-    free_table(X->B[u]);
-    free_table(X->L[u]);
+    free_rs_table(X->B[u]);
+    free_rs_table(X->L[u]);
   }
   free(X->B);
   free(X->L);
+  free(X->label);
   free(X);
 }
 
@@ -239,8 +240,8 @@ void free_rs_hdlbr_tables(rs_hdlbr_tables *X)
   if(X==NULL) return;
   int u;
   for(u=0;u<X->n;u++){
-    free_table(X->B[u]);
-    free_table(X->L[u]);
+    free_rs_table(X->B[u]);
+    free_rs_table(X->L[u]);
   }
   free(X->B);
   free(X->L);
@@ -440,7 +441,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   int const n=G->n;
   param_bfs *X0,*X;
   int u,v,i,j,r,t,center;
-  table **S,**B,**W,**R;
+  rs_table **S,**B,**W,**R;
   int *Z,*F;
 
   hm_printf(CHECK_OUT, "\nCLUSTER\n");
@@ -602,7 +603,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
 
     if(scenario.variant&1){ // variante "boules vides"
       if(X0->P[u]==-2) continue; // on ne fait rien si u est dans C
-      B[u]=new_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
+      B[u]=new_rs_table(0); // on crée une table B[u] vide, NB: B[u]->n=0
       B[u]->vpd=X0->P[u]; // voisin par défaut est le père de u
       continue;
     }
@@ -619,7 +620,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
     */
     if(r<0) continue; // rien à faire, on était parti d'un sommet de C
 
-    B[u]=new_table(0); // on crée la table B[u] vide, NB: B[u]->n=0
+    B[u]=new_rs_table(0); // on crée la table B[u] vide, NB: B[u]->n=0
 
     if(r>0){ // ne rien faire ici si r=0 (=si u voisin de C)
       X->hmax=r; bfs(G,u,X); // calcule un BFS depuis u de profondeur r
@@ -771,7 +772,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
     u=C[i]; if(u==center) continue;
     bfs(G,u,X); // calcule un BFS depuis u<>center de profondeur depthS
     t=min(X->n-1,F[i]-(H[u]==i)-(H[center]==i)); // t=nombre max de sommets dans S[u]
-    S[u]=new_table(t); // table S pour u
+    S[u]=new_rs_table(t); // table S pour u
     S[u]->n=0; // on se sert de S[u]->n comme indice
     /* on va parcourir les sommets du bfs() de profondeur <= depthS et
        ne garder que ceux de hash = i (ici i = hash(u) = hash(C[i]) */
@@ -799,7 +800,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
       REALLOC(S[u]->node,S[u]->n);
       REALLOC(S[u]->dist,S[u]->n);
     }else{ // si aucun sommet dans S[u], on efface S[u]
-      free_table(S[u]);
+      free_rs_table(S[u]);
       S[u]=NULL;
     }
   }
@@ -853,7 +854,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
     if((u!=center)&&(H[center]==i)) t--; // enlève u et aussi center si H[center]=i
     if(S[u]) t-=S[u]->n; // on enlève ceux déjà dans S[u]
     if(t>0){ // si table pas vide
-      R[u]=new_table(t); // table R pour u
+      R[u]=new_rs_table(t); // table R pour u
       R[u]->n=0; // on se sert de R[u]->n comme indice
     }
   }
@@ -918,7 +919,7 @@ rs_cluster_tables *rs_cluster(routing_scenario scenario, graph const* G, int k)
   ALLOC0(W,n); // tableau des tables W (vides au départ)
   for(i=0;i<k;++i){ // seulement pour les sommets u de C, y compris center
     u=C[i]; // u=sommet de C de couleur i
-    W[u]=new_table(0); // table W pour u, NB: W[u]->n=0
+    W[u]=new_rs_table(0); // table W pour u, NB: W[u]->n=0
     ALLOC(W[u]->node,k-1); // au plus k-1 voisins
     W[u]->vpd=center; // voisin par défaut = center
     if(scenario.variant&2) continue; // toutes les tables W seront vides
@@ -1272,8 +1273,8 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
       une couleur n'est portée par aucun sommet).
    */
 
-  NALLOC0(table*,B,n);  // B=tableau de n tables B (vides au départ)
-  NALLOC0(table*,W,n);  // W=tableau de n tables W (vides au départ)
+  NALLOC0(rs_table*,B,n);  // B=tableau de n tables B (vides au départ)
+  NALLOC0(rs_table*,W,n);  // W=tableau de n tables W (vides au départ)
   param_bfs *X=new_param_bfs(); // X=le résultat du bfs() depuis u
   NALLOC(int,T,n); // T=tableau pour la dernière couche de sommets
   int *K; if(agmnt) ALLOC0(K,n); // K=taille des boules inverses
@@ -1283,7 +1284,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
     c=0; // c=nombre de couleurs (différentes) déjà rencontrées
     X->cont=1; // évite de recalculer le début de l'arbre
     X->hmax=-1; // au départ on visite seulement u
-    W[u]=new_table(0); // W[u]->node[c]=-1 si la couleur c n'a pas été visitée
+    W[u]=new_rs_table(0); // W[u]->node[c]=-1 si la couleur c n'a pas été visitée
     ALLOCZ(W[u]->node,k,-1); // NB: on n'utilise pas ->dist
     W[u]->n=k; // taille de W[u]
     do{
@@ -1326,7 +1327,7 @@ rs_dcr_tables *rs_dcr(routing_scenario scenario, graph const* G, int k)
     }while((c<k)&&(X->n<n));
 
     // on construit B[u] à partir de X->queue et de T
-    B[u]=new_table(X->tf+i); // table de B[u]
+    B[u]=new_rs_table(X->tf+i); // table de B[u]
     B[u]->vpd=t; // t=+proche landmark de u=W[u]->node[0]
     B[u]->radius=X->hmax; // rayon de B[u], ne sert à rien pour DCR
 
@@ -1998,7 +1999,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   // lmin[u] = distance entre u et son plus proche landmark
   // label[u] = indice i du landmark le plus proche de u
 
-  NALLOCZ(table*,L,n,new_table(core_size)); // n tables L de taille core_size
+  NALLOCZ(rs_table*,L,n,new_rs_table(core_size)); // n tables L de taille core_size
   NALLOCZ(int,lmin,n,n); // par défaut lmin[u]=n
   NALLOC(int,label,n);
 
@@ -2023,7 +2024,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
 
   /*** Construction des tables B ***/
 
-  NALLOC0(table*,B,n); // tableau de n tables B (vides au départ)
+  NALLOC0(rs_table*,B,n); // tableau de n tables B (vides au départ)
   X=new_param_bfs(); // pour bfs() depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
 
@@ -2031,7 +2032,7 @@ rs_tzrplg_tables *rs_tzrplg(routing_scenario scenario, graph const* G, double t)
   for(u=0;u<n;u++){
     X->hmax=max(0,lmin[u]-1); // la boule contient les sommets
                               // strictement plus proche que le coeur
-    B[u]=new_table(0);
+    B[u]=new_rs_table(0);
     // si B n'est pas vide, alors on fait un BFS pour calculer B
     if(X->hmax){
       bfs(G,u,X);
@@ -2333,6 +2334,8 @@ rs_bc_tables *rs_bc(graph* G, int k)
         H_bfs->D[u]=0;
       }
     L[nbfs++]=H_bfs;
+  }else{
+    free_param_bfs(H_bfs);
   }
   REALLOC(L,nbfs); // réduit L
 
@@ -2449,13 +2452,12 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
   // L[u]->node[i]=parent du sommet u dans l'arbre BFS du i-ème landmark
   // L[u]->vpd[i]=indice de l(u), le plus proche landmark de u
 
-  NALLOCZ(table*,L,n,new_table(k)); // n tables de taille k>0
+  NALLOCZ(rs_table*,L,n,new_rs_table(k)); // n tables de taille k>0
   // par défaut L[u]->vpd=-1, il faut l'initialiser à 0
-  for(u=0;u<n;u++) {
+  for(u=0;u<n;u++){
     L[u]->vpd=0; // L[u]->vpd=indice du landmark le plus proche de u
     L[u]->n=k;
-    ALLOCZ(L[u]->node,k,-1);
-    ALLOCZ(L[u]->dist,k,-1);
+    for(i=0;i<k;++i) L[u]->node[i]=L[u]->dist[i]=-1;
   }
   param_bfs *X=new_param_bfs(); // structure utilisée pour le résultat du BFS depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
@@ -2488,7 +2490,7 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
   // Si u est un landmark, alors B[u]={u}, sinon u n'est pas
   // stocké dans B[u].
 
-  NALLOCZ(table*,B,n,new_table(0)); // n tables vides au départ
+  NALLOCZ(rs_table*,B,n,new_rs_table(0)); // n tables vides au départ
   X=new_param_bfs(); // structure utilisée pour le résultat du bfs depuis u
   X->clean=1; // initialisation complète des distances, puis partielle
 
@@ -2505,10 +2507,8 @@ rs_hdlbr_tables *rs_hdlbr(routing_scenario scenario, graph const* G, int k)
       B[u]->node[0]=Core[i];
       B[u]->dist[0]=L[u]->dist[i];
     }
-    //free(L[u]->dist); // ne sert plus à rien
-    //L[u]->dist=NULL;
   }
-  free(X);
+  free_param_bfs(X);
   hm_printf(CHECK_OUT, "- time to construct tables B: %s\n",TopChrono(1));
 
   /*** Calcul de la taille des boules inverse ***/

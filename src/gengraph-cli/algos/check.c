@@ -162,6 +162,7 @@ void Check(void)
 
       int *order=DFSOrder(p,Q->G->n);
       PrintArray("visit order: ",Q->G->n,order);
+      free(order);
       PrintArray("visit start date: ",Q->G->n,p->db);
       PrintArray("visit end date: ",Q->G->n,p->de);
 

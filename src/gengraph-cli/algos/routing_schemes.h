@@ -51,16 +51,16 @@ typedef struct {
   int *dist;  // distances
   int radius; // rayon d'une boule
   int vpd;    // voisin par défaut
-} table;
+} rs_table;
 
 
 // tables de routage globales pour rs_cluster()
 typedef struct {
   int n; // pour libérer les n tables
-  table **B; // les boules
-  table **S; // les spanning trees depuis les landmarks
-  table **R; // les sommets en charge des landmarks
-  table **W; // tables des voisins dans le cluster
+  rs_table **B; // les boules
+  rs_table **S; // les spanning trees depuis les landmarks
+  rs_table **R; // les sommets en charge des landmarks
+  rs_table **W; // tables des voisins dans le cluster
   int *H; // hashs des sommets
   int *C; // pour routage vers voisins de couleur i
   int center; // centre du cluster (pour scenario.variant=1)
@@ -77,8 +77,8 @@ typedef struct { // structure "boule-contiguë" spécifique au schéma AGMNT
 } contigue;
 
 typedef struct {
-  table **B; // B[u]=tables de voisinage indexées par les sommets
-  table **W; // W[u]=tables des représentants indexées par les couleurs
+  rs_table **B; // B[u]=tables de voisinage indexées par les sommets
+  rs_table **W; // W[u]=tables des représentants indexées par les couleurs
   param_bfs **S; // S[u]=bfs(u) pour u landmark (sinon =NULL)
   int *H; // H[u]=hash du sommet u
   int *C; // C[u]=couleur du sommet u
@@ -92,8 +92,8 @@ typedef struct {
 
 // tables de routage pour rs_tzrplg()
 typedef struct {
-  table **B; // boules
-  table **L; // landmarks
+  rs_table **B; // boules
+  rs_table **L; // landmarks
   int* label; // les étiquettes des sommets
   int n; // pour libérer les n tables
 } rs_tzrplg_tables;
@@ -110,8 +110,8 @@ typedef struct {
 
 // tables de routage pour rs_hdlbr()
 typedef struct {
-  table **B; // boules
-  table **L; // landmarks
+  rs_table **B; // boules
+  rs_table **L; // landmarks
   int* Core; // liste des landmarks
   int* H;    // hash des sommets
   int n;     // pour libérer les n tables
