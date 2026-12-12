@@ -12,16 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        test_section: [ "graphs", "ops", "configs", "groups" ]
+        test_section: [ "graphs", "ops", "configs", "groups", "formats" ]
     steps:
     - uses: actions/checkout@v7
     - name: Build tests
       run: make build-test -j5 TESTSECTION=${{ matrix.test_section }}
+    - name: Update packages
+      run: sudo apt update
+    - name: Install Graphviz
+      run: sudo apt install graphviz
+      if: matrix.test_section == "formats"
     - name: Run tests
       run: make test TESTSECTION=${{ matrix.test_section }}
     - name: Install Valgrind
-      run: |
-        sudo apt update
-        sudo apt install valgrind
+      run: sudo apt install valgrind
     - name: Run tests with Valgrind
       run: make test TESTSECTION=${{ matrix.test_section }} VALGRIND=1
