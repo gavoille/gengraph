@@ -37,11 +37,10 @@ ifeq (,$(filter debug test build-test html-coverage,$(MAKECMDGOALS)))
 else
 	BINDIR := $(BUILD)/debug
 	OBJDIR := $(BUILD)/obj/debug
-	CFLAGS += -Og -g -fprofile-arcs -ftest-coverage
-	LDLIBS += -lgcov
-	ifeq ($(USE_ASAN),1)
-		CFLAGS += -fsanitize=address,undefined -fno-omit-frame-pointer
-		LDLIBS += -fsanitize=address,undefined
+	CFLAGS += -Og -g
+	ifeq (1,$(USE_GCOV))
+		CFLAGS += -fprofile-arcs -ftest-coverage
+		LDLIBS += -lgcov
 	endif
 endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
@@ -94,7 +93,7 @@ clean:
 	echo 'Cleaning cwxWidgets...'
 	cd lib/cwxwidgets; $(MAKE) -s$(MAKEFLAGS) clean; cd ../..
 	echo 'Removing testing and profiling logs...'
-	$(RM) -r coverage.* *.json *.html .gitlab-ci-local *.xml vgcore.*
+	$(RM) -r coverage.* vgcore*
 
 build-test: $(TESTEXE)
 test: build-test
