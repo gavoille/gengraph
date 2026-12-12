@@ -47,7 +47,7 @@ endif
 OBJ := $(SRC:src/%.c=$(OBJDIR)/%.o)
 OBJ_NO_MAIN := $(filter-out $(OBJDIR)/gengraph-cli/main.o,$(OBJ))
 
-TESTSRC := $(wildcard test/*/*.c)
+TESTSRC := $(wildcard test/$(if $(TESTSECTION),$(TESTSECTION),*)/*.c)
 TESTSUBDIRS := $(shell cd test/ && find * -type d)
 TESTCOMMONSRC := $(wildcard test/*.c)
 TESTDEPFILES := $(TESTCOMMONSRC:test/%.c=$(BUILD)/test/%.dep)
@@ -98,7 +98,7 @@ clean:
 
 build-test: $(TESTEXE)
 test: build-test
-	./run-tests.sh
+	./run-tests.sh $(TESTSECTION)
 clean-test:
 	$(RM) $(TESTEXE)
 html-coverage: test
