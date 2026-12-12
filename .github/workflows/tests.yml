@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    name: Tests of $SECTION
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        SECTION: [ "graphs", "ops", "configs", "groups" ]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Building tests
+      run: make build-test TESTSECTION=$SECTION
+    - name: Running tests
+      run: make test TESTSECTION=$SECTION
+    - name: Running tests with Valgrind
+      run: make test TESTSECTION=$SECTION VALGRIND=1
