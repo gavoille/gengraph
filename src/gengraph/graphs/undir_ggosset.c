@@ -188,15 +188,14 @@ int schlafli(query* Q)
     // Q->param.i = (int[]){ 8, 2, 2, 3, 6, -1 } comme pour gosset
     ggosset(Q); // calcule rep[0..Q->n[, avec Q->n=56
     struct optim *optim=Q->data;
-    int const d=8; // =optim->dimSum
-    int (*rep)[d]=optim->rep;
+    int (*rep)[8]=optim->rep; // 8=optim->dimSum
 
     for(int u=0;u<27;u++){
       int x=2*u+2,
         b=(int)sqrt(x)-1;
       if(x<(b+1)*(b+2)) b--;
       x+=(u-(b+1)*(b+2)/2)>0; // x=(2u+2)+((u-pos(b))>1) = voisin dans Gosset
-      hm_memcpy(rep[u],rep[x],d); // NB: u<x
+      memcpy(rep[u],rep[x],sizeof(rep[u])); // NB: u<x
     }
     Q->n=27;
     return 0;
