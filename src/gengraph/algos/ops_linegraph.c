@@ -250,7 +250,8 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
 }
 
 
-static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNeighs[restrict data->lineG->n])
+static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNeighs[restrict data->lineG->n],
+  bits_t otherClique[restrict bitnslots(data->lineG->n * 2)])
 /*
   Crée la seconde extrémité de lineNode1, en ayant déterminé tous les
   nœuds-lignes incidents. Renvoie faux si le graphe ne peut pas être un
@@ -264,8 +265,15 @@ static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNei
   int nbCliqueNeighs = 0;
   for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
     int lineNode2 = lineG->L[lineNode1][neigh]; // chaque nœud-ligne voisin ayant une extrémité non décidée est ajouté à la clique
-    if (data->nbDecEnds[lineNode2] == 0 || // sauf s'il avait déjà une extrémité en commun
-        (data->nbDecEnds[lineNode2] == 1 && data->linesEnds[lineNode1].i != data->linesEnds[lineNode2].i)) {
+    if (data->nbDecEnds[lineNode2] == 0) {
+      cliqueNeighs[nbCliqueNeighs] = lineNode2;
+      ++nbCliqueNeighs;
+    } else if (data->nbDecEnds[lineNode2] == 1 && data->linesEnds[lineNode1].i != data->linesEnds[lineNode2].i) {
+      // sauf s'il avait déjà une extrémité en commun
+      if (bit(otherClique, data->linesEnds[lineNode2].i)) {
+        return false; // un autre nœud sélectionné déjà dans une clique en commun avec lineNode2
+      }
+      bit_on(otherClique, data->linesEnds[lineNode2].i);
       cliqueNeighs[nbCliqueNeighs] = lineNode2;
       ++nbCliqueNeighs;
     }
@@ -280,6 +288,9 @@ static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNei
   AssignNewEnd(data, lineNode1, newRootNode, nbCliqueNeighs); // on y connecte les nœuds-lignes de la clique
   for (int neigh = 0; neigh < nbCliqueNeighs; ++neigh) {
     int lineNode2 = cliqueNeighs[neigh];
+    if (data->nbDecEnds[lineNode2] == 1) {
+      bit_off(otherClique, data->linesEnds[lineNode2].i);
+    }
     AssignNewEnd(data, lineNode2, newRootNode, nbCliqueNeighs);
     if (data->nbDecEnds[lineNode2] == 2 && data->nbUsedNeighs[lineNode2] != lineG->d[lineNode2]) {
       return false;
@@ -290,7 +301,8 @@ static bool CreateSecondEnd(root_graph_data * data, int lineNode1, int cliqueNei
 }
 
 
-static bool ProcessHalfExamined(root_graph_data * data, int touchedNeigh[restrict data->lineG->n])
+static bool ProcessHalfExamined(root_graph_data * data, int touchedNeigh[restrict data->lineG->n],
+  bits_t otherClique[restrict bitnslots(data->lineG->n * 2)])
 /*
   Traite les nœuds-lignes se trouvant dans la file halfExamined, en
   créant leur seconde extrémité s'ils ne l'ont pas encore. Renvoie faux
@@ -300,7 +312,7 @@ static bool ProcessHalfExamined(root_graph_data * data, int touchedNeigh[restric
   while (data->beginHalfExamined < data->endHalfExamined) {
     int lineNode = data->halfExamined[data->beginHalfExamined];
     if (data->nbDecEnds[lineNode] == 1) {
-      bool isLineGraph = CreateSecondEnd(data, lineNode, touchedNeigh);
+      bool isLineGraph = CreateSecondEnd(data, lineNode, touchedNeigh, otherClique);
       if (!isLineGraph) {
         return false;
       }
@@ -354,7 +366,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
     } else if (data.nbDecEnds[lineNode] == 0) {
       bool isLineGraph =
           CreateFirstEnd(&data, lineNode, nodesBuf, bitsBufs) &&
-            ProcessHalfExamined(&data, nodesBuf);
+            ProcessHalfExamined(&data, nodesBuf, bitsBufs[0]); // bitsBufs[0] pas assez grand, on empiète sur bitsBufs[1]
       if (!isLineGraph) {
         goto let_it_free;
       }
