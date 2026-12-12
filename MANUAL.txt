@@ -1602,7 +1602,7 @@ OPTIONS
             étaient à distance ⩽ ``k``. Pour un graphe orienté, cela
             correspond à faire une clôture transitive bornée. Cela
             correspond aussi à élever la matrice d'adjacence à la
-            puissance ``k``.
+            puissance ``k`` si le graphe était déjà simple.
 
             Cette opération stocke le graphe opérande pendant son
             initialisation, et stocke le résultat. Notons aussi qu'elle

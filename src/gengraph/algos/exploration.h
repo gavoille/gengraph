@@ -59,7 +59,7 @@ typedef struct {
                 passe à 2. Cela sert à augmenter progressivement la
                 hauteur jusqu'à obtenir une certaine condition. */
   int vmax;  // arrête le parcours lorsque vmax sommets ont été parcourus
-  int hmax;  // arrête le parcours lorsqu'un sommet de hauteur > hmax doit être visité
+  int hmax;  // arrête le parcours lorsqu'un sommet de hauteur => hmax doit être visité
 } param_bfs;
 
 param_bfs *new_param_bfs(void);
