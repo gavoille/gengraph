@@ -1,5 +1,5 @@
 GenGraph v6.5 (décembre 2026) [dev] – © Cyril Gavoille, licence CeCILL-C
-[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://gitlab.com/gavoille/gengraph]]]
+[[[https://dept-info.labri.fr/~gavoille/]]] – [[[https://github.com/gavoille/gengraph]]]
 
 
 USAGE

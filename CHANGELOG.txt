@@ -1078,7 +1078,7 @@ HISTORIQUE
            formatées dans l'aide HTML, grâce à l'ajout de la
            fonctionnalité dans Clihe.
 
-         Construction et nouveaux projets :
+         Dépôt, construction et outils :
          - Début du développement d'une interface graphique pour
            GenGraph grâce à la nouvelle réflexivité des graphes.
          - ``make install`` et ``make uninstall`` fonctionnent
@@ -1088,3 +1088,5 @@ HISTORIQUE
            utilisant les mêmes dépendances que l'interface graphique.
          - Sous Windows avec MSVC et Clang, une commande PowerShell
            permet de compiler GenGraph en version minimale.
+         - GenGraph est maintenant disponible sur GitHub pour profiter
+           de l'intégration continue.
