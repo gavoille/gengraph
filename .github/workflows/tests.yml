@@ -20,7 +20,9 @@ jobs:
     - name: Update packages
       run: sudo apt update
     - name: Install Graphviz
-      run: sudo apt install graphviz
+      run: |
+        sudo apt install graphviz
+        sudo dot -c
       if: matrix.test_section == 'formats'
     - name: Run tests
       run: make test TESTSECTION=${{ matrix.test_section }}
