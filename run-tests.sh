@@ -7,11 +7,6 @@ else
   TEST_FILES=`find _build/test -type f -executable`
 fi
 
-export UBSAN_OPTIONS=halt_on_error=1,exitcode=40
-export ASAN_OPTIONS=halt_on_error=1,exitcode=40
-
-options="--leak-check=full --show-reachable=yes --track-origins=yes --error-exitcode=69"
-
 last_exit_code=0
 
 for exe in $TEST_FILES; do

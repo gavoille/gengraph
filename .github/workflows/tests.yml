@@ -19,3 +19,7 @@ jobs:
       run: make build-test -j5 TESTSECTION=${{ matrix.test_section }}
     - name: Run tests
       run: make test TESTSECTION=${{ matrix.test_section }}
+    - name: Install Valgrind
+      run: sudo apt install valgrind
+    - name: Run tests with Valgrind
+      run: make test TESTSECTION=${{ matrix.test_section }} VALGRIND=1
