@@ -21,7 +21,7 @@ jobs:
       run: sudo apt update
     - name: Install Graphviz
       run: sudo apt install graphviz
-      if: matrix.test_section == "formats"
+      if: matrix.test_section == 'formats'
     - name: Run tests
       run: make test TESTSECTION=${{ matrix.test_section }}
     - name: Install Valgrind
