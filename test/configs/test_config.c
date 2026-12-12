@@ -69,6 +69,8 @@ int main(void)
     assert(QSTACK.cur == -1);
   }
 
+  free(TSTACK.tests);
+
 
   DeinitTest();
 }
