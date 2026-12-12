@@ -14,6 +14,7 @@ jobs:
       matrix:
         test_section: [ "graphs", "ops", "configs", "groups" ]
     steps:
+    - uses: actions/checkout
     - name: Building tests
       run: make build-test TESTSECTION=${{ matrix.test_section }}
     - name: Running tests
