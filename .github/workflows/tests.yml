@@ -8,15 +8,15 @@ on:
 
 jobs:
   test:
+    name: Tests of ${{ matrix.test_section }}
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        SECTION: [ "graphs", "ops", "configs", "groups" ]
-    name: Tests of ${{ SECTION }}
-    runs-on: ubuntu-latest
+        test_section: [ "graphs", "ops", "configs", "groups" ]
     steps:
     - name: Building tests
-      run: make build-test TESTSECTION=${{ SECTION }}
+      run: make build-test TESTSECTION=${{ matrix.test_section }}
     - name: Running tests
-      run: make test TESTSECTION=${{ SECTION }}
+      run: make test TESTSECTION=${{ matrix.test_section }}
     - name: Running tests with Valgrind
-      run: make test TESTSECTION=${{ SECTION }} VALGRIND=1
+      run: make test TESTSECTION=${{ matrix.test_section }} VALGRIND=1
