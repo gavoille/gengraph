@@ -1,7 +1,7 @@
 _*
 /gengraph.c
 /lib/**/*.[oa]
+/Makefile.local
 /gg-visu*
-/gitlab.webloc
+/*.webloc
 vgcore*
-Makefile.local
