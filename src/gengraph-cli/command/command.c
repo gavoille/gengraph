@@ -108,20 +108,6 @@ int VertexNumGenerator(void * data, command_data * C)
   return randomu(subQ != NULL && subQ->initialized ? subQ->n + 1 + info->shift : 16);
 }
 
-bool VertexNumGroupChecker(int * val, void * data, command_data * C)
-{
-  (void)data;
-  query * subQ = C->param.Q.data[C->valIndex];
-  return 0 <= *val && (!subQ->initialized || *val < subQ->n);
-}
-
-int VertexNumGroupGenerator(void * data, command_data * C)
-{
-  (void)data;
-  query * subQ = C->param.Q.data[C->valIndex];
-  return randomu(subQ->initialized ? subQ->n : 16);
-}
-
 
 bool FloatBoundsChecker(double * val, void * data, command_data * C)
 {

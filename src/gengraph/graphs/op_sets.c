@@ -103,7 +103,7 @@ static int * UnionSApplyInv(int * resultD, int const * L, int const * vAssocInv,
       dynarr_push(&result, j);
     } else {
       for (int k = 0; k < nm; ++k) {
-        if (merges[k][Qnum] == j) {
+        if (merges[k][Qnum] == L[a]) {
           dynarr_push(&result, k);
         }
       }
@@ -141,7 +141,7 @@ int op_union_s(query * Q)
       }
     }
 
-    Q->n = 0; // est diminué plus bas
+    Q->n = nm; // est modifié à la fin
     for (int Qnum = 0; Qnum < nQ; ++Qnum) {
       Q->n += Q->param.Q[Qnum]->n;
     }
@@ -185,7 +185,7 @@ int op_union_s(query * Q)
       }
     }
     free(mergedSorted);
-    Q->n = i; // la vraie valeur de Q->n, inférieure à la précédente
+    Q->n = i; // la vraie valeur de Q->n
     REALLOC(vAssoc, Q->n);
     INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     return 0;
@@ -221,17 +221,25 @@ int op_union_s(query * Q)
     if (iAssoc.i < 0) { // sommet fusionné
       Q->L = NULL;
       Q->d = 0;
+      int dAlloc = 0;
       for (int Qnum = 0; Qnum < nQ; ++Qnum) {
         query * subQ = Q->param.Q[Qnum];
+        if (merges[Q->i][Qnum] < 0) {
+          continue;
+        }
         QueryList(subQ, merges[Q->i][Qnum]);
         int d = subQ->d;
         int * L = UnionSApplyInv(&d, subQ->L, optim->vAssocInv[Qnum], Qnum, nm, nQ, merges);
         free(subQ->L);
-        REALLOC(Q->L, Q->d + d); // on ajoute L à Q->L
-        memcpy(Q->L + Q->d, L, d * sizeof(*L));
+        if (dAlloc < Q->d + d) {
+          dAlloc = max(dAlloc * 3 / 2, Q->d + d);
+          REALLOC(Q->L, dAlloc);
+        }
+        hm_memcpy(Q->L + Q->d, L, d); // on ajoute L à Q->L
         Q->d += d;
         free(L);
       }
+      REALLOC(Q->L, Q->d);
     } else { // sommet non fusionné
       query * subQ = Q->param.Q[iAssoc.Qnum];
       QueryList(subQ, iAssoc.i);

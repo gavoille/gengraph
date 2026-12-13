@@ -11,6 +11,21 @@ static void SubdivModify(command_data * C, void * data)
 }
 
 
+bool UnionSChecker(int * val, void * data, command_data * C)
+{
+  (void)data;
+  query * subQ = C->param.Q.data[C->valIndex];
+  return (!subQ->initialized || *val < subQ->n);
+}
+
+int UnionSGenerator(void * data, command_data * C)
+{
+  (void)data;
+  query * subQ = C->param.Q.data[C->valIndex];
+  return randomu((subQ->initialized ? subQ->n : 16) + 1) - 1;
+}
+
+
 command_config const OPS[] = {
   // Arêtes
   QUERY_CONFIG(
@@ -203,7 +218,7 @@ command_config const OPS[] = {
     CP_INT_TUPLES_VAR_LEN(
       ("n", CC_INT_BOUNDS_GEN(0, 3)),
       0,
-      ("v_%d,%d", CC_VERTEX_NUM_GROUP()),
+      ("v_%d,%d", .checker = UnionSChecker, .generator = UnionSGenerator),
       ListValueNameFrom1,
     ),
   ),

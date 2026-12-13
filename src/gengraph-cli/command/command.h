@@ -79,8 +79,6 @@ bool NotZeroChecker(int * val, void * data, command_data * C);
 int NotZeroGenerator(void * data, command_data * C);
 bool VertexNumChecker(int * val, void * data, command_data * C);
 int VertexNumGenerator(void * data, command_data * C);
-bool VertexNumGroupChecker(int * val, void * data, command_data * C);
-int VertexNumGroupGenerator(void * data, command_data * C);
 
 bool FloatBoundsChecker(double * val, void * data, command_data * C);
 double FloatBoundsGenerator(void * data, command_data * C);
@@ -574,10 +572,6 @@ struct command_param {
 // Pour demander aux entiers d'être un nombre de sommets ou numéro de sommet (avec shift=-1) de sous-requête
 #define CC_VERTEX_NUM(queryIndex, shift) \
   .checker = VertexNumChecker, .generator = VertexNumGenerator, .data = (int[]){ queryIndex, shift }
-
-// Pour demander aux entiers d'être un numéro de sommet de sous-requête correspondant à leur position dans un n-uplet
-#define CC_VERTEX_NUM_GROUP() \
-  .checker = VertexNumGroupChecker, .generator = VertexNumGroupGenerator
 
 // Pour forcer les flottants à être dans un intervalle
 #define CC_FLOAT_BOUNDS(minVal, maxVal, genMinVal, genMaxVal) \
