@@ -5184,6 +5184,14 @@ GRAPHES
          dont chaque sommet est adjacent à un seul sommet d'une des
          autres cliques.
 
+         Ex3 : gengraph ''for-graph'' c 0 $k 1 \
+                   i "(c * (c + 1)) / 2" "((c + 1) * (c + 2)) / 2" 1 j "i + 1" "((c + 1) * (c + 2)) / 2" 1 . . i j
+                 ''for-graph'' c 1 $k 1 . . "((c * (c + 1)) / 2) - 1" "(c * (c + 1)) / 2"
+                 ''-op union'' -fast -visu
+
+         Cet exemple permet d'obtenir une chaîne de cliques de taille 1
+         à ``$k``.
+
          L'analyseur d'expressions et de gardes est le même que pour
          ``''calls-tree''`` et a donc les mêmes fonctionnalités et
          contraintes.
