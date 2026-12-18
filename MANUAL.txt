@@ -1953,6 +1953,24 @@ OPTIONS
             est inutile de spécifier plus d'une source avec un graphe
             connexe non orienté.
 
+....     ``-check dijkstra <s> <d>``
+
+            Cherche le chemin le plus court de ``s`` à ``d``. Le chemin
+            et sa longueur sont affichés, ainsi que le nombre de sommets
+            et d'arêtes visités.
+
+            L'algorithme est le même que pour [[``-check a*``]], en
+            changeant simplement l'heuristique pour qu'elle ne favorise
+            les sommets qu'en fonction de leur distance à la source.
+
+....     ``-check a* <s> <d>``
+....     ``-check astar <s> <d>``
+
+            Cherche le chemin le plus court de ``s`` à ``d``. Le chemin
+            et sa longueur sont affichés, ainsi que le nombre de sommets
+            et d'arêtes visités. Cet algorithme ne fonctionne que pour
+            les graphes géométriques.
+
 ....     ``-check deg [<v>]``
 ....     ``-check edge[s] [<v>]``
 

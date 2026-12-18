@@ -90,33 +90,6 @@ command_config const CHECKS[] = {
       ListValueNameFrom1,
     ),
   ),
-  CHECK_CONFIG(
-    ("dijkstra"),
-    CHECK_DIJKSTRA,
-    CP_INT("s", CC_VERTEX_NUM(0, -1)),
-    CP_INT("d", CC_VERTEX_NUM(0, -1)),
-  ),
-  CHECK_CONFIG(
-    ("astar", "a*"),
-    CHECK_ASTAR,
-    CP_INT("s", CC_VERTEX_NUM(0, -1)),
-    CP_INT("d", CC_VERTEX_NUM(0, -1)),
-  ),
-  CHECK_CONFIG(
-    ("dijkstra-multi"),
-    CHECK_DIJKSTRA_MULTI,
-    CP_LIST(
-      ("k_1", CC_INT_BOUNDS(1, INT_MAX, 1, 3)),
-      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
-      ListValueNameFrom1,
-    ),
-    CP_LIST(
-      ("k_2", CC_INT_BOUNDS_GEN(0, 3)),
-      (CP_INT("d_%d", CC_VERTEX_NUM(0, -1))),
-      ListValueNameFrom1,
-    ),
-    CP_INT("g", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
-  ),
   CHECK_CONFIG(("stretch"), CHECK_STRETCH),
   CHECK_CONFIG(("volm"), CHECK_VOLM),
   CHECK_CONFIG(
@@ -133,6 +106,33 @@ command_config const CHECKS[] = {
       (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
       ListValueNameFrom1,
     ),
+  ),
+  CHECK_CONFIG(
+    ("dijkstra"),
+    CHECK_DIJKSTRA,
+    CP_INT("s", CC_VERTEX_NUM(0, -1)),
+    CP_INT("d", CC_VERTEX_NUM(0, -1)),
+  ),
+  CHECK_CONFIG(
+    ("astar", "a*"),
+    CHECK_ASTAR,
+    CP_INT("s", CC_VERTEX_NUM(0, -1)),
+    CP_INT("d", CC_VERTEX_NUM(0, -1)),
+  ),
+  CHECK_CONFIG(
+    ("dijkstra-multi"),
+    CHECK_DIJKSTRA_MULTI,
+    CP_LIST(
+      ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 3)),
+      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
+    ),
+    CP_LIST(
+      ("p", CC_INT_BOUNDS_GEN(0, 3)),
+      (CP_INT("d_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
+    ),
+    CP_INT("g", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
   ),
   CHECK_CONFIG(
     ("deg", "edge", "edges"),

@@ -515,6 +515,7 @@ void Check(void)
     int nsources = CHECK.param.i[0], ndests = CHECK.param.i[1 + nsources], goal = CHECK.param.i[2 + nsources + ndests];
     param_astar * p = new_param_astar2(Q->n, nsources, CHECK.param.i + 1, ndests, CHECK.param.i + 2 + nsources,
       goal == 0 ? 1 : goal, heurist_dijkstra);
+    AStar(Q->G, p);
     hm_printf(CHECK_OUT, "reached %d/%d\n", p->done, goal);
     hm_printf(CHECK_OUT, "parent:");
     for (int i = 0; i < Q->n; ++i) {

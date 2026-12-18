@@ -845,6 +845,7 @@ void free_param_astar(param_astar * p)
   free(p->dests);
   free(p->parent);
   free(p->dist);
+  free(p);
 }
 
 
