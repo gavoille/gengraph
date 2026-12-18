@@ -484,6 +484,51 @@ void Check(void)
     hm_printf(CHECK_OUT, "%d in total\n", printData.n);
   } break;
 
+  case CHECK_ASTAR:
+    if (Q->G->pos == NULL) {
+      FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
+    }
+    FALLTHROUGH;
+  case CHECK_DIJKSTRA: {
+    InitWeightsForCheck(Q);
+    int source = CHECK.param.i[0], dest = CHECK.param.i[1];
+    param_astar * p = new_param_astar(Q->n, source, dest, CHECK.mode == CHECK_ASTAR ? heurist_astar : heurist_dijkstra);
+    AStar(Q->G, p);
+    if (p->done < 1) {
+      hm_printf(CHECK_OUT, "no path from %d to %d\n", source, dest);
+    } else {
+      int * path = ParentsToPath(p->parent, dest);
+      hm_printf(CHECK_OUT, "dist %d -> %d: %lf\n", source, dest, p->dist[dest]);
+      hm_printf(CHECK_OUT, "path:");
+      for (int i = 0; path[i] != dest; ++i) {
+        hm_printf(CHECK_OUT, " %d", path[i]);
+      }
+      hm_printf(CHECK_OUT, " %d\n", dest);
+      free(path);
+    }
+    hm_printf(CHECK_OUT, "%d visited vertices, %d visited edges\n", p->nvv, p->nve);
+    free_param_astar(p);
+  } break;
+
+  case CHECK_DIJKSTRA_MULTI: {
+    InitWeightsForCheck(Q);
+    int nsources = CHECK.param.i[0], ndests = CHECK.param.i[1 + nsources], goal = CHECK.param.i[2 + nsources + ndests];
+    param_astar * p = new_param_astar2(Q->n, nsources, CHECK.param.i + 1, ndests, CHECK.param.i + 2 + nsources,
+      goal == 0 ? 1 : goal, heurist_dijkstra);
+    hm_printf(CHECK_OUT, "reached %d/%d\n", p->done, goal);
+    hm_printf(CHECK_OUT, "parent:");
+    for (int i = 0; i < Q->n; ++i) {
+      int par = p->parent[i];
+      hm_printf(CHECK_OUT, par < 0 ? " -" : par == i ? " _" : " %d", par);
+    }
+    hm_printf(CHECK_OUT, "\ndist:");
+    for (int i = 0; i < Q->n; ++i) {
+      hm_printf(CHECK_OUT, " %lf", p->dist[i]);
+    }
+    hm_printf(CHECK_OUT, "\n%d visited vertices, %d visited edges\n", p->nvv, p->nve);
+    free_param_astar(p);
+  } break;
+
   case CHECK_INFO:{
     hm_printf(CHECK_OUT, "- command: "); PrintInvocationCmd(CHECK_OUT); hm_printf(CHECK_OUT, "\n");
     hm_printf(CHECK_OUT, "- main seed: %" PRIu64 "\n", FORMAT.mainSeed);
@@ -611,7 +656,7 @@ void Check(void)
       fixed_str valsStr; sprintf(valsStr.s, "%d %lg", CHECK.rscen.variant, t);
       FatalErrorSeeHelp(GGERR_INVALID_VALUES_SEE_HELP, "v t", valsStr.s); // valeurs impossibles
     }
-    hm_printf(CHECK_OUT, "- parameter: %g\n",t);
+    hm_printf(CHECK_OUT, "- parameter: %lg\n",t);
     Bar();
 
     // construit, teste, puis libère les tables

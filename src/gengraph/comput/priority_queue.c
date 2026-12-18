@@ -37,9 +37,10 @@ void free_PQIntBasic(PriorityQueue(int) * pq)
 
 void PQ_Upgrade_(PriorityQueue(void) * pq, size_t pos, void const * val)
 {
+  void const * tmp;
   ++pos;
-  while (pos > 1 && pq->fcmp(val, pq->getValue(pq->queue.data, (pos >> 1) - 1), pq->extra)) {
-    pq->setValue(pq, pos - 1, pq->getValue(pq->queue.data, (pos >> 1) - 1));
+  while (pos > 1 && (tmp = pq->getValue(pq->queue.data, (pos >> 1) - 1), pq->fcmp(val, tmp, pq->extra) < 0)) {
+    pq->setValue(pq, pos - 1, tmp);
     pos >>= 1;
   }
   pq->setValue(pq, pos - 1, val);
@@ -47,19 +48,21 @@ void PQ_Upgrade_(PriorityQueue(void) * pq, size_t pos, void const * val)
 
 void PQ_Downgrade_(PriorityQueue(void) * pq, size_t pos, void const * val)
 {
+  void const * tmp1, * tmp2;
   ++pos;
   while (pos << 1 <= pq->queue.len) {
+    tmp1 = pq->getValue(pq->queue.data, (pos << 1) - 1);
     if (pos << 1 < pq->queue.len &&
-        pq->fcmp(pq->getValue(pq->queue.data, pos << 1), pq->getValue(pq->queue.data, (pos << 1) - 1), pq->extra)) {
-      if (pq->fcmp(val, pq->getValue(pq->queue.data, pos << 1), pq->extra)) {
+        (tmp2 = pq->getValue(pq->queue.data, pos << 1), pq->fcmp(tmp2, tmp1, pq->extra) < 0)) {
+      if (pq->fcmp(val, tmp2, pq->extra) < 0) {
         break;
       }
-      pq->setValue(pq, pos - 1, pq->getValue(pq->queue.data, pos << 1));
+      pq->setValue(pq, pos - 1, tmp2);
       pos = (pos << 1) + 1;
-    } else if (pq->fcmp(val, pq->getValue(pq->queue.data, (pos << 1) - 1), pq->extra)) {
+    } else if (pq->fcmp(val, tmp1, pq->extra) < 0) {
       break;
     } else {
-      pq->setValue(pq, pos - 1, pq->getValue(pq->queue.data, (pos << 1) - 1));
+      pq->setValue(pq, pos - 1, tmp1);
       pos <<= 1;
     }
   }

@@ -850,7 +850,7 @@ void free_param_astar(param_astar * p)
 
 typedef struct {
   int * indices;
-  void * costs;
+  double * costs;
 } astar_pq_extra;
 
 static void AStarPQ_SetIntValue(PriorityQueue(void) * pq, size_t pos, void const * val)
@@ -863,11 +863,11 @@ static void AStarPQ_SetIntValue(PriorityQueue(void) * pq, size_t pos, void const
 }
 
 
-static int fcmp_astar(void const * up, void const * vp, void * costsp)
+static int fcmp_astar(void const * up, void const * vp, void * extra)
 {
   int const * u = up, * v = vp;
-  double const * costs = costsp;
-  return costs[*u] < costs[*v] ? -1 : costs[*u] == costs[*v] ? 0 : 1;
+  astar_pq_extra * e = extra;
+  return e->costs[*u] < e->costs[*v] ? -1 : e->costs[*u] == e->costs[*v] ? 0 : 1;
 }
 
 
@@ -880,7 +880,7 @@ double heurist_dijkstra(graph const * G, param_astar * p, int u)
 double heurist_astar(graph const * G, param_astar * p, int u)
 {
   double cost = INFINITY;
-  for (int i = 0; i < p->ndests; ++p) {
+  for (int i = 0; i < p->ndests; ++i) {
     int dest = p->dests[i];
     cost = min(cost, hypot(G->pos[dest].x - G->pos[u].x, G->pos[dest].y - G->pos[u].y));
   }
@@ -917,6 +917,7 @@ void AStar(graph const * G, param_astar * p)
   }
 
   p->done = 0;
+  p->nvv = p->nve = 0;
   while (!PQ_Empty(&pq)) {
     int u = PQ_Top(&pq);
     PQ_Pop(&pq);
@@ -926,16 +927,21 @@ void AStar(graph const * G, param_astar * p)
         break;
       }
     }
+    ++p->nvv;
+    p->nve += G->d[u];
     for (int a = 0; a < G->d[u]; ++a) {
       int v = G->L[u][a];
-      bool inQueue = p->parent[v] >= 0;
-      p->parent[v] = u;
-      p->dist[v] = p->dist[u] + G->W[u][a];
-      costs[v] = p->heurist(G, p, v);
-      if (inQueue) {
-        PQ_Upgrade(&pq, indicesInPQ[v], &v);
-      } else {
-        PQ_Push(&pq, &v);
+      bool reached = p->parent[v] >= 0;
+      double dist = p->dist[u] + G->W[u][a];
+      if (dist < p->dist[v]) {
+        p->parent[v] = u;
+        p->dist[v] = p->dist[u] + G->W[u][a];
+        costs[v] = p->heurist(G, p, v);
+        if (reached) {
+          PQ_Upgrade(&pq, indicesInPQ[v], v);
+        } else {
+          PQ_Push(&pq, v);
+        }
       }
     }
   }
@@ -944,4 +950,26 @@ void AStar(graph const * G, param_astar * p)
   free(dests);
   free(indicesInPQ);
   free(costs);
+}
+
+
+int * ParentsToPath(int const parents[], int destV)
+/*
+  Renvoie un chemin, terminé par "destV" et déterminé par "parents". La
+  source est le premier sommet rencontré dont le parent est lui-même ou
+  inférieur à zéro.
+*/
+{
+  int n = 1, u = destV;
+  while (parents[u] >= 0 && parents[u] != u) {
+    ++n;
+    u = parents[u];
+  }
+  NALLOC(int, path, n);
+  u = destV;
+  for (int i = n - 1; i >= 0; --i) {
+    path[i] = u;
+    u = parents[u];
+  }
+  return path;
 }

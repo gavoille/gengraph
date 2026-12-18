@@ -6,6 +6,7 @@
 
 
 // Structure générique de file à priorité, utilisable avec les fonctions ci-dessous
+// Place l'élément le plus petit en premier
 #define DeclarePriorityQueue(type) \
   typedef struct PriorityQueue(type) PriorityQueue(type); \
   struct PriorityQueue(type) { \
@@ -31,8 +32,8 @@ void PQ_Downgrade_(PriorityQueue(void) * pq, size_t pos, void const * val);
 void PQ_Push_(PriorityQueue(void) * pq, void const * val, size_t itemSize);
 void PQ_Pop_(PriorityQueue(void) * pq, size_t itemSize);
 
-#define PQ_Upgrade(pq_addr, pos, val) PQ_Upgrade_((PriorityQueue(void) *)(pq_addr), pos, val)
-#define PQ_Downgrade(pq_addr, pos, val) PQ_Downgrade_((PriorityQueue(void) *)(pq_addr), pos, val)
+#define PQ_Upgrade(pq_addr, pos, val) PQ_Upgrade_((PriorityQueue(void) *)(pq_addr), pos, (typeof(val)[]){ val })
+#define PQ_Downgrade(pq_addr, pos, val) PQ_Downgrade_((PriorityQueue(void) *)(pq_addr), pos, (typeof(val)[]){ val })
 #define PQ_Push(pq_addr, val) PQ_Push_((PriorityQueue(void) *)(pq_addr), (typeof(val)[]){ val }, sizeof(*(pq_addr)->queue.data))
 #define PQ_Pop(pq_addr) PQ_Pop_((PriorityQueue(void) *)(pq_addr), sizeof(*(pq_addr)->queue.data))
 #define PQ_Top(pq_addr) ((pq_addr)->queue.data[0])
