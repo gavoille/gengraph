@@ -1,5 +1,6 @@
 #include "exploration.h"
 #include "../comput/misc.h"
+#include "../comput/priority_queue.h"
 #include "../graph.h"
 #include "../xy.h"
 
@@ -801,3 +802,146 @@ int * LexBFS(graph const * G)
   Extract-Min(Q):
   extract vertex u with smallest d[v]
 */
+
+
+param_astar * new_param_astar(int n, int source, int dest, double (* heurist)(graph const * G, param_astar * p, int u))
+{
+  NALLOCO(param_astar, p, {
+    .nsources = 1,
+    .ndests = 1,
+    .goal = 1,
+    .heurist = heurist,
+  });
+  ALLOC(p->sources, 1);
+  p->sources[0] = source;
+  ALLOC(p->dests, 1);
+  p->dests[0] = dest;
+  ALLOC(p->parent, n);
+  ALLOC(p->dist, n);
+  return p;
+}
+
+param_astar * new_param_astar2(int n, int nsources, int const sources[nsources], int ndests, int const dests[ndests], int goal,
+  double (* heurist)(graph const * G, param_astar * p, int u))
+{
+  NALLOCO(param_astar, p, {
+    .nsources = nsources,
+    .ndests = ndests,
+    .goal = goal,
+    .heurist = heurist,
+  });
+  ALLOC(p->sources, nsources);
+  hm_memcpy(p->sources, sources, nsources);
+  ALLOC(p->dests, ndests);
+  hm_memcpy(p->dests, dests, ndests);
+  ALLOC(p->parent, n);
+  ALLOC(p->dist, n);
+  return p;
+}
+
+void free_param_astar(param_astar * p)
+{
+  free(p->sources);
+  free(p->dests);
+  free(p->parent);
+  free(p->dist);
+}
+
+
+typedef struct {
+  int * indices;
+  void * costs;
+} astar_pq_extra;
+
+static void AStarPQ_SetIntValue(PriorityQueue(void) * pq, size_t pos, void const * val)
+{
+  int * data = pq->queue.data;
+  int const * intVal = val;
+  data[pos] = *intVal;
+  astar_pq_extra * extra = pq->extra;
+  extra->indices[*intVal] = pos;
+}
+
+
+static int fcmp_astar(void const * up, void const * vp, void * costsp)
+{
+  int const * u = up, * v = vp;
+  double const * costs = costsp;
+  return costs[*u] < costs[*v] ? -1 : costs[*u] == costs[*v] ? 0 : 1;
+}
+
+
+double heurist_dijkstra(graph const * G, param_astar * p, int u)
+{
+  (void)G;
+  return p->dist[u];
+}
+
+double heurist_astar(graph const * G, param_astar * p, int u)
+{
+  double cost = INFINITY;
+  for (int i = 0; i < p->ndests; ++p) {
+    int dest = p->dests[i];
+    cost = min(cost, hypot(G->pos[dest].x - G->pos[u].x, G->pos[dest].y - G->pos[u].y));
+  }
+  return p->dist[u] + cost;
+}
+
+
+void AStar(graph const * G, param_astar * p)
+/* Algorithme A*. "p" doit avoir été initialisé avec new_param_astar. */
+{
+  int const n = G->n;
+
+  NALLOC0(bits_t, dests, bitnslots(n));
+  for (int i = 0; i < p->ndests; ++i) {
+    bit_on(dests, p->dests[i]);
+  }
+
+  NALLOC(int, indicesInPQ, n);
+  NALLOC(double, costs, n);
+  hm_memset(p->parent, -1, n);
+  for (int i = 0; i < n; ++i) {
+    p->dist[i] = INFINITY;
+    costs[i] = INFINITY;
+  }
+
+  PriorityQueue(int) pq = new_PQIntBasic(fcmp_astar);
+  pq.setValue = AStarPQ_SetIntValue;
+  pq.extra = &(astar_pq_extra){ .indices = indicesInPQ, .costs = costs };
+  for (int i = 0; i < p->nsources; ++i) {
+    int u = p->sources[i];
+    PQ_Push(&pq, u);
+    p->parent[u] = u;
+    p->dist[u] = 0.;
+  }
+
+  p->done = 0;
+  while (!PQ_Empty(&pq)) {
+    int u = PQ_Top(&pq);
+    PQ_Pop(&pq);
+    if (bit(dests, u)) {
+      ++p->done;
+      if (p->done >= p->goal) {
+        break;
+      }
+    }
+    for (int a = 0; a < G->d[u]; ++a) {
+      int v = G->L[u][a];
+      bool inQueue = p->parent[v] >= 0;
+      p->parent[v] = u;
+      p->dist[v] = p->dist[u] + G->W[u][a];
+      costs[v] = p->heurist(G, p, v);
+      if (inQueue) {
+        PQ_Upgrade(&pq, indicesInPQ[v], &v);
+      } else {
+        PQ_Push(&pq, &v);
+      }
+    }
+  }
+
+  free_PQIntBasic(&pq);
+  free(dests);
+  free(indicesInPQ);
+  free(costs);
+}

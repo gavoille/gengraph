@@ -1,0 +1,42 @@
+#ifndef GENGRAPH_COMPUT_PRIORITY_QUEUE_H
+#define GENGRAPH_COMPUT_PRIORITY_QUEUE_H
+
+
+#include "../common.h"
+
+
+// Structure générique de file à priorité, utilisable avec les fonctions ci-dessous
+#define DeclarePriorityQueue(type) \
+  typedef struct PriorityQueue(type) PriorityQueue(type); \
+  struct PriorityQueue(type) { \
+    DynArr(type) queue; \
+    int (* fcmp)(void const * val1, void const * val2, void * extra); \
+    void * extra; \
+    void const * (* getValue)(void const * data, size_t pos); \
+    void (* setValue)(PriorityQueue(void) * pq, size_t pos, void const * val); \
+  }
+#define PriorityQueue(type) PriorityQueue_ ## type
+
+DeclarePriorityQueue(void);
+
+DeclareDynArr(int);
+DeclarePriorityQueue(int);
+
+
+PriorityQueue(int) new_PQIntBasic(int (* fcmp)(void const * val1, void const * val2, void * extra));
+void free_PQIntBasic(PriorityQueue(int) * pq);
+
+void PQ_Upgrade_(PriorityQueue(void) * pq, size_t pos, void const * val);
+void PQ_Downgrade_(PriorityQueue(void) * pq, size_t pos, void const * val);
+void PQ_Push_(PriorityQueue(void) * pq, void const * val, size_t itemSize);
+void PQ_Pop_(PriorityQueue(void) * pq, size_t itemSize);
+
+#define PQ_Upgrade(pq_addr, pos, val) PQ_Upgrade_((PriorityQueue(void) *)(pq_addr), pos, val)
+#define PQ_Downgrade(pq_addr, pos, val) PQ_Downgrade_((PriorityQueue(void) *)(pq_addr), pos, val)
+#define PQ_Push(pq_addr, val) PQ_Push_((PriorityQueue(void) *)(pq_addr), (typeof(val)[]){ val }, sizeof(*(pq_addr)->queue.data))
+#define PQ_Pop(pq_addr) PQ_Pop_((PriorityQueue(void) *)(pq_addr), sizeof(*(pq_addr)->queue.data))
+#define PQ_Top(pq_addr) ((pq_addr)->queue.data[0])
+#define PQ_Empty(pq_addr) ((pq_addr)->queue.len == 0)
+
+
+#endif

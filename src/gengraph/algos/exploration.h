@@ -123,4 +123,28 @@ inline param_bellman* BellmanFord(graph const* G, int source, param_bellman *p)
 int * LexBFS(graph const * G);
 
 
+// Pour A*
+typedef struct param_astar param_astar;
+struct param_astar {
+  int nsources, ndests; // nombre de sources et de destinations
+  int * sources;        // sources
+  int * dests;          // destinations
+  int goal, done;       // le nombre de destinations à trouver (mettre plus que ndests pour tout explorer), le nombre trouvé
+  int * parent;         // parent de chaque sommet, -1 si pas accédé, u si u est une source
+  double * dist;        // distance de chaque sommet, INFINITY si pas trouvé
+  double (* heurist)(graph const * G, param_astar * p, int u); // heuristique devant retourner le nouveau coût supposé du sommet i
+  void * data;          // données qui peuvent être utilisées par l'heuristique
+};
+
+param_astar * new_param_astar(int n, int source, int dest, double (* heurist)(graph const * G, param_astar * p, int u));
+param_astar * new_param_astar2(int n, int nsources, int const sources[nsources], int ndests, int const dests[ndests], int goal,
+  double (* heurist)(graph const * G, param_astar * p, int u));
+void free_param_astar(param_astar * p);
+
+double heurist_dijkstra(graph const * G, param_astar * p, int u);
+double heurist_astar(graph const * G, param_astar * p, int u);
+
+void AStar(graph const * G, param_astar * p);
+
+
 #endif
