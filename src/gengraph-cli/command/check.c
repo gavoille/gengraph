@@ -120,8 +120,8 @@ command_config const CHECKS[] = {
     CP_INT("d", CC_VERTEX_NUM(0, -1)),
   ),
   CHECK_CONFIG(
-    ("dijkstra-multi"),
-    CHECK_DIJKSTRA_MULTI,
+    ("dijkstra-ext"),
+    CHECK_DIJKSTRA_EXT,
     CP_LIST(
       ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 3)),
       (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),

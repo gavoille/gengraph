@@ -5,7 +5,7 @@
 #include "../common.h"
 
 
-// Structure générique de file à priorité, utilisable avec les fonctions ci-dessous
+// Structure générique de file à priorité, utilisable avec les macros ci-dessous
 // Place l'élément le plus petit en premier
 #define DeclarePriorityQueue(type) \
   typedef struct PriorityQueue(type) PriorityQueue(type); \

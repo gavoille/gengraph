@@ -510,7 +510,7 @@ void Check(void)
     free_param_astar(p);
   } break;
 
-  case CHECK_DIJKSTRA_MULTI: {
+  case CHECK_DIJKSTRA_EXT: {
     InitWeightsForCheck(Q);
     int nsources = CHECK.param.i[0], ndests = CHECK.param.i[1 + nsources], goal = CHECK.param.i[2 + nsources + ndests];
     param_astar * p = new_param_astar2(Q->n, nsources, CHECK.param.i + 1, ndests, CHECK.param.i + 2 + nsources,

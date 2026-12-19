@@ -1955,9 +1955,10 @@ OPTIONS
 
 ....     ``-check dijkstra <s> <d>``
 
-            Cherche le chemin le plus court de ``s`` à ``d``. Le chemin
-            et sa longueur sont affichés, ainsi que le nombre de sommets
-            et d'arêtes visités.
+            Cherche le chemin le plus court de ``s`` à ``d`` avec
+            l'algorithme de Dijkstra. Le chemin et sa longueur sont
+            affichés, ainsi que le nombre de sommets et d'arêtes
+            visités.
 
             L'algorithme est le même que pour [[``-check a*``]], en
             changeant simplement l'heuristique pour qu'elle ne favorise
@@ -1970,6 +1971,14 @@ OPTIONS
             et sa longueur sont affichés, ainsi que le nombre de sommets
             et d'arêtes visités. Cet algorithme ne fonctionne que pour
             les graphes géométriques.
+
+....     ``-check dijkstra-ext <s_1> … <s_k> . <d_1> … <d_p> . <g>``
+
+            Effectue une recherche de plus courts chemins avec
+            l'algorithme de Dijkstra, en partant de ``k`` sources pour
+            aller vers ``p`` destinations. L'algorithme s'arrête lorsque
+            l'objectif de ``g`` destinations a été atteint. Les parents
+            et distances de tous les sommets atteints sont affichés.
 
 ....     ``-check deg [<v>]``
 ....     ``-check edge[s] [<v>]``

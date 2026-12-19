@@ -130,7 +130,7 @@ struct param_astar {
   int * sources;        // sources
   int * dests;          // destinations
   int goal;             // nombre de destinations à trouver (mettre plus que ndests pour tout explorer)
-  double (* heurist)(graph const * G, param_astar * p, int u); // heuristique devant retourner le nouveau coût supposé du sommet i
+  double (* heurist)(graph const * G, param_astar * p, int u); // heuristique devant retourner la valeur de priorité du sommet i
   void * data;          // données qui peuvent être utilisées par l'heuristique
 
   // résultats
