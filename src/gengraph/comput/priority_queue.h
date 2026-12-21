@@ -24,8 +24,16 @@ DeclareDynArr(int);
 DeclarePriorityQueue(int);
 
 
+// Données pour une file à priorité de sommets maintenant leur position dans la file et leur associant un coût flottant
+typedef struct {
+  int * indices; // position de chaque sommet dans le tableau interne de la file à priorité
+  double * costs; // coût de chaque sommet
+} pq_extra_ic;
+
+
 PriorityQueue(int) new_PQIntBasic(int (* fcmp)(void const * val1, void const * val2, void * extra));
-void free_PQIntBasic(PriorityQueue(int) * pq);
+PriorityQueue(int) new_PQIntIC(pq_extra_ic * ic);
+#define free_PQ(pq_addr) free((pq_addr)->queue.data)
 
 void PQ_Upgrade_(PriorityQueue(void) * pq, size_t pos, void const * val);
 void PQ_Downgrade_(PriorityQueue(void) * pq, size_t pos, void const * val);

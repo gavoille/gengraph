@@ -1,13 +1,6 @@
 #include "priority_queue.h"
+#include "sort.h"
 
-
-/*
-  On ne fournit ici qu'un setInt basique. L'intérêt de pouvoir en
-  définir un plus sophistiqué est qu'on pourrait sauvegarder les
-  indices. Cela permettrait, avec l'algorithme de Dijkstra, de faire un
-  upgrade sur les sommets dont la distance a diminué, plutôt que de
-  devoir les ajouter plusieurs fois à la file.
-*/
 
 static void const * PQ_GetIntValue(void const * data, size_t pos)
 {
@@ -31,8 +24,32 @@ PriorityQueue(int) new_PQIntBasic(int (* fcmp)(void const * val1, void const * v
   };
 }
 
-void free_PQIntBasic(PriorityQueue(int) * pq)
-{ free(pq->queue.data); }
+
+static void PQ_SetIntValue_IC(PriorityQueue(void) * pq, size_t pos, void const * val)
+{
+  int * data = pq->queue.data;
+  int const * intVal = val;
+  data[pos] = *intVal;
+  pq_extra_ic * extra = pq->extra;
+  extra->indices[*intVal] = pos;
+}
+
+static int fcmp_ic(void const * up, void const * vp, void * extra)
+{
+  int const * u = up, * v = vp;
+  pq_extra_ic * e = extra;
+  return dblcmp(e->costs[*u], e->costs[*v]);
+}
+
+PriorityQueue(int) new_PQIntIC(pq_extra_ic * ic)
+{
+  return (PriorityQueue(int)){
+    .fcmp = fcmp_ic,
+    .getValue = PQ_GetIntValue,
+    .setValue = PQ_SetIntValue_IC,
+    .extra = ic,
+  };
+}
 
 
 void PQ_Upgrade_(PriorityQueue(void) * pq, size_t pos, void const * val)

@@ -819,29 +819,6 @@ void free_param_astar(param_astar * p)
 }
 
 
-typedef struct {
-  int * indices;
-  double * costs;
-} astar_pq_extra;
-
-static void AStarPQ_SetIntValue(PriorityQueue(void) * pq, size_t pos, void const * val)
-{
-  int * data = pq->queue.data;
-  int const * intVal = val;
-  data[pos] = *intVal;
-  astar_pq_extra * extra = pq->extra;
-  extra->indices[*intVal] = pos;
-}
-
-
-static int fcmp_astar(void const * up, void const * vp, void * extra)
-{
-  int const * u = up, * v = vp;
-  astar_pq_extra * e = extra;
-  return e->costs[*u] < e->costs[*v] ? -1 : e->costs[*u] == e->costs[*v] ? 0 : 1;
-}
-
-
 double heurist_dijkstra(graph const * G, param_astar * p, int u)
 {
   (void)G;
@@ -877,9 +854,7 @@ void AStar(graph const * G, param_astar * p)
     costs[i] = INFINITY;
   }
 
-  PriorityQueue(int) pq = new_PQIntBasic(fcmp_astar);
-  pq.setValue = AStarPQ_SetIntValue;
-  pq.extra = &(astar_pq_extra){ .indices = indicesInPQ, .costs = costs };
+  PriorityQueue(int) pq = new_PQIntIC(&(pq_extra_ic){ .indices = indicesInPQ, .costs = costs });
   for (int i = 0; i < p->nsources; ++i) {
     int u = p->sources[i];
     PQ_Push(&pq, u);
@@ -917,7 +892,7 @@ void AStar(graph const * G, param_astar * p)
     }
   }
 
-  free_PQIntBasic(&pq);
+  free_PQ(&pq);
   free(dests);
   free(indicesInPQ);
   free(costs);

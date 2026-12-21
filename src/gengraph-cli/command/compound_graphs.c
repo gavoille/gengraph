@@ -915,6 +915,18 @@ command_config const COMPOUND_GRAPHS[] = {
     CP_INT("n", CC_INT_BOUNDS(1, INT_MAX, 1, 15)),
     CP_FLOAT("t", .checker = PlrgChecker, .generator = PlrgGenerator),
   ),
+  QUERY_CONFIG(
+    ("mst"),
+    op_mst,
+    CP_QUERY_CONFIG(
+      op_not,
+      CP_QUERY_CONFIG(
+        ring,
+        CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 15)),
+        CP_CONST_INTS(0),
+      ),
+    ),
+  ),
 
   // Graphes orientés
   QUERY_CONFIG(

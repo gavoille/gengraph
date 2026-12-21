@@ -88,6 +88,11 @@ command_config const OPS[] = {
     CP_INT("k", CC_INT_BOUNDS_GEN(-1, 3)),
     CP_INT("z", CC_INT_BOUNDS_GEN(0, 3)),
   ),
+  QUERY_CONFIG(
+    ("mst"),
+    op_mst,
+    CP_QUERIES(1),
+  ),
 
   // Sommets
   QUERY_CONFIG(

@@ -776,9 +776,7 @@ static void XY_Inherit(query * Q, query_xy_command * xyCmd)
   if (subQ->xy == NULL || subQ->n < Q->n) {
     FatalError(GGERR_INVALID_PARAMETER);
   }
-  for (int i = 0; i < Q->n; ++i) {
-    Q->xy->pos[i] = subQ->xy->pos[i];
-  }
+  hm_memcpy(Q->xy->pos, subQ->xy->pos, Q->n);
 }
 
 

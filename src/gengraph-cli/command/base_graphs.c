@@ -654,12 +654,6 @@ command_config const BASE_GRAPHS[] = {
     CP_XY_DFL(),
   ),
   QUERY_CONFIG(
-    ("mst"),
-    mst,
-    CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 63)),
-    CP_XY_DFL(),
-  ),
-  QUERY_CONFIG(
     ("thetagone"),
     thetagone,
     CP_INT("n", CC_INT_BOUNDS(0, INT_MAX, 0, 31)),

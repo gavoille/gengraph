@@ -83,7 +83,6 @@ query_methods
   gpstar, pstar, pancake, bpancake,
   gabriel, sgabriel,
   td_delaunay,
-  mst,
   pat,
   linegraph,
   uno, unok,
@@ -135,7 +134,8 @@ query_methods
   op_accessible, op_maincc, group_op_cc, op_power,
   op_union, op_union_s, op_union_de, op_inter, op_diff, op_sym_diff,
   op_apply_giso, op_giso_names, op_iso, op_span, op_isub, op_minor,
-  op_concat_names, op_names;
+  op_concat_names, op_names,
+  op_mst;
 
 
 #endif
