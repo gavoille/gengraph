@@ -215,12 +215,15 @@ int opaux_unary_samev(query * Q)
   switch (Q->code) {
   case QUERY_INIT:
     opaux(Q);
+    Q->n = subQ->n;
     if (subQ->xy != NULL && Q->xy == NULL) {
       Q->xy = new_query_xy();
       Q->xy->xyMain.type = XY_INHERIT;
+      ALLOC(Q->xy->xyMain.param.i, 1);
+      Q->xy->xyMain.param.i[0] = 0;
       InitXY(Q);
     }
-    RET_n(subQ->n);
+    return 0;
 
   case QUERY_ADJ:
     RET_a(QueryAdj(subQ, Q->i, Q->j));

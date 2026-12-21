@@ -77,6 +77,8 @@ int op_mst(query * Q)
       // comme dans opaux_unary_samev(Q)
       Q->xy = new_query_xy();
       Q->xy->xyMain.type = XY_INHERIT;
+      ALLOC(Q->xy->xyMain.param.i, 1);
+      Q->xy->xyMain.param.i[0] = 0;
     }
     InitXY(Q);
 
