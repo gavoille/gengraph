@@ -774,36 +774,6 @@ int * LexBFS(graph const * G)
 }
 
 
-/*
-  À faire (TODO) : algorithme A* (incluant Dijkstra) et l'implémentation
-  du tas paresseux avec un tas binaire.
-
-  Dijkstra(G,W,s):
-
-  1. Init(G,s)
-  2. S={}
-  3. Q=V(G)
-  4. while Q<>{}
-  5.  do u=Extract-Min(Q)
-  6.     S=S u {u}
-  7.     for each v in Adj[u]: Relax(u,v,W)
-
-  Init(G,s):
-  1. for each vertex v in V(G):
-  2.   do d[v]=+∞
-  3.      pi[v]=NULL
-  4. d[s]=0
-
-  Relax(u,v,W):
-  1. if d[v]>d[u]+W[u,v]
-  2.   then d[v]=d[u]+W[u,v]
-  3.        pi[v]=u
-
-  Extract-Min(Q):
-  extract vertex u with smallest d[v]
-*/
-
-
 param_astar * new_param_astar(int n, int source, int dest, double (* heurist)(graph const * G, param_astar * p, int u))
 {
   NALLOCO(param_astar, p, {

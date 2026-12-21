@@ -510,11 +510,16 @@ void Check(void)
     free_param_astar(p);
   } break;
 
+  case CHECK_ASTAR_EXT:
+    if (Q->G->pos == NULL) {
+      FatalError(GGERR_NOT_GEOMETRIC_GRAPH, GetCurInstrStr().s);
+    }
+    FALLTHROUGH;
   case CHECK_DIJKSTRA_EXT: {
     InitWeightsForCheck(Q);
     int nsources = CHECK.param.i[0], ndests = CHECK.param.i[1 + nsources], goal = CHECK.param.i[2 + nsources + ndests];
     param_astar * p = new_param_astar2(Q->n, nsources, CHECK.param.i + 1, ndests, CHECK.param.i + 2 + nsources,
-      goal == 0 ? 1 : goal, heurist_dijkstra);
+      goal == 0 ? 1 : goal, CHECK.mode == CHECK_ASTAR_EXT ? heurist_astar : heurist_dijkstra);
     AStar(Q->G, p);
     hm_printf(CHECK_OUT, "reached %d/%d\n", p->done, goal);
     hm_printf(CHECK_OUT, "parent:");
@@ -524,7 +529,7 @@ void Check(void)
     }
     hm_printf(CHECK_OUT, "\ndist:");
     for (int i = 0; i < Q->n; ++i) {
-      hm_printf(CHECK_OUT, " %lf", p->dist[i]);
+      hm_printf(CHECK_OUT, isinf(p->dist[i]) ? " -" : " %lf", p->dist[i]);
     }
     hm_printf(CHECK_OUT, "\n%d visited vertices, %d visited edges\n", p->nvv, p->nve);
     free_param_astar(p);

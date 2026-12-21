@@ -135,6 +135,21 @@ command_config const CHECKS[] = {
     CP_INT("g", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
   ),
   CHECK_CONFIG(
+    ("astar-ext", "a*-ext"),
+    CHECK_ASTAR_EXT,
+    CP_LIST(
+      ("k", CC_INT_BOUNDS(1, INT_MAX, 1, 3)),
+      (CP_INT("s_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
+    ),
+    CP_LIST(
+      ("p", CC_INT_BOUNDS_GEN(0, 3)),
+      (CP_INT("d_%d", CC_VERTEX_NUM(0, -1))),
+      ListValueNameFrom1,
+    ),
+    CP_INT("g", CC_INT_BOUNDS(0, INT_MAX, 0, 3)),
+  ),
+  CHECK_CONFIG(
     ("deg", "edge", "edges"),
     CHECK_DEG,
     CP_VARIANT("0", "1", "2"),
