@@ -1439,6 +1439,23 @@ OPTIONS
             Cette opération passe en état stockée à partir du moment où
             on tente de lire son résultat autrement qu'arête par arête.
 
+....     ``''-op mst''``
+
+            Dégage un arbre couvrant de poids minimum (toujours le même,
+            même s'il existe des arêtes de même poids) en utilisant les
+            distances entre sommets comme poids des arêtes. Utilise
+            l'algorithme de Prim en O(m log n).
+
+            Si le graphe absorbé est déjà géométrique, [[``-xy
+            inherit``]] est utilisé par défaut, sinon [[``-xy unif``]].
+            Voir aussi [[``-norm``]].
+
+            Cette opération ne transmet pas ses paramètres (mode
+            [[``-fast``]] ou non) au graphe absorbé et configure
+            toujours ce dernier pour qu'il soit non orienté
+            ([[``-undirected``]]). L'option ``-directed`` permet
+            d'obtenir une 1-orientation.
+
 ....  SOMMETS
 
          Ces opérations absorbent un graphe et agissent sur ses sommets.
@@ -4798,16 +4815,6 @@ GRAPHES
          t-planaire pour t≤78k²-6k (cf. [DMW19]). À partir de k=3
          apparaît une composante connexe de taille linéaire.
 
-....  ``''mst'' n``
-
-         Graphe aléatoire géométrique définissant un arbre couvrant de
-         poids minimum du graphe complet euclidien sur n points tirés
-         aléatoirement uniformément dans le carré [0, 1]² (distribution
-         par défaut). Par défaut la distance est la norme L2 (voir
-         [[``-norm``]]).
-
-         Ex : gengraph ''mst'' 2000 [[-xy seed]] 1 .3 [[-visu]]
-
 ....  ``''thetagone'' n p k w``
 
          Graphe géométrique défini à partir d'un ensemble de n points du
@@ -6153,6 +6160,16 @@ GRAPHES
          où 𝛼 est un réel minimisant |n-s(𝛼)| avec p(𝛼)=⌊exp(𝛼/t)⌋ et
          s(𝛼)=∑_{i=1}^{p(𝛼)} ⌊exp(𝛼)/i^t⌋. Ce sont les mêmes graphes
          que ceux générés par Brady-Cowen'06 ou ceux étudiés par Lu'01.
+
+....  ``''mst'' n`` ((= ``''ring'' n . ''-op not'' ''-op mst''``))
+
+         Graphe aléatoire géométrique définissant un arbre couvrant de
+         poids minimum du graphe complet euclidien sur n points tirés
+         aléatoirement uniformément dans le carré [0, 1]² (distribution
+         par défaut). Par défaut la distance est la norme L2 (voir
+         [[``-norm``]]).
+
+         Ex : gengraph ''mst'' 2000 [[-xy seed]] 1 .3 [[-visu]]
 
    GRAPHES COMPOSÉS ORIENTÉS
 
