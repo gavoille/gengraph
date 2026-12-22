@@ -195,14 +195,7 @@ static bool CreateFirstEnd(root_graph_data * data, int const lineNode1,
 
   graph const * lineG = data->lineG;
 
-  int lineNode2 = lineG->L[lineNode1][0]; // voisin de lineNode1 ayant le plus petit degré
-  for (int neigh = 0; neigh < lineG->d[lineNode1]; ++neigh) {
-    int lineNode3 = lineG->L[lineNode1][neigh];
-    if (lineG->d[lineNode3] < lineG->d[lineNode2]) {
-      lineNode2 = lineNode3;
-    }
-  }
-
+  int const lineNode2 = lineG->L[lineNode1][0]; // voisin arbitraire de lineNode1
   bits_t * restrict isNeighOfOne = bitsBufs[0], // union des voisins de lineNode1 et de lineNode2
     * restrict isNeighOfBoth = bitsBufs[1]; // intersection
   int nbNeighOfBoth = 0;
@@ -359,15 +352,13 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
   ALLOC(data.halfExamined, lineG->n);
   ALLOC0(data.nbUsedNeighs, lineG->n);
   data.bfsInfo->clean = 1;
-  int * nodesByRank = SortInt(lineG->d, NULL, lineG->n, 0, NULL, NULL, SORT_INDEXi);
 
   // pour plus de simplicité, on alloue tous les tableaux d'un coup
   typedef bits_t bits_for_nodes[bitnslots(lineG->n)];
   NALLOC(int, nodesBuf, lineG->n);
   NALLOC0(bits_for_nodes, bitsBufs, 3);
 
-  for (int rank = 0; rank < lineG->n; ++rank) {
-    int lineNode = nodesByRank[rank];
+  for (int lineNode = 0; lineNode < lineG->n; ++lineNode) {
     if (lineG->d[lineNode] <= 0) { // nœud-ligne isolé
       data.nbDecEnds[lineNode] = 2;
       data.linesEnds[lineNode] = (couple){ data.nbRootNodes, data.nbRootNodes + 1 };
@@ -392,7 +383,6 @@ let_it_free:
   free(data.halfExamined);
   free(data.nbUsedNeighs);
   free_param_bfs(data.bfsInfo);
-  free(nodesByRank);
 
   return rootG;
 }
