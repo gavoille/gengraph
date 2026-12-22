@@ -21,7 +21,7 @@ query * CommandData2Query(command_data * C, bool inheritedSeed)
   Q->loop = C->loop;
   Q->isGroup = C->isGroup;
   if (C->xyCmd.type != XY_NONE) {
-    Q->xy = new_query_xy();
+    Q->xy = new_query_xy(Q);
     Q->xy->xyMain = C->xyCmd;
     if (C->norm != NORM_FAIL) {
       Q->xy->norm = C->norm;

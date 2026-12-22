@@ -580,15 +580,17 @@ OPTIONS
          uniformément dans le carré [0, 1]², comme avec [[``-xy
          unif``]].
 
-         Notez bien que, même si c'est improbable, deux sommets peuvent
-         avoir les mêmes positions (voir l'option [[``-xy-post
-         unique``]]).
+         Notez bien que, même si c'est le plus souvent improbable, deux
+         sommets peuvent avoir les mêmes positions (voir l'option
+         [[``-xy-post unique``]]).
 
          Les positions sont utilisées par certains graphes pour
-         déterminer leurs arêtes, et également pour le rendu dans les
-         formats graphiques : DOT et ses dérivés, HTML, TikZ, GML,
-         GraphML, VRML et console (voir [[``-format``]]). Ce rendu peut
-         être contrôlé avec [[``-view pos``]] et [[``-view scale``]].
+         déterminer leurs arêtes, pour les poids des arêtes utilisés par
+         des algorithmes ([[``-weights``]]), et également pour le rendu
+         dans les formats graphiques : DOT et ses dérivés, HTML, TikZ,
+         GML, GraphML, VRML et console (voir [[``-format``]]). Ce rendu
+         peut être contrôlé avec [[``-view pos``]] et [[``-view
+         scale``]].
 
          Depuis GenGraph [[v6.5]], certaines options ``-xy`` ont été
          renommées en [[``-xy-pre``]] et [[``-xy-post``]].
@@ -888,7 +890,9 @@ OPTIONS
             avoir au moins autant de sommets que la requête cible.
             Certaines opérations héritent déjà par défaut des positions
             de leur opérande, mais cette option peut être utile avec un
-            graphe comme [[``-op union``]].
+            graphe comme [[``-op union``]]. Notons que cet héritage,
+            implicite ou non, par défaut ne reprend pas le nombre de
+            dimensions ([[``-xy-pre dim``]]).
 
 ....     ``-xy none``
 

@@ -437,7 +437,7 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-norm")) {
     query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
-      Q->xy = new_query_xy();
+      Q->xy = new_query_xy(Q);
     }
     Q->xy->norm = index_of_str(NextArg("ℓ"), {
         [NORM_L1] = "L1", [NORM_L2] = "L2", [NORM_LP] = "Lp", [NORM_LMAX] = "Lmax",

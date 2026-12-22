@@ -217,11 +217,7 @@ int opaux_unary_samev(query * Q)
     opaux(Q);
     Q->n = subQ->n;
     if (subQ->xy != NULL && Q->xy == NULL) {
-      Q->xy = new_query_xy();
-      Q->xy->xyMain.type = XY_INHERIT;
-      ALLOC(Q->xy->xyMain.param.i, 1);
-      Q->xy->xyMain.param.i[0] = 0;
-      InitXY(Q);
+      InitXY(Q); // -xy inherit
     }
     return 0;
 
@@ -285,7 +281,7 @@ int opaux_vassoc(query * Q)
     INIT_OPTIM(.vAssoc = vAssoc, .vAssocInv = vAssocInv);
     if (subQ->xy != NULL && Q->xy == NULL) {
       // on garde les données géométriques du graphe sous-jacent
-      Q->xy = new_query_xy();
+      Q->xy = new_query_xy(Q);
       Q->xy->xyMain.type = XY_USER;
       ALLOC(Q->xy->pos, Q->n);
       for (int i = 0; i < Q->n; ++i) {

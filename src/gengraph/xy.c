@@ -9,7 +9,7 @@
 typedef void (* const cmd_func_t)(query * Q, query_xy_command * xyCmd);
 
 
-query_xy * new_query_xy(void)
+query_xy * new_query_xy(query * Q)
 {
   NALLOCO(query_xy, xy, {
     .dim = 2,
@@ -18,6 +18,11 @@ query_xy * new_query_xy(void)
     .round = DBL_DIG, // DBL_DIG (=15) est considérée comme valeur impossible pour round et signifie aucun arrondi
     .ratio = 1.,
   });
+  if (Q->n >= 0 && Q->param.QLen >= 1 && Q->n == Q->param.Q[0]->n && Q->param.Q[0]->xy != NULL) {
+    xy->xyMain.type = XY_INHERIT;
+    ALLOC(xy->xyMain.param.i, 1);
+    xy->xyMain.param.i[0] = 0;
+  }
   return xy;
 }
 
@@ -1023,7 +1028,7 @@ void InitXY(query* Q)
 */
 {
   if (Q->xy == NULL) {
-    Q->xy = new_query_xy(); // par défaut, on aura Q->xy->xyMain.type=XY_UNIF
+    Q->xy = new_query_xy(Q); // par défaut, on aura Q->xy->xyMain.type=XY_UNIF
   }
 
   if (Q->xy->xyMain.type != XY_USER) {
@@ -1048,7 +1053,7 @@ void InitXY(query* Q)
 void UserXY(query * Q)
 {
   if (Q->xy == NULL) {
-    Q->xy = new_query_xy();
+    Q->xy = new_query_xy(Q);
   } else {
     free_query_xy_command(&Q->xy->xyMain);
     Q->xy->xyMain = (query_xy_command){};

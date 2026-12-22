@@ -127,7 +127,7 @@ enum {
 };
 
 
-query_xy * new_query_xy(void);
+query_xy * new_query_xy(query * Q);
 query_xy * clone_query_xy(query_xy const * xy, int n);
 void free_query_xy(query_xy * xy);
 query_xy_command clone_query_xy_command(query_xy_command const * xyCmd);

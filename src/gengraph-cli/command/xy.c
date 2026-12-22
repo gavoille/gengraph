@@ -286,7 +286,7 @@ void ParseXYArgs(void)
   if (GetXYFromArgs(NB_XY_CONFS, XY_CONFS, &xyCmd)) {
     query * Q = GetLastQNonInit(false); // doit être après l'analyse, pour le cas où celle-ci absorbe des requêtes
     if (Q->xy == NULL) {
-      Q->xy = new_query_xy();
+      Q->xy = new_query_xy(Q);
     } else {
       free_query_xy_command(&Q->xy->xyMain);
     }
@@ -313,7 +313,7 @@ void ParseXYPreArgs(void)
   if (GetXYFromArgs(NB_XY_PRE, XY_PRE, &xyCmd)) {
     query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
-      Q->xy = new_query_xy();
+      Q->xy = new_query_xy(Q);
     }
     dynarr_push(&Q->xy->xyPre, xyCmd);
 
@@ -333,7 +333,7 @@ void ParseXYPostArgs(void)
   if (GetXYFromArgs(NB_XY_POST, XY_POST, &xyCmd)) {
     query * Q = GetLastQNonInit(false);
     if (Q->xy == NULL) {
-      Q->xy = new_query_xy();
+      Q->xy = new_query_xy(Q);
     }
     dynarr_push(&Q->xy->xyPost, xyCmd);
 

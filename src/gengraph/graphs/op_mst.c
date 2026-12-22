@@ -73,13 +73,6 @@ int op_mst(query * Q)
     subQ->directed = false;
     QueryInit(subQ);
     Q->n = subQ->n;
-    if (Q->xy == NULL && subQ->xy != NULL) {
-      // comme dans opaux_unary_samev(Q)
-      Q->xy = new_query_xy();
-      Q->xy->xyMain.type = XY_INHERIT;
-      ALLOC(Q->xy->xyMain.param.i, 1);
-      Q->xy->xyMain.param.i[0] = 0;
-    }
     InitXY(Q);
 
     NEW_REP(Q, 1, rep);

@@ -34,7 +34,7 @@ int main(void)
     query_xy_command xyCmd;
     CommandData2XY(&C, &xyCmd);
     query * Q = GetLastQuery();
-    Q->xy = new_query_xy();
+    Q->xy = new_query_xy(Q);
     Q->xy->xyMain = xyCmd;
 
     int nbPre = randomu(3),
