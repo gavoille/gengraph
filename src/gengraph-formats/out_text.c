@@ -33,13 +33,24 @@ static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int * cpt, int 
 {
   switch (FORMAT.format) {
   case GG_F_DOT:
-    if (COLOR.list) break;
+    if (COLOR.list) {
+      break;
+    } else if (Q->i = i, Q->j = j, QueryCall(Q, E_LABEL) == 0) {
+      char label[V_NAME_MAX];
+      strcpy(label, Q->name);
+      hm_printf(stream, "%s%s%s", OUT.indentS, VertexName(Q, i), OUT.edgeS);
+      hm_printf(stream, "%s [label=\"%s\"]%s\n", VertexName(Q, j), label, OUT.termS);
+      break;
+    }
     FALLTHROUGH;
   case GG_F_STANDARD:
   case GG_F_TIKZ:
     if (i != *lastV) { // nécessité d'écrire i
-      if (*cpt == 0) hm_printf(stream, "%s", OUT.indentS);
-      else hm_printf(stream, "%s ", OUT.termS);
+      if (*cpt == 0) {
+        hm_printf(stream, "%s", OUT.indentS);
+      } else {
+        hm_printf(stream, "%s ", OUT.termS);
+      }
       hm_printf(stream, "%s", VertexName(Q, i));
     }
     *lastV = j; // écriture de j

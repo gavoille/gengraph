@@ -1,4 +1,5 @@
 #include "common.h"
+#include "../comput/sort.h"
 #include "../graph.h"
 #include "../algos/algos.h"
 
@@ -17,7 +18,9 @@ int stored_noname(query * Q)
 
   case QUERY_INIT: {
     assert(Q->G != NULL);
-    if (!Q->directed) MakeGraphSym(Q->G);
+    if (!Q->directed) {
+      MakeGraphSym(Q->G);
+    }
     SortGraph(Q->G); // pour optimisation de QUERY_ADJ
     if (Q->data == NULL) { // les fonctions d'adjacence utilisant stored() peuvent avoir leur propre « optim »
       INIT_OPTIM();
@@ -76,6 +79,10 @@ int stored(query * Q)
 {
   if (Q->code == QUERY_NAME && Q->param.QLen >= 1 && Q->i < Q->param.Q[0]->n) {
     strcpy(Q->name, QueryName(Q->param.Q[0], Q->i));
+    return 0;
+  } else if (Q->code == QUERY_E_LABEL && Q->G->W != NULL) {
+    int a = GetIndexDicho(Q->j, Q->G->L[Q->i], Q->G->d[Q->i]);
+    sprintf(Q->name, "%.3lf", Q->G->W[Q->i][a]);
     return 0;
   }
 

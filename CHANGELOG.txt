@@ -965,11 +965,12 @@ HISTORIQUE
 ....  v6.5, décembre 2026 :
          Un groupe d'étudiants a participé au développement de cette
          version dans le cadre de leur projet de fin d’études : ils ont
-         notamment doublé le nombre de tests de l'application, et ajouté
-         quelques fonctionnalités de graphes en 3D ainsi qu'un nouvel
-         algorithme de triangulation de Delaunay. Parallèlement, une
-         importante refactorisation dans GenGraph CLI permet d'assurer
-         un fonctionnement minimal pour tous les graphes, algorithmes et
+         notamment doublé le nombre de tests de l'application, mis en
+         place un système d'intégration continue et ajouté quelques
+         fonctionnalités de graphes en 3D ainsi qu'un nouvel algorithme
+         de triangulation de Delaunay. Parallèlement, une importante
+         refactorisation dans GenGraph CLI permet d'assurer un
+         fonctionnement minimal pour tous les graphes, algorithmes et
          positionnements et a permis la création d'une petite interface
          graphique pour GenGraph. De plus, les nouvelles options
          [[``-shell``]] et [[``-script``]] permettent de lancer un mode
@@ -1046,9 +1047,12 @@ HISTORIQUE
            power''``, ``''-op mst''``.
          - L'ancien ``-op names`` est renommé en ``''-op
            concat-names''``.
-         - Nouvelles options : [[``-i-explore``]], [[``-shell``]],
-           [[``-script``]], [[``{stop}``]], [[``-format vrml``]] et
-           [[``-format console``]].
+         - Nouvelles options d'interactivité et de scriptage :
+           [[``-i-explore``]], [[``-shell``]], [[``-script``]] et
+           [[``{stop}``]].
+         - Nouveaux formats : [[``-format vrml``]] et [[``-format
+           console``]].
+         - Nouvelle option : [[``-store-weights``]].
          - ``-print`` est renommé en [[``-print-fmt``]], laissant place
            à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 

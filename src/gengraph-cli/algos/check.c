@@ -15,7 +15,15 @@ check_info CHECK = {};
 
 
 static void InitWeightsForCheck(query * Q)
+/*
+  Initialise les poids des arêtes en s'arrêtant sur une erreur
+  éventuelle.
+*/
 {
+  if (Q->G->W != NULL) {
+    CHECK.iwMode = Q->G->iwMode; // si le graphe a déjà des poids, on reprend juste le mode d'initialisation
+    return;
+  }
   CHECK.iwMode = InitWeights(Q->G, CHECK.iwMode, CHECK.iwFile);
   if (CHECK.iwMode == IW_FAIL) {
     FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
@@ -24,6 +32,7 @@ static void InitWeightsForCheck(query * Q)
 
 
 static graph * GetCheckSecondGraph(void)
+/* Fournit le second graphe pour des options comme -check iso. */
 {
   query * Q = CHECK.param.Q[1];
   graph * G = GenQueryGraph(Q);

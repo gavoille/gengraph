@@ -1070,6 +1070,17 @@ OPTIONS
          maincc''`` et l'affichage de chacune des deux requêtes)
          travaillant tous sur la liste d'adjacence.
 
+....  ``-store-weights <mode>``
+
+         Stocke le graphe comme avec [[``-store``]], puis détermine les
+         poids/valeurs des arêtes. Les arguments possibles sont les
+         mêmes que pour l'option [[``-weights``]], qui est d'ailleurs
+         sans effet si le graphe à traiter est stocké avec poids.
+         L'intérêt de ``-store-weights`` est qu'avec le format DOT, les
+         poids seront affichés sur les arêtes, avec 3 chiffres après la
+         virgule (utiliser [[``-view scale``]] pour que les étiquettes
+         soient correctement espacées).
+
 ....  ``-id <id>``
 
          Donne à la requêt l'identifiant ``id``. Donner un ``id``
@@ -2940,7 +2951,8 @@ OPTIONS
          pour voir les arêtes dans l'ordre lexicographique.
 
          [[``-check weights``]] permet d'afficher les valeurs des
-         arêtes.
+         arêtes. Voir aussi [[``-store-weights``]] qui permet de les
+         visualiser avec le format DOT.
 
    RÉGLAGES GLOBAUX
 

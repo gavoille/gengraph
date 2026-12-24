@@ -19,6 +19,7 @@ typedef struct graph {
   bool sort;  // vrai ssi les listes d'adjacence sont triées
   bool sym;   // vrai ssi les listes d'adjacence du graphe sont symétriques (voir GraphMainInfo())
   double **W; // W[u][i]=poids du i-ème voisin du sommet u, i=0...d[u]-1
+  int iwMode; // mode IW_* utilisé pour initialiser les poids
   point *pos; // tableau de positions des sommets (graphe géométrique)
 
   // les champs suivants sont utilisés pour communiquer des valeurs

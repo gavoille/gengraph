@@ -79,7 +79,8 @@ enum {
   QUERY_EDGE,   // résultat dans ->i et ->j
   QUERY_LIST,   // résultat dans ->L et ->d
 
-  QUERY_NAME,   // résultat dans ->name
+  QUERY_NAME,   // nom de sommet, résultat dans ->name
+  QUERY_E_LABEL,// étiquette d'arête, résultat dans ->name
 };
 
 /*
