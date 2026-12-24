@@ -23,7 +23,7 @@ static void InitWeightsForCheck(query * Q)
   if (Q->G->W != NULL) { // on ne fait rien si le graphe a déjà des poids
     return;
   }
-  Q->G->iwMode = InitWeights(Q->G, (weights_options){ .mode = IW_DFL });
+  Q->G->iwMode = InitWeights(Q->G, (weights_options){ .mode = IW_DFL, .rng = &Q->auxRng });
   if (Q->G->iwMode == IW_FAIL) {
     FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
   }

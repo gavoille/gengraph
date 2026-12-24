@@ -4,6 +4,8 @@
 
 #include "common.h"
 
+#include <pcg_variants.h>
+
 
 typedef union point point;
 typedef struct { int i, j; } couple; // un couple d'indices
@@ -74,6 +76,7 @@ enum {
 typedef struct {
   int mode; // le mode IW_*
   double randMin, randMax; // les valeurs extrêmes pour le calcul des valuations avec IW_RAND
+  pcg32_random_t * rng; // générateur d'aléatoire pour IW_RAND (peut être NULL)
   char const * filepath; // le chemin vers le fichier pour IW_FILE
 } weights_options;
 

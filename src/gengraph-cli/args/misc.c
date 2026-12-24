@@ -453,7 +453,7 @@ bool ParseQueryOptions(void)
   } else if (ARG_EQ("-weights")) {
     query * Q = GetLastQuery();
     MakeQueryStored(Q);
-    weights_options options = {};
+    weights_options options = { .rng = &Q->auxRng };
     options.mode = index_of_str(NextArg("mode"), {
         [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
         [IW_RAND] = "rand", [IW_FILE] = "file",

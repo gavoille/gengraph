@@ -215,7 +215,8 @@ int InitWeights(graph * G, weights_options options)
         w = hypot(G->pos[u].x - G->pos[v].x, G->pos[u].y - G->pos[v].y);
         break;
       case IW_RAND:
-        w = (double)RAND64() / UINT64_MAX * (options.randMax - options.randMin) + options.randMin;
+        w = (double)(options.rng == NULL ? RAND64() : RAND64_r(options.rng)) / UINT64_MAX;
+        w = w * (options.randMax - options.randMin) + options.randMin;
         break;
       case IW_FILE:
         if (fscanf(file, "%lf", &w) != 1) {
