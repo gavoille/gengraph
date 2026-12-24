@@ -352,7 +352,13 @@ void MakeQueryStored(query * Q)
   if (Q->methods == stored) {
     return;
   }
-  graph * G = GenQueryGraph(Q);
+  graph * G;
+  if (Q->G != NULL) {
+    G = Q->G; // certains graphes, notamment "load", ont déjà calculé G, dans ce cas on ne fait que le reprendre
+    ++G->refs;
+  } else {
+    G = GenQueryGraph(Q);
+  }
 
   query * Q2 = new_query();
   Q2->gName = StrDup(Q->gName);

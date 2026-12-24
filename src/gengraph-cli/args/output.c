@@ -111,6 +111,8 @@ bool ParseOutputSettingsOptions(void)
       }
     } else if (ARG_EQ("pos")) {
       VIEW.noPos = !enable;
+    } else if (ARG_EQ("weights")) {
+      VIEW.weights = enable;
     } else if (ARG_EQ("grid")) {
       if (enable) {
         NextArg("p", "%d", &VIEW.grid);

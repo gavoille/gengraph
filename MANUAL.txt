@@ -585,12 +585,11 @@ OPTIONS
          [[``-xy-post unique``]]).
 
          Les positions sont utilisées par certains graphes pour
-         déterminer leurs arêtes, pour les poids des arêtes utilisés par
-         des algorithmes ([[``-weights``]]), et également pour le rendu
-         dans les formats graphiques : DOT et ses dérivés, HTML, TikZ,
-         GML, GraphML, VRML et console (voir [[``-format``]]). Ce rendu
-         peut être contrôlé avec [[``-view pos``]] et [[``-view
-         scale``]].
+         déterminer leurs arêtes, pour les poids des arêtes
+         ([[``-weights``]]), et également pour le rendu dans les formats
+         graphiques : DOT et ses dérivés, HTML, TikZ, GML, GraphML, VRML
+         et console (voir [[``-format``]]). Ce rendu peut être contrôlé
+         avec [[``-view pos``]] et [[``-view scale``]].
 
          Depuis GenGraph [[v6.5]], certaines options ``-xy`` ont été
          renommées en [[``-xy-pre``]] et [[``-xy-post``]].
@@ -1070,16 +1069,37 @@ OPTIONS
          maincc''`` et l'affichage de chacune des deux requêtes)
          travaillant tous sur la liste d'adjacence.
 
-....  ``-store-weights <mode>``
+....  ``-weights <mode> [<paramètre>]...``
+....  -weights [default|unif|geom|rand <min> <max>|file <fichier>] ....
 
          Stocke le graphe comme avec [[``-store``]], puis détermine les
-         poids/valeurs des arêtes. Les arguments possibles sont les
-         mêmes que pour l'option [[``-weights``]], qui est d'ailleurs
-         sans effet si le graphe à traiter est stocké avec poids.
-         L'intérêt de ``-store-weights`` est qu'avec le format DOT, les
-         poids seront affichés sur les arêtes, avec 3 chiffres après la
-         virgule (utiliser [[``-view scale``]] pour que les étiquettes
-         soient correctement espacées).
+         poids/valeurs des arêtes. Ces valeurs sont en virgule
+         flottante. ``mode`` doit être l'un des mots suivants :
+
+         - ``default`` (valeur par défaut) : équivalent à ``geom`` si le
+           graphe est géométrique, sinon ``unif``.
+         - ``unif`` : 1 pour chaque arête.
+         - ``geom`` : distance euclidienne entre les deux extrémités.
+           Échoue si le graphe n'est pas géométrique (utiliser
+           [[``-xy``]]).
+         - ``rand <min> <max>`` : nombre aléatoire dans [``min``,
+           ``max``].
+         - ``file <fichier>`` : valeurs indiquées dans le fichier
+           ``fichier`` (``-`` pour l'entrée standard). Le fichier doit
+           contenir une liste de nombres à virgules séparés les uns des
+           autres par des caractères d'espacement. Les valeurs sont
+           affectées aux arêtes prises dans l'ordre lexicographique. La
+           lecture échoue si la fin du fichier ou un caractère invalide
+           est atteint avant que suffisamment de valeurs aient été lues.
+
+         Utiliser ``rand`` avec un graphe non orienté ou encore ``file``
+         cause un tri des arêtes dans chaque voisinage. Notez que sans
+         [[``-fast``]], les arêtes sont de toute façon toujours triées ;
+         sinon il faut utiliser ``''-op sort'' -fast`` pour voir les
+         arêtes dans l'ordre lexicographique.
+
+         Les valeurs des arêtes peuvent être visualisées avec [[``-check
+         weights``]] et [[``-view weights``]].
 
 ....  ``-id <id>``
 
@@ -2920,40 +2940,6 @@ OPTIONS
          S'il n'y a pas de graphe sur la pile, le résultat du test est
          systématiquement faux.
 
-....  ``-weights <mode>``
-....  -weights [default|unif|geom|rand01|randm11|file <fichier>] ....
-
-         Définit quelles valeurs/poids donner aux arêtes du graphe lors
-         de l'exécution de la prochaine commande [[``-check``]]. Ces
-         valeurs sont en virgule flottante. ``mode`` doit être l'un des
-         mots suivants :
-
-         - ``default`` (valeur par défaut) : équivalent à ``geom`` si le
-           graphe est géométrique, sinon ``unif``.
-         - ``unif`` : 1 pour chaque arête.
-         - ``geom`` : distance euclidienne entre les deux extrémités.
-           Échoue si le graphe n'est pas géométrique (utiliser
-           [[``-xy``]]).
-         - ``rand01`` : nombre aléatoire dans [0, 1].
-         - ``randm11`` : nombre aléatoire dans [−1, 1].
-         - ``file <fichier>`` : valeurs indiquées dans le fichier
-           ``fichier`` (``-`` pour l'entrée standard). Le fichier doit
-           contenir une liste de nombres à virgules séparés les uns des
-           autres par des caractères d'espacement. Les valeurs sont
-           affectées aux arêtes prises dans l'ordre lexicographique. La
-           lecture échoue si la fin du fichier ou un caractère invalide
-           est atteint avant que suffisamment de valeurs aient été lues.
-
-         Utiliser ``rand01``/``randm11`` avec un graphe non orienté ou
-         encore ``file`` cause un tri des arêtes dans chaque voisinage.
-         Notez que sans [[``-fast``]], les arêtes sont de toute façon
-         toujours triées ; sinon il faut utiliser ``''-op sort'' -fast``
-         pour voir les arêtes dans l'ordre lexicographique.
-
-         [[``-check weights``]] permet d'afficher les valeurs des
-         arêtes. Voir aussi [[``-store-weights``]] qui permet de les
-         visualiser avec le format DOT.
-
    RÉGLAGES GLOBAUX
 
       Ces options ne touchent pas à la pile de requêtes. La plupart
@@ -3372,6 +3358,13 @@ OPTIONS
             disponibles. Cela est activé par défaut. Lorsque c'est
             désactivé (``-view no pos``), tout graphe est rendu comme
             s'il n'était pas géométrique.
+
+....     ``-view weights``
+
+            Affiche les poids des arêtes, au format DOT seulement (voir
+            [[``-weights``]]). Ils sont affichés avec 3 chiffres après
+            la virgule. Utiliser [[``-view scale``]] pour bien espacer
+            les étiquettes.
 
 ....     ``-view grid <p>``
 

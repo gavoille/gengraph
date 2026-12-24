@@ -333,16 +333,6 @@ bool ParseMiscOptions(void)
   } else if (ARG_EQ("-main-seed")) {
     NextArg("s", "%" SCNu64, &FORMAT.mainSeed);
     pcg32_srandom(0, FORMAT.mainSeed); // arguments : position dans la séquence aléatoire, numéro de séquence
-  } else if (ARG_EQ("-weights")) {
-    CHECK.iwMode = index_of_str(NextArg("mode"), {
-        [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
-        [IW_R01] = "rand01", [IW_RM11] = "randm11", [IW_FILE] = "file",
-      });
-    if (CHECK.iwMode < 0) {
-      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-    } else if (CHECK.iwMode == IW_FILE) {
-      CHECK.iwFile = NextArg("file");
-    }
 
   } else {
     return false; // aucune option correspondante
@@ -460,29 +450,30 @@ bool ParseQueryOptions(void)
     QueryInit(GetLastQuery());
   } else if (ARG_EQ("-store")) {
     MakeQueryStored(GetLastQuery());
-  } else if (ARG_EQ("-store-weights")) {
+  } else if (ARG_EQ("-weights")) {
     query * Q = GetLastQuery();
     MakeQueryStored(Q);
-    // comme -weights, puis comme dans InitWeightsForCheck(Q)
-    int iwMode = index_of_str(NextArg("mode"), {
+    weights_options options = {};
+    options.mode = index_of_str(NextArg("mode"), {
         [IW_DFL] = "default", [IW_UNW] = "unif", [IW_GEO] = "geom",
-        [IW_R01] = "rand01", [IW_RM11] = "randm11", [IW_FILE] = "file",
+        [IW_RAND] = "rand", [IW_FILE] = "file",
       });
-    char const * iwFile = NULL;
-    if (iwMode < 0) {
+    if (options.mode < 0) {
       FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
-    } else if (iwMode == IW_FILE) {
-      iwFile = NextArg("file");
+    } else if (options.mode == IW_RAND) {
+      NextArg("min", "%lf", &options.randMin);
+      NextArg("max", "%lf", &options.randMax);
+    } else if (options.mode == IW_FILE) {
+      options.filepath = NextArg("file");
     }
     if (Q->xy != NULL) {
       ALLOC(Q->G->pos, Q->n);
       hm_memcpy(Q->G->pos, Q->xy->pos, Q->n);
     }
-    iwMode = InitWeights(Q->G, iwMode, iwFile);
-    if (iwMode == IW_FAIL) {
+    Q->G->iwMode = InitWeights(Q->G, options);
+    if (Q->G->iwMode == IW_FAIL) {
       FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
     }
-    Q->G->iwMode = iwMode;
 
   } else {
     return false; // aucune option correspondante

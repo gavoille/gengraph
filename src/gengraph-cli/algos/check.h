@@ -63,9 +63,6 @@ typedef struct {
   } param;
 
   routing_scenario rscen; // scénario de routage pour -check routing
-
-  int iwMode; // mode d'initialisation des valeurs des arêtes (option -weights)
-  char const * iwFile; // chemin d'un fichier dans lequel lire les valeurs
 } check_info;
 
 extern check_info CHECK;

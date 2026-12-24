@@ -35,7 +35,7 @@ static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int * cpt, int 
   case GG_F_DOT:
     if (COLOR.list) {
       break;
-    } else if (Q->i = i, Q->j = j, QueryCall(Q, E_LABEL) == 0) {
+    } else if (VIEW.weights && (Q->i = i, Q->j = j, QueryCall(Q, E_LABEL) == 0)) {
       char label[V_NAME_MAX];
       strcpy(label, Q->name);
       hm_printf(stream, "%s%s%s", OUT.indentS, VertexName(Q, i), OUT.edgeS);

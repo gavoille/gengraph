@@ -20,12 +20,11 @@ static void InitWeightsForCheck(query * Q)
   éventuelle.
 */
 {
-  if (Q->G->W != NULL) {
-    CHECK.iwMode = Q->G->iwMode; // si le graphe a déjà des poids, on reprend juste le mode d'initialisation
+  if (Q->G->W != NULL) { // on ne fait rien si le graphe a déjà des poids
     return;
   }
-  CHECK.iwMode = InitWeights(Q->G, CHECK.iwMode, CHECK.iwFile);
-  if (CHECK.iwMode == IW_FAIL) {
+  Q->G->iwMode = InitWeights(Q->G, (weights_options){ .mode = IW_DFL });
+  if (Q->G->iwMode == IW_FAIL) {
     FatalError(GGERR_INIT_WEIGHTS_FAILED, GetCurInstrStr().s);
   }
 }
@@ -205,7 +204,7 @@ void Check(void)
     for(int i=0;i<p->nsources;++i) hm_printf(CHECK_OUT, " %d", p->sources[i]);
     hm_printf(CHECK_OUT, "\n");
     int const nfigures=floor(log10(Q->G->n-1))+1;
-    bool const stretches=CHECK.iwMode==IW_GEO && p->nsources==1;
+    bool const stretches=Q->G->iwMode==IW_GEO && p->nsources==1;
     for(int k=0;k<Q->G->n;k++){
       if(p->dist[k]==HUGE_VAL) p->dist[k]=INFINITY; // p->dist[k]=inf
       hm_printf(CHECK_OUT, "dist[%*d]=%-15lf parent=%-*d",nfigures,k,p->dist[k],stretches?nfigures+5:0,p->parent[k]);

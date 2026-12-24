@@ -1038,6 +1038,8 @@ HISTORIQUE
          - [[``-test ps1x``]] utilise maintenant la syntaxe avec un
            point.
          - Nouvelle option : [[``-test-ret``]].
+         - L'option [[``weights``]] s'applique maintenant au graphe
+           plutôt qu'à l'algorithme.
          - Changement de la syntaxe des variantes : utilisation de mots
            clefs facultatifs (sauf pour [[``-check routing``]]).
 
@@ -1052,7 +1054,7 @@ HISTORIQUE
            [[``{stop}``]].
          - Nouveaux formats : [[``-format vrml``]] et [[``-format
            console``]].
-         - Nouvelle option : [[``-store-weights``]].
+         - Nouvelle option : [[``-view weights``]].
          - ``-print`` est renommé en [[``-print-fmt``]], laissant place
            à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 

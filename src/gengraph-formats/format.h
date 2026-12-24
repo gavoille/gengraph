@@ -61,13 +61,14 @@ extern format_settings FORMAT;
 typedef struct {
   char const * caption; // légende du graphe
   double vSize;         // facteur d'échelle pour la taille des sommets (-view vsize)
-  bool noPos;           // ne pas prendre en compte les positions des sommets (-pos 0)
-  char const * scale;   // facteur d'échelle des points et arêtes du graphe
+  bool noPos;           // ne pas prendre en compte les positions des sommets (-view no pos)
+  bool weights;         // afficher les poids ou non (-view weights)
+  char const * scale;   // facteur d'échelle des points et arêtes du graphe (-view scale)
 
   // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
   bool zero;   // vrai ssi il faut ajouter le point (0,0) en rouge
   bool border; // vrai ssi il faut ajouter un bord
-  int grid;    // <>0 si on affiche une grille grisée
+  int grid;    // nb de points de grille à afficher dans chaque dimension, 0 pour pas de grille
 
   // options pour paramétrer le format DOT
   struct {

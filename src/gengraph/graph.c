@@ -89,18 +89,24 @@ graph * clone_graph(graph const * H)
   return G;
 }
 
-void free_graph(graph* G)
+void free_graph(graph * G)
 /*
   Libère G et tous ses tableaux. Attention : il faut que chaque
-  G->L[u] et G->W[u] soit alloué ou à NULL.
+  G->L[u] et G->W[u] soit alloué ou à NULL. S'il y a plusieurs
+  références comptées de G, on ne fait que décrémenter le compte.
 */
 {
-  if(G==NULL) return;
+  if (G == NULL) {
+    return;
+  } else if (G->refs > 1) {
+    --G->refs;
+    return;
+  }
   free(G->d);
   free(G->pint1);
   free(G->pos);
-  FREE2(G->L,G->n);
-  FREE2(G->W,G->n);
+  FREE2(G->L, G->n);
+  FREE2(G->W, G->n);
   free(G);
 }
 
@@ -151,23 +157,24 @@ void GraphRealloc(graph* G, int const* D)
 }
 
 
-int InitWeights(graph * G, int code, char const * filepath)
+int InitWeights(graph * G, weights_options options)
 /*
   Initialise le poids des arcs du graphe G, c'est-à-dire le tableau
-  G->W, qui est éventuellement alloué. L'initialisation dépend de code
-  (cf. l'enum IW_xxx). filepath n'est utilisé qu'avec IW_FILE.
+  G->W, qui est éventuellement alloué. L'initialisation dépend de
+  options.mode (cf. l'enum IW_xxx).
 
-  Retourne le code effectivement utilisé (différent du code initial si
+  Retourne le mode effectivement utilisé (différent du mode initial si
   c'était IW_DFL), ou IW_FAIL en cas d'échec.
 
   Effet de bord : les arêtes de G sont possiblement triées.
 */
 {
-  if (G == NULL || (code == IW_GEO && G->pos == NULL)) {
+  int mode = options.mode;
+  if (G == NULL || (mode == IW_GEO && G->pos == NULL)) {
     return IW_FAIL;
   }
-  if (code == IW_DFL && G->pos != NULL) {
-    code = IW_GEO;
+  if (mode == IW_DFL && G->pos != NULL) {
+    mode = IW_GEO;
   }
 
   if (G->W != NULL) {
@@ -182,7 +189,7 @@ int InitWeights(graph * G, int code, char const * filepath)
   }
 
   int * A = NULL; // pour chaque sommet, le nombre de voisins déjà traités
-  if (((code == IW_R01 || code == IW_RM11) && G->sym) || code == IW_FILE) {
+  if ((mode == IW_RAND && G->sym) || mode == IW_FILE) {
     SortGraph(G);
     if (G->sym) {
       ALLOC0(A, G->n);
@@ -190,8 +197,8 @@ int InitWeights(graph * G, int code, char const * filepath)
   }
 
   FILE * file;
-  if (code == IW_FILE) {
-    file = strcmp(filepath, "-") == 0 ? stdin : fopen(filepath, "rb");
+  if (mode == IW_FILE) {
+    file = strcmp(options.filepath, "-") == 0 ? stdin : fopen(options.filepath, "rb");
     if (!file) {
       free(A);
       return IW_FAIL;
@@ -203,15 +210,12 @@ int InitWeights(graph * G, int code, char const * filepath)
     for (int a = A != NULL ? A[u] : 0; a < G->d[u]; ++a) {
       int v = G->L[u][a];
       double w;
-      switch (code) {
+      switch (mode) {
       case IW_GEO:
         w = hypot(G->pos[u].x - G->pos[v].x, G->pos[u].y - G->pos[v].y);
         break;
-      case IW_R01:
-        w = (double)RAND() / UINT32_MAX;
-        break;
-      case IW_RM11:
-        w = ((double)RAND() / UINT32_MAX - .5) * 2.;
+      case IW_RAND:
+        w = (double)RAND64() / UINT64_MAX * (options.randMax - options.randMin) + options.randMin;
         break;
       case IW_FILE:
         if (fscanf(file, "%lf", &w) != 1) {
@@ -234,9 +238,9 @@ int InitWeights(graph * G, int code, char const * filepath)
 
   free(A);
 
-  if (code == IW_FILE && file != stdin) {
+  if (mode == IW_FILE && file != stdin) {
     fclose(file);
   }
 
-  return code;
+  return mode;
 }
