@@ -69,7 +69,7 @@ int rectree(query* Q)
           n=n_rectree(p-f[i],f,d,Q->data); // taille du fils i
           if((s<=x)&&(x<s+n)){ // x est dans le le fils i
             t += sprintf(Q->name+t,"%d",i); // écrit le numéro du fils i
-            if(t>V_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG); // nom trop long
+            if(t>GG_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG); // nom trop long
             x -= s;
             p -= f[i]; // hauteur du fils i
             if((y)&&(x>0)) t += sprintf(Q->name+t,","); // ajoute une ","

@@ -36,6 +36,12 @@ typedef struct {
   stretch_info max, min; // max=stretch_max, min=stretch_max min
 } stretch_info_pair;
 
+// Structure renvoyée par RootOfLineGraph
+typedef struct {
+  graph * G; // le graphe racine
+  int * * assoc; // pour chaque arête, le numéro du sommet d'origine correspondant
+} root_graph;
+
 
 // ops.c
 void SortGraph(graph * G);
@@ -51,7 +57,7 @@ int * GreedyColor(graph* G, int* R);
 graph * GraphOfColor(graph const* G, int* col, int k);
 
 // ops_linegraph.c
-graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
+root_graph RootOfLineGraph(graph const * lineG, bool checkIsLineGraph);
 
 
 // predicates.c

@@ -118,18 +118,43 @@ int op_linegraph(query * Q)
 
 int op_linegraph_root(query * Q)
 {
-  if (Q->code == QUERY_INIT) {
+  struct optim {
+    struct stored_optim stored_optim;
+    int * * assoc; // le numéro du sommet d'origine de chaque arête
+  };
+
+  switch (Q->code) {
+  case QUERY_INIT: {
     if (Q->directed) {
       FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
     }
     opaux_stored_init(Q, true);
 
     query * subQ = Q->param.Q[0];
-    Q->G = RootOfLineGraph(subQ->G, Q->param.i[0] == 0);
-    if (Q->G == NULL) Q->G = new_graph(0);
+    root_graph root = RootOfLineGraph(subQ->G, Q->param.i[0] == 0);
+    if (root.G == NULL) {
+      Q->G = new_graph(0);
+    } else {
+      Q->G = root.G;
+      INIT_OPTIM(.assoc = root.assoc);
+    }
 
     free_query(subQ);
     Q->param.QLen = 0;
+    break;
+  }
+
+  case QUERY_E_NAME: {
+    struct optim * optim = Q->data;
+    sprintf(Q->name, "%d", optim->assoc[Q->i][Q->a]);
+    return 0;
+  }
+
+  case QUERY_END: {
+    struct optim * optim = Q->data;
+    FREE2(optim->assoc, Q->n);
+    break;
+  }
   }
 
   return stored_noname(Q);

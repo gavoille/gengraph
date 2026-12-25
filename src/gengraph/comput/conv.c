@@ -47,23 +47,23 @@ bool * Graph2Matrix(graph const * G)
 }
 
 
-graph * Edges2Graph(int nbNodes, int nbEdges, couple const * edges)
+graph * Edges2Graph(int n, int m, couple const * E)
 /* Crée un graphe à partir d'une liste d'arêtes non orientées. */
 {
-  graph * G = new_graph(nbNodes);
+  graph * G = new_graph(n);
   DegreesZero(G);
-  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
-    ++G->d[edges[edgeNum].i];
-    ++G->d[edges[edgeNum].j];
+  for (int e = 0; e < m; ++e) {
+    ++G->d[E[e].i];
+    ++G->d[E[e].j];
   }
-  for (int v = 0; v < nbNodes; ++v) {
+  for (int v = 0; v < n; ++v) {
     ALLOC(G->L[v], G->d[v]);
   }
   DegreesZero(G);
-  for (int edgeNum = 0; edgeNum < nbEdges; ++edgeNum) {
-    AddEdge(G, edges[edgeNum].i, edges[edgeNum].j);
+  for (int e = 0; e < m; ++e) {
+    AddEdge(G, E[e].i, E[e].j);
   }
-  G->m = nbEdges;
+  G->m = m;
   return G;
 }
 

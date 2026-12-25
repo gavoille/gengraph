@@ -57,8 +57,8 @@ int ringarytree(query* Q)
       Q->name[0]='\0';
       while(Q->i>0){
         Q->i--;t--;t/=d;
-        p+=snprintf(Q->name+p,V_NAME_MAX,"%d",Q->i/t); // écrit le numéro du fils f=i/t
-        if(p>V_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+        p+=snprintf(Q->name+p,GG_NAME_MAX,"%d",Q->i/t); // écrit le numéro du fils f=i/t
+        if(p>GG_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
         Q->i%=t;
         d=k; // maintenant d=k
         if((v)&&(Q->i>0)) p+=sprintf(Q->name+p,","); // ajoute une ","

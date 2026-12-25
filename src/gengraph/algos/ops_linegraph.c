@@ -1,7 +1,7 @@
 #include "algos.h"
 #include "exploration.h"
 #include "../comput/sort.h"
-#include "../comput/conv.h"
+#include "../graph.h"
 
 
 typedef struct {
@@ -323,7 +323,34 @@ static bool ProcessHalfExamined(root_graph_data * data, int touchedNeigh[restric
 }
 
 
-graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
+static root_graph Graph2EdgesWithAssoc(int n, int m, couple const * E)
+/* Comme Graph2Edges(), mais remplit en plus le champ "assoc". */
+{
+  graph * G = new_graph(n);
+  DegreesZero(G);
+  for (int e = 0; e < m; ++e) {
+    ++G->d[E[e].i];
+    ++G->d[E[e].j];
+  }
+  root_graph data;
+  ALLOC(data.assoc, n);
+  for (int v = 0; v < n; ++v) {
+    ALLOC(G->L[v], G->d[v]);
+    ALLOC(data.assoc[v], G->d[v]);
+  }
+  DegreesZero(G);
+  for (int e = 0; e < m; ++e) {
+    int i = E[e].i;
+    data.assoc[i][G->d[i]] = e;
+    AddEdge(G, i, E[e].j);
+  }
+  G->m = m;
+  data.G = G;
+  return data;
+}
+
+
+root_graph RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
 /*
   Renvoie le graphe racine d'un graphe ligne simple et non orienté, s'il
   en existe un et un seul.
@@ -345,7 +372,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
     FatalError(GGERR_NOT_SIMPLE_UNDIRECTED_GRAPH);
   }
 
-  graph * rootG = NULL;
+  root_graph result = {};
   root_graph_data data = { .lineG = lineG, .checkIsLineGraph = checkIsLineGraph, .bfsInfo = new_param_bfs() };
   ALLOC0(data.nbDecEnds, lineG->n);
   ALLOC(data.linesEnds, lineG->n);
@@ -373,7 +400,7 @@ graph * RootOfLineGraph(graph const * lineG, bool checkIsLineGraph)
     }
   }
 
-  rootG = Edges2Graph(data.nbRootNodes, lineG->n, data.linesEnds);
+  result = Graph2EdgesWithAssoc(data.nbRootNodes, lineG->n, data.linesEnds);
 
 let_it_free:
   free(nodesBuf);
@@ -384,5 +411,5 @@ let_it_free:
   free(data.nbUsedNeighs);
   free_param_bfs(data.bfsInfo);
 
-  return rootG;
+  return result;
 }

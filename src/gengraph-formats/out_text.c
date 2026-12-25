@@ -1,6 +1,7 @@
 #include "out.h"
 #include "format.h"
 #include "color.h"
+#include <gengraph/graph.h>
 #include <gengraph/xy.h>
 #include <gengraph/algos/algos.h>
 
@@ -25,19 +26,45 @@ static char const * VertexName(query * Q, int i)
   return Q->name;
 }
 
-static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int * cpt, int * lastV)
+static bool EdgeLabel(query * Q, int i, int a)
+/*
+  Renvoie vrai ssi il faut étiqueter l'arête i-j. L'étiquette à mettre
+  sera stockée dans Q->name.
+*/
+{
+  if (a < 0) {
+    return false;
+  }
+  switch (FORMAT.eLabel.type) {
+  case 1:
+    Q->i = i;
+    Q->a = a;
+    return QueryCall(Q, E_NAME) == 0;
+  case 2:
+    if (Q->G == NULL || Q->G->W == NULL) {
+      return false;
+    }
+    sprintf(Q->name, "%.*lf", FORMAT.eLabel.precision, Q->G->W[i][a]);
+    return true;
+  }
+  return false;
+}
+
+static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int a, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes.
-  Pour *cpt et *lastV, voir leur déclaration dans OutEdges().
+  "a" doit être négatif, ou valoir la position de j dans G->L[i]. Pour
+  *cpt et *lastV, voir leur déclaration dans OutEdges().
 */
 {
   switch (FORMAT.format) {
   case GG_F_DOT:
     if (COLOR.list) {
       break;
-    } else if (VIEW.weights && (Q->i = i, Q->j = j, QueryCall(Q, E_LABEL) == 0)) {
-      char label[V_NAME_MAX];
+    } else if (EdgeLabel(Q, i, a)) {
+      char label[GG_NAME_MAX];
       strcpy(label, Q->name);
+      // deux printf distincts car les deux VertexName() utilisent Q->name
       hm_printf(stream, "%s%s%s", OUT.indentS, VertexName(Q, i), OUT.edgeS);
       hm_printf(stream, "%s [label=\"%s\"]%s\n", VertexName(Q, j), label, OUT.termS);
       break;
@@ -136,7 +163,7 @@ void OutEdgesFast(HM_OStream * stream, query * Q)
     int i = Q->i, j = Q->j; // car modifiés pour l'obtention du nom des sommets
     bit_on(found, i);
     bit_on(found, j);
-    OutAdj(stream, Q, i, j, &cpt, &lastV);
+    OutAdj(stream, Q, i, j, qeData.mode == QUERY_LIST ? qeData.a : -1, &cpt, &lastV);
   }
 
   OutEdgesEnd(stream, Q, found, &cpt);
@@ -157,7 +184,7 @@ void OutEdges(HM_OStream * stream, query * Q)
       for (int k = 0; k < Q->a; ++k) {
         bit_on(found, i);
         bit_on(found, j);
-        OutAdj(stream, Q, i, j, &cpt, &lastV);
+        OutAdj(stream, Q, i, j, -1, &cpt, &lastV);
       }
     }
   }

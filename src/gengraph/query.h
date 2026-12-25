@@ -8,7 +8,7 @@
 
 
 // nombre maximum de caractères pour un nom de sommet (y compris le '\0' terminal)
-#define V_NAME_MAX 256
+#define GG_NAME_MAX 256
 
 
 typedef struct graph graph;
@@ -63,7 +63,7 @@ struct query {
   int * L; // voisins du sommet demandé (QUERY_LIST)
   int a; // adjacence : combien y a-t-il d'arcs de i vers j ? (QUERY_ADJ)
   graph * G; // graphe (utilisé par les graphes basés sur stored)
-  char name[V_NAME_MAX]; // nom du sommet i (QUERY_NAME)
+  char name[GG_NAME_MAX]; // nom du sommet i (QUERY_NAME)
 
   // données internes des méthodes
   void * data; // free_query() appelle free(data), ce qui aide dans la plupart des cas
@@ -80,7 +80,7 @@ enum {
   QUERY_LIST,   // résultat dans ->L et ->d
 
   QUERY_NAME,   // nom de sommet, résultat dans ->name
-  QUERY_E_LABEL,// étiquette d'arête, résultat dans ->name
+  QUERY_E_NAME,// étiquette d'arête, résultat dans ->name
 };
 
 /*

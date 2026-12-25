@@ -30,6 +30,15 @@ bool ParseOutputSettingsOptions(void)
     }
     FORMAT.label.type = abs(b);
     FORMAT.label.outer = b < 0;
+  } else if (ARG_EQ("-elabel")) {
+    int type = index_of_str(NextArg("type"), { [0] = "none", [1] = "name", [2] = "weight" });
+    if (type < 0) {
+      FatalError(GGERR_UNKNOWN_SUBOPTION, ARGS.argv[ARGS.stack[0]], ARGS.cur);
+    }
+    if (type == 2) {
+      NextArg("p", "%d", &FORMAT.eLabel.precision);
+    }
+    FORMAT.eLabel.type = type;
   } else if (ARG_EQ("-header")) {
     FORMAT.header = true;
   } else if (ARG_EQ("-noheader")) {
@@ -111,8 +120,6 @@ bool ParseOutputSettingsOptions(void)
       }
     } else if (ARG_EQ("pos")) {
       VIEW.noPos = !enable;
-    } else if (ARG_EQ("weights")) {
-      VIEW.weights = enable;
     } else if (ARG_EQ("grid")) {
       if (enable) {
         NextArg("p", "%d", &VIEW.grid);

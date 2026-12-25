@@ -1099,7 +1099,7 @@ OPTIONS
          arêtes dans l'ordre lexicographique.
 
          Les valeurs des arêtes peuvent être visualisées avec [[``-check
-         weights``]] et [[``-view weights``]].
+         weights``]] et [[``-elabel``]].
 
 ....  ``-id <id>``
 
@@ -1656,11 +1656,10 @@ OPTIONS
             correspond aussi à élever la matrice d'adjacence à la
             puissance ``k`` si le graphe était déjà simple.
 
-            Cette opération stocke le graphe opérande pendant son
-            initialisation, et stocke le résultat. Notons aussi qu'elle
-            simplifie le graphe (supprime les boucles et les arêtes
-            parallèles). L'algorithme consiste à faire un BFS borné pour
-            chaque sommet.
+            Cette opération charge les graphes en mémoire. Notons aussi
+            qu'elle simplifie le graphe (supprime les boucles et les
+            arêtes parallèles). L'algorithme consiste à faire un BFS
+            borné pour chaque sommet.
 
 ....  ENSEMBLISTES
 
@@ -1871,6 +1870,9 @@ OPTIONS
             même si le graphe en entrée n'est pas un graphe ligne ou
             n'est pas simple. Cette variante est donc utile si on sait
             déjà qu'on a un graphe ligne simple.
+
+            ``[[-fast]] [[-elabel]] name`` permet d'afficher sur les
+            arêtes le numéro du sommet d'origine dans le graphe ligne.
 
             Le ``''triangle''`` est le seul graphe ligne connexe à avoir
             plusieurs graphes racines : lui-même et la griffe
@@ -3052,6 +3054,24 @@ OPTIONS
          Ex : gengraph ''mesh'' 5 2 ''path'' 5 ''-op union-s'' 5 0 9 4 . **-label depth 2 2** -visu
               gengraph ''hypercube'' 3 ''-op star'' 3 **-label depth 2 -2** -visu
 
+....  ``-elabel <type>``
+....  -elabel [none|name|weight <p>] ....
+
+         Active ou désactive (avec ``type``=``none``, valeur par défaut)
+         l'affichage d'étiquettes sur les arêtes. Elles ne s'afficheront
+         qu'avec le mode [[``-fast``]] et seulement si les données sont
+         disponibles. Notons que [[``-store``]] et [[``-weights``]]
+         activent ``-fast`` automatiquement. Utiliser [[``-view
+         scale``]] pour bien espacer les étiquettes. Elles ne seront
+         visibles qu'avec le format DOT.
+
+         Les valeurs possibles pour ``type`` sont :
+
+         - ``none`` : pas d'étiquette ;
+         - ``name`` : nom fourni par le graphe ;
+         - ``weight <p>`` : poids mis en place par l'option
+           ``-weights``, avec ``p`` chiffres après la virgule.
+
 ....  ``-format <type>``
 
          Spécifie le format de sortie.
@@ -3358,13 +3378,6 @@ OPTIONS
             disponibles. Cela est activé par défaut. Lorsque c'est
             désactivé (``-view no pos``), tout graphe est rendu comme
             s'il n'était pas géométrique.
-
-....     ``-view weights``
-
-            Affiche les poids des arêtes, au format DOT seulement (voir
-            [[``-weights``]]). Ils sont affichés avec 3 chiffres après
-            la virgule. Utiliser [[``-view scale``]] pour bien espacer
-            les étiquettes.
 
 ....     ``-view grid <p>``
 

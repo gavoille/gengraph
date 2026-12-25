@@ -51,7 +51,7 @@ int squashed(query* Q)
   switch(Q->code){
 
   case QUERY_NAME:{
-    if(k>V_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
+    if(k>GG_NAME_MAX) FatalError(GGERR_VERTEX_NAME_OR_ID_TOO_BIG);
     Q->name[0]='\0';
     t=0;
     int (*rep)[k]=Q->data;

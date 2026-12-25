@@ -1054,7 +1054,7 @@ HISTORIQUE
            [[``{stop}``]].
          - Nouveaux formats : [[``-format vrml``]] et [[``-format
            console``]].
-         - Nouvelle option : [[``-view weights``]].
+         - Nouvelle option : [[``-elabel``]].
          - ``-print`` est renommé en [[``-print-fmt``]], laissant place
            à un nouveau [[``-print``]] qui n'effectue pas de formatage.
 

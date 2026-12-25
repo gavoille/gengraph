@@ -47,6 +47,10 @@ typedef struct {
     int type, depth;
     bool outer;  // si à côté plutôt que dedans
   } label;
+  struct {     // -elabel : étiquettes des arêtes
+    int type;    // 0 : rien, 1 : nom, 2 : poids
+    int precision; // nb de chiffres après la virgule (pour les poids)
+  } eLabel;
   bool header; // -header
   int width;   // -width : nb maximum d'arêtes ou de sommets isolés affichés par ligne
   int vSize;   // code pour la taille des sommets (actuellement, soit 0 soit 1) : -vsize
@@ -62,7 +66,6 @@ typedef struct {
   char const * caption; // légende du graphe
   double vSize;         // facteur d'échelle pour la taille des sommets (-view vsize)
   bool noPos;           // ne pas prendre en compte les positions des sommets (-view no pos)
-  bool weights;         // afficher les poids ou non (-view weights)
   char const * scale;   // facteur d'échelle des points et arêtes du graphe (-view scale)
 
   // ces options ne sont prises en compte qu'avec DOT pour l'instant, mais cela pourrait changer
