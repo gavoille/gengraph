@@ -85,15 +85,15 @@ command_config const XY_CONFS[] = {
     ("grid"),
     XY_GRID,
     CP_LIST(
-      ("k", CC_INT_BOUNDS_GEN(0, 7)),
-      (CP_INT("n_%d", CC_INT_BOUNDS(1, INT_MAX, 1, 7))),
+      ("k", CC_INT_BOUNDS_GEN(2, 7)),
+      (CP_INT("n_%d", CC_INT_BOUNDS(1, INT_MAX, 4, 7))),
       ListValueNameFrom1,
     ),
   ),
   XY_CONFIG(
     ("hypercube"),
     XY_HYPERCUBE,
-    CP_HYPERCUBE("d", 0, INT_MAX, 0, 5),
+    CP_HYPERCUBE("d", 0, INT_MAX, 4, 5),
   ),
   XY_CONFIG(
     ("hexa-x"),
