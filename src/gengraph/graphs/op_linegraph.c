@@ -134,6 +134,7 @@ int op_linegraph_root(query * Q)
     root_graph root = RootOfLineGraph(subQ->G, Q->param.i[0] == 0);
     if (root.G == NULL) {
       Q->G = new_graph(0);
+      INIT_OPTIM();
     } else {
       Q->G = root.G;
       INIT_OPTIM(.assoc = root.assoc);
