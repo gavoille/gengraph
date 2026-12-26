@@ -3062,8 +3062,9 @@ OPTIONS
          qu'avec le mode [[``-fast``]] et seulement si les données sont
          disponibles. Notons que [[``-store``]] et [[``-weights``]]
          activent ``-fast`` automatiquement. Utiliser [[``-view
-         scale``]] pour bien espacer les étiquettes. Elles ne seront
-         visibles qu'avec le format DOT.
+         scale``]] pour bien espacer les étiquettes. Les formats
+         ([[``-format``]]) prenant en charge les étiquettes sur les
+         arêtes sont DOT, HTML et TikZ.
 
          Les valeurs possibles pour ``type`` sont :
 
