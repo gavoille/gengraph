@@ -67,7 +67,7 @@ void OutTikzInit(HM_OStream * stream, query * Q, int d[Q->n])
 
   hm_printf(stream, "\\documentclass{standalone}\n");
   hm_printf(stream, "\\usepackage{tikz}\n");
-  hm_printf(stream, "\\usetikzlibrary{graphs}\n");
+  hm_printf(stream, "\\usetikzlibrary{graphs%s}\n", FORMAT.eLabel.type != 0 ? ",quotes" : "");
   hm_printf(stream, "\\tikzstyle{vertex}=[draw=black,fill=white,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
     NODE_PADDING, OUT.vSize);
   hm_printf(stream, "\\tikzstyle{coordinate}=[draw=none,circle,inner sep=%.3lfpt,minimum size=%.3lfpt]\n",
@@ -75,7 +75,15 @@ void OutTikzInit(HM_OStream * stream, query * Q, int d[Q->n])
   hm_printf(stream, "\\begin{document}\n");
   hm_printf(stream, "\n");
 
-  hm_printf(stream, "\\begin{tikzpicture}%s\n", TikzScale(Q).s);
+  if (FORMAT.eLabel.type == 0) {
+    hm_printf(stream, "\\begin{tikzpicture}%s\n", TikzScale(Q).s);
+  } else {
+    fixed_str scale = TikzScale(Q);
+    if (scale.s[0] != '\0') {
+      sprintf(scale.s + strlen(scale.s) - 1, ",");
+    }
+    hm_printf(stream, "\\begin{tikzpicture}[%severy edge quotes/.style={draw=none}]\n", scale.s + 1);
+  }
 
   // pour avoir au minimum un carré [0,1]×[0,1]
   hm_printf(stream, "  \\tikzset{every node/.style={draw=none}}\n");

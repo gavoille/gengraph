@@ -50,6 +50,26 @@ static bool EdgeLabel(query * Q, int i, int a)
   return false;
 }
 
+static void OutAdjWithWidth(HM_OStream * stream, query * Q, int i, int j, int * cpt, int * lastV)
+{
+  if (i != *lastV) { // nécessité d'écrire i
+    if (*cpt == 0) {
+      hm_printf(stream, "%s", OUT.indentS);
+    } else {
+      hm_printf(stream, "%s ", OUT.termS);
+    }
+    hm_printf(stream, "%s", VertexName(Q, i));
+  }
+  *lastV = j; // écriture de j
+  hm_printf(stream, "%s%s", OUT.edgeS, VertexName(Q, j));
+  ++*cpt;
+  if (*cpt == FORMAT.width) { // nécessité de revenir à la ligne
+    hm_printf(stream, "%s\n", OUT.termS);
+    *cpt = 0;
+    *lastV = -1;
+  }
+}
+
 static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int a, int * cpt, int * lastV)
 /*
   Écrit l'adjacence i-j ou i->j dans file, pour les formats d'arêtes.
@@ -58,40 +78,37 @@ static void OutAdj(HM_OStream * stream, query * Q, int i, int j, int a, int * cp
 */
 {
   switch (FORMAT.format) {
+  case GG_F_STANDARD:
+    OutAdjWithWidth(stream, Q, i, j, cpt, lastV);
+    break;
+
   case GG_F_DOT:
     if (COLOR.list) {
-      break;
     } else if (EdgeLabel(Q, i, a)) {
       char label[GG_NAME_MAX];
       strcpy(label, Q->name);
       // deux printf distincts car les deux VertexName() utilisent Q->name
       hm_printf(stream, "%s%s%s", OUT.indentS, VertexName(Q, i), OUT.edgeS);
       hm_printf(stream, "%s [label=\"%s\"]%s\n", VertexName(Q, j), label, OUT.termS);
-      break;
-    }
-    FALLTHROUGH;
-  case GG_F_STANDARD:
-  case GG_F_TIKZ:
-    if (i != *lastV) { // nécessité d'écrire i
-      if (*cpt == 0) {
-        hm_printf(stream, "%s", OUT.indentS);
-      } else {
-        hm_printf(stream, "%s ", OUT.termS);
-      }
-      hm_printf(stream, "%s", VertexName(Q, i));
-    }
-    *lastV = j; // écriture de j
-    hm_printf(stream, "%s%s", OUT.edgeS, VertexName(Q, j));
-    ++*cpt;
-    if (*cpt == FORMAT.width) { // nécessité de revenir à la ligne
-      hm_printf(stream, "%s\n", OUT.termS);
-      *cpt = 0;
-      *lastV = -1;
+    } else {
+      OutAdjWithWidth(stream, Q, i, j, cpt, lastV);
     }
     break;
 
   case GG_F_HTML:
     hm_printf(stream, "  { from: %d, to: %d },\n", i, j);
+    break;
+
+  case GG_F_TIKZ:
+    if (EdgeLabel(Q, i, a)) {
+      char label[GG_NAME_MAX];
+      strcpy(label, Q->name);
+      // deux printf distincts car les deux VertexName() utilisent Q->name
+      hm_printf(stream, "%s%s%s", OUT.indentS, VertexName(Q, i), OUT.edgeS);
+      hm_printf(stream, "[\"%s\" sloped] %s,\n", label, VertexName(Q, j));
+    } else {
+      OutAdjWithWidth(stream, Q, i, j, cpt, lastV);
+    }
     break;
 
   case GG_F_GML:
