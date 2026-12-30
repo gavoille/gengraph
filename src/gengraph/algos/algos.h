@@ -42,6 +42,16 @@ typedef struct {
   int * * assoc; // pour chaque arête, le numéro du sommet d'origine correspondant
 } root_graph;
 
+// Structures renvoyées par TransposedGraph
+typedef struct {
+  int i, a; // numéro du sommet, position de l'arête dans la liste de ses voisins
+} edge_pos;
+
+typedef struct {
+  int * d; // degrés du graphe transposé
+  edge_pos * * L; // arêtes avec référence vers l'arête dans le graphe d'origine
+} transposed_info;
+
 
 // ops.c
 void SortGraph(graph * G);
@@ -50,6 +60,7 @@ void RemoveVertex(graph* G, int u);
 
 void HalfGraph(graph* G, int code);
 void MakeGraphSym(graph * G);
+transposed_info TransposedGraph(graph const * G);
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags);
 
@@ -102,6 +113,10 @@ int * MaximumClique(graph const * G);
 // sat.c
 void kColorSat(HM_OStream * out, graph* G, int k);
 void kIndepSat(HM_OStream * out, graph* G, int k);
+
+
+// flow.c
+double * * MaxFlow(graph const * G, int s, int t);
 
 
 #endif

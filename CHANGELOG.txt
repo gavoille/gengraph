@@ -1030,7 +1030,8 @@ HISTORIQUE
          - Nouveaux algorithmes : [[``-check lexbfs``]], [[``-test
            chordal``]], [[``-check eulerian``]], [[``-test eulerian``]],
            [[``-check dijkstra[-ext]``]], [[``-check astar[-ext]``]],
-           [[``-prop loop-v``]], [[``-prop multi-e``]].
+           [[``-check max-flow``]], [[``-prop loop-v``]], [[``-prop
+           multi-e``]].
          - Correction des algorithmes cherchant un sous-graphe ou un
            mineur, endommagés à la [[v6.4]].
          - ``-check kcolorsat/kindepsat`` renommés en ``[[-check

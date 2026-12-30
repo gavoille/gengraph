@@ -2130,6 +2130,13 @@ OPTIONS
             impair. Si tous les sommets sont de degré pair, la chaîne
             est un circuit.
 
+....     ``-check max-flow <s> <t>``
+
+            Calcule un flot maximum allant du sommet ``s`` au sommet
+            ``t``, en utilisant les poids des sommets (voir
+            [[``-weights``]]) comme capacités. Affiche le poids mis sur
+            chaque sommet et la valeur totale du flot.
+
 ....     ``-check iso``
 
             Absorbe deux graphes G et H puis cherche si G est isomorphe

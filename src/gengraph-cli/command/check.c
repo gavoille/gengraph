@@ -193,6 +193,12 @@ command_config const CHECKS[] = {
     CP_INT("y", CC_VERTEX_NUM(0, -1)),
   ),
   CHECK_CONFIG(("eulerian"), CHECK_EULERIAN),
+  CHECK_CONFIG(
+    ("max-flow"),
+    CHECK_MAX_FLOW,
+    CP_INT("s", CC_VERTEX_NUM(0, -1)),
+    CP_INT("t", CC_VERTEX_NUM(0, -1)),
+  ),
   CHECK_CONFIG_2(("iso"), CHECK_ISO),
   CHECK_CONFIG_2(("sub", "span"), CHECK_SUB),
   CHECK_CONFIG_2(("isub"), CHECK_ISUB),

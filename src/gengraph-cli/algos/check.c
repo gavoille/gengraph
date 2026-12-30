@@ -543,6 +543,24 @@ void Check(void)
     free_param_astar(p);
   } break;
 
+  case CHECK_MAX_FLOW: {
+    InitWeightsForCheck(Q);
+    int s = CHECK.param.i[0], t = CHECK.param.i[1];
+    hm_printf(CHECK_OUT, "flow from %d to %d\n", s, t);
+    double * * flow = MaxFlow(Q->G, s, t);
+    for (int i = 0; i < Q->n; ++i) {
+      for (int a = 0; a < Q->G->d[i]; ++a) {
+        hm_printf(CHECK_OUT, "%3d -> %3d : %10lf / %10lf\n", i, Q->G->L[i][a], flow[i][a], Q->G->W[i][a]);
+      }
+    }
+    double value = 0.;
+    for (int a = 0; a < Q->G->d[s]; ++a) {
+      value += flow[s][a];
+    }
+    hm_printf(CHECK_OUT, "flow value: %lf\n", value);
+    FREE2(flow, Q->n);
+  } break;
+
   case CHECK_INFO:{
     hm_printf(CHECK_OUT, "- command: "); PrintInvocationCmd(CHECK_OUT); hm_printf(CHECK_OUT, "\n");
     hm_printf(CHECK_OUT, "- main seed: %" PRIu64 "\n", FORMAT.mainSeed);

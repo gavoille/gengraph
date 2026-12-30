@@ -204,6 +204,39 @@ void MakeGraphSym(graph * G)
   G->sym = true;
 }
 
+transposed_info TransposedGraph(graph const * G)
+/*
+  Donne le graphe G transposé, c'est-à-dire avec le sens des arêtes
+  inversé. La structure renvoyée contient les degrés du graphe transposé
+  et une référence vers l'arc d'origine. Le champ .d doit être désalloué
+  avec free() et .L avec FREE2().
+*/
+{
+  transposed_info H;
+  int const n = G->n;
+  ALLOC0(H.d, n);
+  for (int i = 0; i < n; ++i) {
+    int const d = G->d[i];
+    for (int a = 0; a < d; ++a) {
+      ++H.d[G->L[i][a]];
+    }
+  }
+  ALLOC(H.L, n);
+  for (int i = 0; i < n; ++i) {
+    ALLOC(H.L[i], H.d[i]);
+  }
+  hm_memset(H.d, 0, n);
+  for (int i = 0; i < n; ++i) {
+    int const d = G->d[i];
+    for (int a = 0; a < d; ++a) {
+      int j = G->L[i][a];
+      H.L[j][H.d[j]] = (edge_pos){ i, a };
+      ++H.d[j];
+    }
+  }
+  return H;
+}
+
 
 graph * ExtractSubgraph(graph const * G, int const T[], int k, int flags)
 /*
