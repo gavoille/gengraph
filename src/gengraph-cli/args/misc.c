@@ -466,7 +466,7 @@ bool ParseQueryOptions(void)
     } else if (options.mode == IW_FILE) {
       options.filepath = NextArg("file");
     }
-    if (Q->xy != NULL) {
+    if (Q->xy != NULL && Q->G->pos == NULL) {
       ALLOC(Q->G->pos, Q->n);
       hm_memcpy(Q->G->pos, Q->xy->pos, Q->n);
     }

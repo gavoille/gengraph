@@ -20,6 +20,7 @@ query_xy * new_query_xy(query * Q)
   });
   if (Q->n >= 0 && Q->param.QLen >= 1 && Q->n == Q->param.Q[0]->n && Q->param.Q[0]->xy != NULL) {
     xy->xyMain.type = XY_INHERIT;
+    xy->xyMain.param.iLen = 1;
     ALLOC(xy->xyMain.param.i, 1);
     xy->xyMain.param.i[0] = 0;
   }
@@ -1028,7 +1029,7 @@ void InitXY(query* Q)
 */
 {
   if (Q->xy == NULL) {
-    Q->xy = new_query_xy(Q); // par défaut, on aura Q->xy->xyMain.type=XY_UNIF
+    Q->xy = new_query_xy(Q); // par défaut, on aura Q->xy->xyMain.type=XY_UNIF ou XY_INHERIT
   }
 
   if (Q->xy->xyMain.type != XY_USER) {
@@ -1051,6 +1052,14 @@ void InitXY(query* Q)
 
 
 void UserXY(query * Q)
+/*
+  Fonction à appeler pour initialiser Q->xy lorsque les coordonnées des
+  points vont être définies par le graphe. Schéma à suivre :
+
+    UserXY(Q);
+    ... // écriture des points dans Q->xy->pos
+    InitXY(Q); // fin de l'initialisation des points
+*/
 {
   if (Q->xy == NULL) {
     Q->xy = new_query_xy(Q);
